@@ -91,12 +91,12 @@ options:
     default: true
     type: bool
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Ensure a VPC is present but not started after creating
-  ngine_io.cloudstack.vpc:
+  ablestack.mold.vpc:
     name: my_vpc
     zone: zone01
     display_text: My example VPC
@@ -104,20 +104,20 @@ EXAMPLES = """
     state: stopped
 
 - name: Ensure a VPC is present and started after creating
-  ngine_io.cloudstack.vpc:
+  ablestack.mold.vpc:
     name: my_vpc
     zone: zone01
     display_text: My example VPC
     cidr: 10.10.0.0/16
 
 - name: Ensure a VPC is absent
-  ngine_io.cloudstack.vpc:
+  ablestack.mold.vpc:
     name: my_vpc
     zone: zone01
     state: absent
 
 - name: Ensure a VPC is restarted with clean up
-  ngine_io.cloudstack.vpc:
+  ablestack.mold.vpc:
     name: my_vpc
     zone: zone01
     clean_up: true

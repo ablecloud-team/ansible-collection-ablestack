@@ -113,19 +113,19 @@ options:
     elements: dict
     aliases: [ tag ]
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Allow inbound port 80/tcp from 1.2.3.4 to 4.3.2.1
-  ngine_io.cloudstack.firewall:
+  ablestack.mold.firewall:
     ip_address: 4.3.2.1
     zone: zone01
     port: 80
     cidr: 1.2.3.4/32
 
 - name: Allow inbound tcp/udp port 53 to 4.3.2.1
-  ngine_io.cloudstack.firewall:
+  ablestack.mold.firewall:
     ip_address: 4.3.2.1
     zone: zone01
     port: 53
@@ -135,7 +135,7 @@ EXAMPLES = """
   - udp
 
 - name: Ensure firewall rule is removed
-  ngine_io.cloudstack.firewall:
+  ablestack.mold.firewall:
     ip_address: 4.3.2.1
     zone: zone01
     start_port: 8000
@@ -144,14 +144,14 @@ EXAMPLES = """
     state: absent
 
 - name: Allow all outbound traffic
-  ngine_io.cloudstack.firewall:
+  ablestack.mold.firewall:
     network: my_network
     zone: zone01
     type: egress
     protocol: all
 
 - name: Allow only HTTP outbound traffic for an IP
-  ngine_io.cloudstack.firewall:
+  ablestack.mold.firewall:
     network: my_network
     zone: zone01
     type: egress

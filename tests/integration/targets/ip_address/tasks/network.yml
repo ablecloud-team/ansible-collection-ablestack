@@ -1,12 +1,12 @@
 ---
 - name: setup ensure the test network is absent
-  ngine_io.cloudstack.network:
+  ablestack.mold.network:
     name: ipaddr_test_network
     state: absent
     zone: "{{ cs_common_zone_adv }}"
 
 - name: setup create the test network
-  ngine_io.cloudstack.network:
+  ablestack.mold.network:
     name: ipaddr_test_network
     network_offering: DefaultIsolatedNetworkOfferingWithSourceNatService
     state: present
@@ -18,7 +18,7 @@
       - base_network is successful
 
 - name: setup instance to get network in implementation state
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-cs-ip-address"
     template: "{{ cs_common_template }}"
     service_offering: "{{ cs_common_service_offering }}"
@@ -35,7 +35,7 @@
       - instance is successful
 
 - name: setup clean ip_address with tags
-  ngine_io.cloudstack.ip_address:
+  ablestack.mold.ip_address:
     state: absent
     tags:
       - key: unique_id
@@ -44,13 +44,13 @@
     zone: "{{ cs_common_zone_adv }}"
 
 - name: setup associate ip_address for SNAT
-  ngine_io.cloudstack.ip_address:
+  ablestack.mold.ip_address:
     network: ipaddr_test_network
     zone: "{{ cs_common_zone_adv }}"
   register: ip_address_snat
 
 - name: test associate ip_address in check mode
-  ngine_io.cloudstack.ip_address:
+  ablestack.mold.ip_address:
     network: ipaddr_test_network
     zone: "{{ cs_common_zone_adv }}"
   check_mode: true
@@ -62,7 +62,7 @@
       - ip_address is changed
 
 - name: test associate ip_address
-  ngine_io.cloudstack.ip_address:
+  ablestack.mold.ip_address:
     network: ipaddr_test_network
     zone: "{{ cs_common_zone_adv }}"
   register: ip_address
@@ -74,7 +74,7 @@
       - ip_address.ip_address is defined
 
 - name: test associate ip_address with tags in check mode
-  ngine_io.cloudstack.ip_address:
+  ablestack.mold.ip_address:
     network: ipaddr_test_network
     tags:
       - key: unique_id
@@ -89,7 +89,7 @@
       - ip_address_tag is changed
 
 - name: test associate ip_address with tags
-  ngine_io.cloudstack.ip_address:
+  ablestack.mold.ip_address:
     network: ipaddr_test_network
     tags:
       - key: unique_id
@@ -106,7 +106,7 @@
       - ip_address_tag.tags.0.value == "adacd65e-7868-5ebf-9f8b-e6e0ea779861"
 
 - name: test associate ip_address with tags idempotence
-  ngine_io.cloudstack.ip_address:
+  ablestack.mold.ip_address:
     network: ipaddr_test_network
     tags:
       - key: unique_id
@@ -124,7 +124,7 @@
       - ip_address_tag.tags.0.value == "adacd65e-7868-5ebf-9f8b-e6e0ea779861"
 
 - name: test disassiociate ip_address with missing param ip_address
-  ngine_io.cloudstack.ip_address:
+  ablestack.mold.ip_address:
     state: absent
     network: ipaddr_test_network
     zone: "{{ cs_common_zone_adv }}"
@@ -137,7 +137,7 @@
       - 'ip_address_err.msg == "state is absent but any of the following are missing: ip_address, tags"'
 
 - name: test disassociate ip_address in check mode
-  ngine_io.cloudstack.ip_address:
+  ablestack.mold.ip_address:
     state: absent
     ip_address: "{{ ip_address.ip_address }}"
     network: ipaddr_test_network
@@ -151,7 +151,7 @@
       - ip_address is changed
 
 - name: test disassociate ip_address
-  ngine_io.cloudstack.ip_address:
+  ablestack.mold.ip_address:
     state: absent
     ip_address: "{{ ip_address.ip_address }}"
     network: ipaddr_test_network
@@ -164,7 +164,7 @@
       - ip_address is changed
 
 - name: test disassociate ip_address idempotence
-  ngine_io.cloudstack.ip_address:
+  ablestack.mold.ip_address:
     state: absent
     ip_address: "{{ ip_address.ip_address }}"
     network: ipaddr_test_network
@@ -177,7 +177,7 @@
       - ip_address is not changed
 
 - name: test disassociate ip_address with tags with check mode
-  ngine_io.cloudstack.ip_address:
+  ablestack.mold.ip_address:
     state: absent
     tags:
       - key: unique_id
@@ -193,7 +193,7 @@
       - ip_address is changed
 
 - name: test disassociate ip_address with tags
-  ngine_io.cloudstack.ip_address:
+  ablestack.mold.ip_address:
     state: absent
     tags:
       - key: unique_id
@@ -208,7 +208,7 @@
       - ip_address is changed
 
 - name: test disassociate ip_address with tags idempotence
-  ngine_io.cloudstack.ip_address:
+  ablestack.mold.ip_address:
     state: absent
     tags:
       - key: unique_id
@@ -223,7 +223,7 @@
       - ip_address is not changed
 
 - name: cleanup instance
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-cs-ip-address"
     zone: "{{ cs_common_zone_adv }}"
     state: expunged
@@ -234,7 +234,7 @@
       - instance is successful
 
 - name: clean the test network
-  ngine_io.cloudstack.network:
+  ablestack.mold.network:
     name: ipaddr_test_network
     state: absent
     zone: "{{ cs_common_zone_adv }}"

@@ -58,9 +58,7 @@ options:
     default: true
     version_added: 2.4.0
 requirements:
-  - python >= 2.6
-  - cs >= 0.9.0
+  - cs >= 3.4.0
 notes:
-  - A detailed guide about cloudstack modules can be found in the L(CloudStack Cloud Guide,../scenario_guides/guide_cloudstack.html).
   - This module supports check mode.
 """

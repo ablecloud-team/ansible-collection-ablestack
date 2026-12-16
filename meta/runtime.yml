@@ -1,6 +1,6 @@
 requires_ansible: ">=2.9.10"
 action_groups:
-  cloudstack:
+  mold:
     - account
     - api_request
     - affinity_group
@@ -46,6 +46,7 @@ action_groups:
     - security_group_rule
     - service_offering
     - ssh_key
+    - ssl_cert
     - static_nat
     - storage_pool
     - template
@@ -70,265 +71,265 @@ plugin_routing:
     cs_account:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.account
-      redirect: ngine_io.cloudstack.account
+        warning_text: module was renamed to ablestack.mold.account
+      redirect: ablestack.mold.account
     cs_affinitygroup:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.affinity_group
-      redirect: ngine_io.cloudstack.affinity_group
+        warning_text: module was renamed to ablestack.mold.affinity_group
+      redirect: ablestack.mold.affinity_group
     cs_cluster:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.cluster
-      redirect: ngine_io.cloudstack.cluster
+        warning_text: module was renamed to ablestack.mold.cluster
+      redirect: ablestack.mold.cluster
     cs_configuration:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.configuration
-      redirect: ngine_io.cloudstack.configuration
+        warning_text: module was renamed to ablestack.mold.configuration
+      redirect: ablestack.mold.configuration
     cs_disk_offering:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.disk_offering
-      redirect: ngine_io.cloudstack.disk_offering
+        warning_text: module was renamed to ablestack.mold.disk_offering
+      redirect: ablestack.mold.disk_offering
     cs_domain:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.domain
-      redirect: ngine_io.cloudstack.domain
+        warning_text: module was renamed to ablestack.mold.domain
+      redirect: ablestack.mold.domain
     cs_facts:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.metadata_facts
-      redirect: ngine_io.cloudstack.metadata_facts
+        warning_text: module was renamed to ablestack.mold.metadata_facts
+      redirect: ablestack.mold.metadata_facts
     cs_firewall:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.firewall
-      redirect: ngine_io.cloudstack.firewall
+        warning_text: module was renamed to ablestack.mold.firewall
+      redirect: ablestack.mold.firewall
     cs_host:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.host
-      redirect: ngine_io.cloudstack.host
+        warning_text: module was renamed to ablestack.mold.host
+      redirect: ablestack.mold.host
     cs_image_store:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.image_store
-      redirect: ngine_io.cloudstack.image_store
+        warning_text: module was renamed to ablestack.mold.image_store
+      redirect: ablestack.mold.image_store
     cs_instance:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.instance
-      redirect: ngine_io.cloudstack.instance
+        warning_text: module was renamed to ablestack.mold.instance
+      redirect: ablestack.mold.instance
     cs_instance_info:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.instance_info
-      redirect: ngine_io.cloudstack.instance_info
+        warning_text: module was renamed to ablestack.mold.instance_info
+      redirect: ablestack.mold.instance_info
     cs_instance_nic:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.instance_nic
-      redirect: ngine_io.cloudstack.instance_nic
+        warning_text: module was renamed to ablestack.mold.instance_nic
+      redirect: ablestack.mold.instance_nic
     cs_instance_nic_secondaryip:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.instance_nic_secondaryip
-      redirect: ngine_io.cloudstack.instance_nic_secondaryip
+        warning_text: module was renamed to ablestack.mold.instance_nic_secondaryip
+      redirect: ablestack.mold.instance_nic_secondaryip
     cs_instance_password_reset:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.instance_password_reset
-      redirect: ngine_io.cloudstack.instance_password_reset
+        warning_text: module was renamed to ablestack.mold.instance_password_reset
+      redirect: ablestack.mold.instance_password_reset
     cs_instancegroup:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.instance_group
-      redirect: ngine_io.cloudstack.instance_group
+        warning_text: module was renamed to ablestack.mold.instance_group
+      redirect: ablestack.mold.instance_group
     cs_ip_address:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.ip_address
-      redirect: ngine_io.cloudstack.ip_address
+        warning_text: module was renamed to ablestack.mold.ip_address
+      redirect: ablestack.mold.ip_address
     cs_iso:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.iso
-      redirect: ngine_io.cloudstack.iso
+        warning_text: module was renamed to ablestack.mold.iso
+      redirect: ablestack.mold.iso
     cs_loadbalancer_rule:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.lb_rule
-      redirect: ngine_io.cloudstack.lb_rule
+        warning_text: module was renamed to ablestack.mold.lb_rule
+      redirect: ablestack.mold.lb_rule
     cs_loadbalancer_rule_member:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.lb_rule_member
-      redirect: ngine_io.cloudstack.lb_rule_member
+        warning_text: module was renamed to ablestack.mold.lb_rule_member
+      redirect: ablestack.mold.lb_rule_member
     cs_network:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.network
-      redirect: ngine_io.cloudstack.network
+        warning_text: module was renamed to ablestack.mold.network
+      redirect: ablestack.mold.network
     cs_network_acl:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.network_acl
-      redirect: ngine_io.cloudstack.network_acl
+        warning_text: module was renamed to ablestack.mold.network_acl
+      redirect: ablestack.mold.network_acl
     cs_network_acl_rule:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.network_acl_rule
-      redirect: ngine_io.cloudstack.network_acl_rule
+        warning_text: module was renamed to ablestack.mold.network_acl_rule
+      redirect: ablestack.mold.network_acl_rule
     cs_network_offering:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.network_offering
-      redirect: ngine_io.cloudstack.network_offering
+        warning_text: module was renamed to ablestack.mold.network_offering
+      redirect: ablestack.mold.network_offering
     cs_physical_network:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.physical_network
-      redirect: ngine_io.cloudstack.physical_network
+        warning_text: module was renamed to ablestack.mold.physical_network
+      redirect: ablestack.mold.physical_network
     cs_pod:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.pod
-      redirect: ngine_io.cloudstack.pod
+        warning_text: module was renamed to ablestack.mold.pod
+      redirect: ablestack.mold.pod
     cs_portforward:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.portforward
-      redirect: ngine_io.cloudstack.portforward
+        warning_text: module was renamed to ablestack.mold.portforward
+      redirect: ablestack.mold.portforward
     cs_project:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.project
-      redirect: ngine_io.cloudstack.project
+        warning_text: module was renamed to ablestack.mold.project
+      redirect: ablestack.mold.project
     cs_region:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.region
-      redirect: ngine_io.cloudstack.region
+        warning_text: module was renamed to ablestack.mold.region
+      redirect: ablestack.mold.region
     cs_resourcelimit:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.resource_limit
-      redirect: ngine_io.cloudstack.resource_limit
+        warning_text: module was renamed to ablestack.mold.resource_limit
+      redirect: ablestack.mold.resource_limit
     cs_role:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.role
-      redirect: ngine_io.cloudstack.role
+        warning_text: module was renamed to ablestack.mold.role
+      redirect: ablestack.mold.role
     cs_role_permission:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.role_permission
-      redirect: ngine_io.cloudstack.role_permission
+        warning_text: module was renamed to ablestack.mold.role_permission
+      redirect: ablestack.mold.role_permission
     cs_router:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.router
-      redirect: ngine_io.cloudstack.router
+        warning_text: module was renamed to ablestack.mold.router
+      redirect: ablestack.mold.router
     cs_securitygroup:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.security_group
-      redirect: ngine_io.cloudstack.security_group
+        warning_text: module was renamed to ablestack.mold.security_group
+      redirect: ablestack.mold.security_group
     cs_securitygroup_rule:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.security_group_rule
-      redirect: ngine_io.cloudstack.security_group_rule
+        warning_text: module was renamed to ablestack.mold.security_group_rule
+      redirect: ablestack.mold.security_group_rule
     cs_service_offering:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.service_offering
-      redirect: ngine_io.cloudstack.service_offering
+        warning_text: module was renamed to ablestack.mold.service_offering
+      redirect: ablestack.mold.service_offering
     cs_snapshot_policy:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.volume_snapshot_policy
-      redirect: ngine_io.cloudstack.volume_snapshot_policy
+        warning_text: module was renamed to ablestack.mold.volume_snapshot_policy
+      redirect: ablestack.mold.volume_snapshot_policy
     cs_sshkeypair:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.ssh_key
-      redirect: ngine_io.cloudstack.ssh_key
+        warning_text: module was renamed to ablestack.mold.ssh_key
+      redirect: ablestack.mold.ssh_key
     cs_staticnat:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.static_nat
-      redirect: ngine_io.cloudstack.static_nat
+        warning_text: module was renamed to ablestack.mold.static_nat
+      redirect: ablestack.mold.static_nat
     cs_storage_pool:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.storage_pool
-      redirect: ngine_io.cloudstack.storage_pool
+        warning_text: module was renamed to ablestack.mold.storage_pool
+      redirect: ablestack.mold.storage_pool
     cs_template:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.template
-      redirect: ngine_io.cloudstack.template
+        warning_text: module was renamed to ablestack.mold.template
+      redirect: ablestack.mold.template
     cs_traffic_type:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.traffic_type
-      redirect: ngine_io.cloudstack.traffic_type
+        warning_text: module was renamed to ablestack.mold.traffic_type
+      redirect: ablestack.mold.traffic_type
     cs_user:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.user
-      redirect: ngine_io.cloudstack.user
+        warning_text: module was renamed to ablestack.mold.user
+      redirect: ablestack.mold.user
     cs_vlan_ip_range:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.vlan_ip_range
-      redirect: ngine_io.cloudstack.vlan_ip_range
+        warning_text: module was renamed to ablestack.mold.vlan_ip_range
+      redirect: ablestack.mold.vlan_ip_range
     cs_vmsnapshot:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.instance_snapshot
-      redirect: ngine_io.cloudstack.instance_snapshot
+        warning_text: module was renamed to ablestack.mold.instance_snapshot
+      redirect: ablestack.mold.instance_snapshot
     cs_volume:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.volume
-      redirect: ngine_io.cloudstack.volume
+        warning_text: module was renamed to ablestack.mold.volume
+      redirect: ablestack.mold.volume
     cs_vpc:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.vpc
-      redirect: ngine_io.cloudstack.vpc
+        warning_text: module was renamed to ablestack.mold.vpc
+      redirect: ablestack.mold.vpc
     cs_vpc_offering:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.vpc_offering
-      redirect: ngine_io.cloudstack.vpc_offering
+        warning_text: module was renamed to ablestack.mold.vpc_offering
+      redirect: ablestack.mold.vpc_offering
     cs_vpn_connection:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.vpn_connection
-      redirect: ngine_io.cloudstack.vpn_connection
+        warning_text: module was renamed to ablestack.mold.vpn_connection
+      redirect: ablestack.mold.vpn_connection
     cs_vpn_customer_gateway:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.vpn_customer_gateway
-      redirect: ngine_io.cloudstack.vpn_customer_gateway
+        warning_text: module was renamed to ablestack.mold.vpn_customer_gateway
+      redirect: ablestack.mold.vpn_customer_gateway
     cs_vpn_gateway:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.vpn_gateway
-      redirect: ngine_io.cloudstack.vpn_gateway
+        warning_text: module was renamed to ablestack.mold.vpn_gateway
+      redirect: ablestack.mold.vpn_gateway
     cs_zone:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.zone
-      redirect: ngine_io.cloudstack.zone
+        warning_text: module was renamed to ablestack.mold.zone
+      redirect: ablestack.mold.zone
     cs_zone_info:
       deprecation:
         removal_date: 2025-12-01
-        warning_text: module was renamed to ngine_io.cloudstack.zone_info
-      redirect: ngine_io.cloudstack.zone_info
+        warning_text: module was renamed to ablestack.mold.zone_info
+      redirect: ablestack.mold.zone_info

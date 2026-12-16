@@ -16,8 +16,8 @@ module: lb_internal_member
 short_description: Manages internal load balancer members on Apache CloudStack based clouds.
 description:
     - Add and remove instances to and from an internal load balancer created by
-      M(ngine_io.cloudstack.lb_internal).
-    - For public load balancer rules use M(ngine_io.cloudstack.lb_rule_member) instead.
+      M(ablestack.mold.lb_internal).
+    - For public load balancer rules use M(ablestack.mold.lb_rule_member) instead.
 author: Mitch Drage (@MitchDrage)
 version_added: 3.3.0
 options:
@@ -74,14 +74,14 @@ notes:
   - The instances must be members of the same VPC tier the internal load balancer balances
     traffic to.
   - The C(InternalLbVm) system instance is only deployed by CloudStack once the first member
-    has been assigned. It can be managed using M(ngine_io.cloudstack.internal_lb_vm).
+    has been assigned. It can be managed using M(ablestack.mold.internal_lb_vm).
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Ensure instances are assigned to the internal load balancer
-  ngine_io.cloudstack.lb_internal_member:
+  ablestack.mold.lb_internal_member:
     name: web-ilb
     vpc: my-vpc
     network: web-tier
@@ -91,7 +91,7 @@ EXAMPLES = """
       - web-02
 
 - name: Ensure an instance is removed from the internal load balancer
-  ngine_io.cloudstack.lb_internal_member:
+  ablestack.mold.lb_internal_member:
     name: web-ilb
     vpc: my-vpc
     network: web-tier

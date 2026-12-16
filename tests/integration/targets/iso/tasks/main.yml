@@ -1,6 +1,6 @@
 ---
 - name: setup iso
-  ngine_io.cloudstack.iso:
+  ablestack.mold.iso:
     name: "{{ cs_resource_prefix }}-iso"
     cross_zones: true
     state: absent
@@ -11,7 +11,7 @@
       - iso is successful
 
 - name: test download iso in check mode
-  ngine_io.cloudstack.iso:
+  ablestack.mold.iso:
     name: "{{ cs_resource_prefix }}-iso"
     url: "{{ cs_iso_url }}"
     os_type: Debian GNU/Linux 7(64-bit)
@@ -24,7 +24,7 @@
       - iso is changed
 
 - name: test download iso
-  ngine_io.cloudstack.iso:
+  ablestack.mold.iso:
     name: "{{ cs_resource_prefix }}-iso"
     url: "{{ cs_iso_url }}"
     os_type: Debian GNU/Linux 7(64-bit)
@@ -39,7 +39,7 @@
       - iso.cross_zones == true
 
 - name: test download iso idempotence
-  ngine_io.cloudstack.iso:
+  ablestack.mold.iso:
     name: "{{ cs_resource_prefix }}-iso"
     url: "{{ cs_iso_url }}"
     os_type: Debian GNU/Linux 7(64-bit)
@@ -54,7 +54,7 @@
       - iso.cross_zones == true
 
 - name: test update iso in check mode
-  ngine_io.cloudstack.iso:
+  ablestack.mold.iso:
     name: "{{ cs_resource_prefix }}-iso"
     display_text: "{{ cs_resource_prefix }}-iso display_text"
     url: "{{ cs_iso_url }}"
@@ -71,7 +71,7 @@
       - iso.cross_zones == true
 
 - name: test update iso
-  ngine_io.cloudstack.iso:
+  ablestack.mold.iso:
     name: "{{ cs_resource_prefix }}-iso"
     display_text: "{{ cs_resource_prefix }}-iso display_text"
     url: "{{ cs_iso_url }}"
@@ -87,7 +87,7 @@
       - iso.cross_zones == true
 
 - name: test update iso idempotence
-  ngine_io.cloudstack.iso:
+  ablestack.mold.iso:
     name: "{{ cs_resource_prefix }}-iso"
     display_text: "{{ cs_resource_prefix }}-iso display_text"
     url: "{{ cs_iso_url }}"
@@ -103,7 +103,7 @@
       - iso.cross_zones == true
 
 - name: test remove iso in check mode
-  ngine_io.cloudstack.iso:
+  ablestack.mold.iso:
     name: "{{ cs_resource_prefix }}-iso"
     state: absent
     cross_zones: true
@@ -118,7 +118,7 @@
       - iso.cross_zones == true
 
 - name: test remove iso
-  ngine_io.cloudstack.iso:
+  ablestack.mold.iso:
     name: "{{ cs_resource_prefix }}-iso"
     state: absent
     cross_zones: true
@@ -132,7 +132,7 @@
       - iso.cross_zones == true
 
 - name: test remove iso idempotence
-  ngine_io.cloudstack.iso:
+  ablestack.mold.iso:
     name: "{{ cs_resource_prefix }}-iso"
     state: absent
     cross_zones: true

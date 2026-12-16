@@ -1,5 +1,6 @@
 ---
 authors:
+  - ABLECLOUD
   - "René Moser <mail@renemoser.net>"
   - "David Passante (@dpassante)"
   - "Netservers Ltd. <support@netservers.co.uk>"
@@ -15,18 +16,19 @@ build_ignore:
   - .venv
   - tests/output
 dependencies: {}
-description: "Ansible Collection for Apache CloudStack based clouds"
+description: "Ansible Collection for ABLESTACK Mold"
 documentation: ""
-homepage: "https://github.com/ngine-io/ansible-collection-cloudstack"
-issues: "https://github.com/ngine-io/ansible-collection-cloudstack/issues"
+homepage: "https://github.com/ablecloud-team/ansible-collection-ablestack"
+issues: "https://github.com/ablecloud-team/ansible-collection-ablestack/issues"
 license:
   - GPL-3.0-or-later
-name: cloudstack
-namespace: ngine_io
+name: mold
+namespace: ablestack
 readme: README.md
-repository: "https://github.com/ngine-io/ansible-collection-cloudstack"
+repository: "https://github.com/ablecloud-team/ansible-collection-ablestack"
 tags:
   - cloud
   - cloudstack
-  - ngine_io
-version: 3.3.0
+  - ablestack
+  - mold
+version: 0.1.0

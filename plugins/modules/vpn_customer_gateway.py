@@ -94,12 +94,12 @@ options:
     default: true
     type: bool
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Create a vpn customer gateway
-  ngine_io.cloudstack.vpn_customer_gateway:
+  ablestack.mold.vpn_customer_gateway:
     name: my vpn customer gateway
     cidrs:
     - 192.168.123.0/24
@@ -110,7 +110,7 @@ EXAMPLES = """
     ipsec_psk: "S3cr3Tk3Y"
 
 - name: Remove a vpn customer gateway
-  ngine_io.cloudstack.vpn_customer_gateway:
+  ablestack.mold.vpn_customer_gateway:
     name: my vpn customer gateway
     state: absent
 """

@@ -1,7 +1,7 @@
 ---
 # Create a new zone - the default one is enabled
 - name: assure zone for tests
-  ngine_io.cloudstack.zone:
+  ablestack.mold.zone:
     name: cs-test-zone
     state: present
     dns1: 8.8.8.8
@@ -9,19 +9,19 @@
   register: cszone
 
 - name: ensure the zone is disabled
-  ngine_io.cloudstack.zone:
+  ablestack.mold.zone:
     name: "{{ cszone.name }}"
     state: disabled
   register: cszone
 
 - name: ensure a network is absent
-  ngine_io.cloudstack.physical_network:
+  ablestack.mold.physical_network:
     name: net01
     zone: "{{ cszone.name }}"
     state: absent
 
 - name: setup a network in check_mode
-  ngine_io.cloudstack.physical_network:
+  ablestack.mold.physical_network:
     name: net01
     zone: "{{ cszone.name }}"
     isolation_method: VLAN
@@ -35,7 +35,7 @@
       - pn.zone == cszone.name
 
 - name: setup a network
-  ngine_io.cloudstack.physical_network:
+  ablestack.mold.physical_network:
     name: net01
     zone: "{{ cszone.name }}"
     isolation_method: VLAN
@@ -52,7 +52,7 @@
       - pn.state == 'Disabled'
 
 - name: setup a network idempotence
-  ngine_io.cloudstack.physical_network:
+  ablestack.mold.physical_network:
     name: net01
     zone: "{{ cszone.name }}"
     isolation_method: VLAN
@@ -69,7 +69,7 @@
       - pn.state == 'Disabled'
 
 - name: set a tag on a network
-  ngine_io.cloudstack.physical_network:
+  ablestack.mold.physical_network:
     name: net01
     tag: overlay
     zone: "{{ cszone.name }}"
@@ -87,7 +87,7 @@
       - pn.state == 'Disabled'
 
 - name: Remove tag on a network
-  ngine_io.cloudstack.physical_network:
+  ablestack.mold.physical_network:
     name: net01
     tag: ""
     zone: "{{ cszone.name }}"
@@ -104,7 +104,7 @@
       - pn.state == 'Disabled'
 
 - name: ensure a network is enabled with specific nsps enabled in check mode
-  ngine_io.cloudstack.physical_network:
+  ablestack.mold.physical_network:
     name: net01
     zone: "{{ cszone.name }}"
     isolation_method: VLAN
@@ -128,7 +128,7 @@
       - "'vpcvirtualrouter' in pn.nsps_enabled"
 
 - name: ensure a network is enabled with specific nsps enabled
-  ngine_io.cloudstack.physical_network:
+  ablestack.mold.physical_network:
     name: net01
     zone: "{{ cszone.name }}"
     isolation_method: VLAN
@@ -155,7 +155,7 @@
       - "'vpcvirtualrouter' in pn.nsps_enabled"
 
 - name: ensure a network is disabled
-  ngine_io.cloudstack.physical_network:
+  ablestack.mold.physical_network:
     name: net01
     zone: "{{ cszone.name }}"
     state: disabled
@@ -172,7 +172,7 @@
       - pn.state == 'Disabled'
 
 - name: ensure a network is enabled
-  ngine_io.cloudstack.physical_network:
+  ablestack.mold.physical_network:
     name: net01
     zone: "{{ cszone.name }}"
     state: enabled
@@ -189,7 +189,7 @@
       - pn.state == 'Enabled'
 
 - name: ensure a network is not absent in check mode
-  ngine_io.cloudstack.physical_network:
+  ablestack.mold.physical_network:
     name: net01
     zone: "{{ cszone.name }}"
     state: absent
@@ -202,7 +202,7 @@
       - pn.zone == cszone.name
 
 - name: ensure a network is absent
-  ngine_io.cloudstack.physical_network:
+  ablestack.mold.physical_network:
     name: net01
     zone: "{{ cszone.name }}"
     state: absent
@@ -215,7 +215,7 @@
       - pn.name == 'net01'
 
 - name: ensure a network is absent idempotence
-  ngine_io.cloudstack.physical_network:
+  ablestack.mold.physical_network:
     name: net01
     zone: "{{ cszone.name }}"
     state: absent
@@ -227,6 +227,6 @@
       - pn.zone == cszone.name
 
 - name: cleanup zone
-  ngine_io.cloudstack.zone:
+  ablestack.mold.zone:
     name: "{{ cszone.name }}"
     state: absent

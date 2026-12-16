@@ -68,19 +68,19 @@ options:
     type: bool
     default: true
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Add VMs to an existing load balancer
-  ngine_io.cloudstack.lb_rule_member:
+  ablestack.mold.lb_rule_member:
     name: balance_http
     vms:
       - web01
       - web02
 
 - name: Remove a VM from an existing load balancer
-  ngine_io.cloudstack.lb_rule_member:
+  ablestack.mold.lb_rule_member:
     name: balance_http
     vms:
       - web01
@@ -93,7 +93,7 @@ EXAMPLES = """
   serial: 1
   pre_tasks:
     - name: Remove from load balancer
-      ngine_io.cloudstack.lb_rule_member:
+      ablestack.mold.lb_rule_member:
         name: balance_http
         vm: "{{ ansible_hostname }}"
         state: absent
@@ -101,7 +101,7 @@ EXAMPLES = """
     # Perform update
   post_tasks:
     - name: Add to load balancer
-      ngine_io.cloudstack.lb_rule_member:
+      ablestack.mold.lb_rule_member:
         name: balance_http
         vm: "{{ ansible_hostname }}"
         state: present

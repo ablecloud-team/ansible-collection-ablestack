@@ -1,6 +1,6 @@
 ---
 - name: test create http range rule in check mode
-  ngine_io.cloudstack.security_group_rule:
+  ablestack.mold.security_group_rule:
     security_group: default
     start_port: 8000
     end_port: 8888
@@ -14,7 +14,7 @@
       - sg_rule is changed
 
 - name: test create http range rule
-  ngine_io.cloudstack.security_group_rule:
+  ablestack.mold.security_group_rule:
     security_group: default
     start_port: 8000
     end_port: 8888
@@ -33,7 +33,7 @@
       - sg_rule.cidr == '1.2.3.4/32'
 
 - name: test create http range rule idempotence
-  ngine_io.cloudstack.security_group_rule:
+  ablestack.mold.security_group_rule:
     security_group: default
     start_port: 8000
     end_port: 8888
@@ -52,7 +52,7 @@
       - sg_rule.cidr == '1.2.3.4/32'
 
 - name: test create single port udp rule in check mode
-  ngine_io.cloudstack.security_group_rule:
+  ablestack.mold.security_group_rule:
     security_group: default
     port: 5353
     protocol: udp
@@ -67,7 +67,7 @@
       - sg_rule is changed
 
 - name: test create single port udp rule
-  ngine_io.cloudstack.security_group_rule:
+  ablestack.mold.security_group_rule:
     security_group: default
     port: 5353
     protocol: udp
@@ -87,7 +87,7 @@
       - sg_rule.user_security_group == cs_resource_prefix + "_sg"
 
 - name: test single port udp rule idempotence
-  ngine_io.cloudstack.security_group_rule:
+  ablestack.mold.security_group_rule:
     security_group: default
     port: 5353
     protocol: udp
@@ -107,7 +107,7 @@
       - sg_rule.user_security_group == cs_resource_prefix + "_sg"
 
 - name: test icmp rule in check mode
-  ngine_io.cloudstack.security_group_rule:
+  ablestack.mold.security_group_rule:
     security_group: default
     protocol: icmp
     type: ingress
@@ -122,7 +122,7 @@
       - sg_rule is changed
 
 - name: test icmp rule
-  ngine_io.cloudstack.security_group_rule:
+  ablestack.mold.security_group_rule:
     security_group: default
     protocol: icmp
     type: ingress
@@ -142,7 +142,7 @@
       - sg_rule.icmp_type == -1
 
 - name: test icmp rule idempotence
-  ngine_io.cloudstack.security_group_rule:
+  ablestack.mold.security_group_rule:
     security_group: default
     protocol: icmp
     type: ingress

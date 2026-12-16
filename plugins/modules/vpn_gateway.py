@@ -52,17 +52,17 @@ options:
     type: bool
     default: true
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Ensure a vpn gateway is present
-  ngine_io.cloudstack.vpn_gateway:
+  ablestack.mold.vpn_gateway:
     vpc: my VPC
     zone: zone01
 
 - name: Ensure a vpn gateway is absent
-  ngine_io.cloudstack.vpn_gateway:
+  ablestack.mold.vpn_gateway:
     vpc: my VPC
     zone: zone01
     state: absent

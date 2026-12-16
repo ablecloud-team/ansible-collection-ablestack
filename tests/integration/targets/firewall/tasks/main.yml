@@ -1,6 +1,6 @@
 ---
 - name: network setup
-  ngine_io.cloudstack.network:
+  ablestack.mold.network:
     name: "{{ cs_firewall_network }}"
     network_offering: DefaultIsolatedNetworkOfferingWithSourceNatService
     network_domain: example.com
@@ -8,7 +8,7 @@
   register: net
 
 - name: setup instance to get network in implementation state
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-cs-firewall"
     template: "{{ cs_common_template }}"
     service_offering: "{{ cs_common_service_offering }}"
@@ -25,7 +25,7 @@
       - instance is successful
 
 - name: public ip address setup
-  ngine_io.cloudstack.ip_address:
+  ablestack.mold.ip_address:
     network: ansible test
     zone: "{{ cs_common_zone_adv }}"
   register: ip_address
@@ -39,14 +39,14 @@
     cs_firewall_ip_address: "{{ ip_address.ip_address }}"
 
 - name: setup 80
-  ngine_io.cloudstack.firewall:
+  ablestack.mold.firewall:
     port: 80
     ip_address: "{{ cs_firewall_ip_address }}"
     zone: "{{ cs_common_zone_adv }}"
     state: absent
 
 - name: setup 5300
-  ngine_io.cloudstack.firewall:
+  ablestack.mold.firewall:
     ip_address: "{{ cs_firewall_ip_address }}"
     protocol: udp
     start_port: 5300
@@ -58,7 +58,7 @@
     state: absent
 
 - name: setup all
-  ngine_io.cloudstack.firewall:
+  ablestack.mold.firewall:
     network: "{{ cs_firewall_network }}"
     protocol: all
     type: egress
@@ -66,7 +66,7 @@
     state: absent
 
 - name: test fail if missing params
-  ngine_io.cloudstack.firewall:
+  ablestack.mold.firewall:
   register: fw
   ignore_errors: true
 
@@ -77,7 +77,7 @@
       - "fw.msg == 'missing required arguments: zone'"
 
 - name: test fail if missing params
-  ngine_io.cloudstack.firewall:
+  ablestack.mold.firewall:
     zone: "{{ cs_common_zone_adv }}"
   register: fw
   ignore_errors: true
@@ -89,7 +89,7 @@
       - "fw.msg == 'one of the following is required: ip_address, network'"
 
 - name: test fail if missing params
-  ngine_io.cloudstack.firewall:
+  ablestack.mold.firewall:
     ip_address: "{{ cs_firewall_ip_address }}"
     zone: "{{ cs_common_zone_adv }}"
   register: fw
@@ -101,7 +101,7 @@
       - 'fw.msg == "missing required argument for protocol ''tcp'': start_port or end_port"'
 
 - name: test fail if missing params network egress
-  ngine_io.cloudstack.firewall:
+  ablestack.mold.firewall:
     type: egress
     zone: "{{ cs_common_zone_adv }}"
   register: fw
@@ -113,7 +113,7 @@
       - "fw.msg == 'one of the following is required: ip_address, network'"
 
 - name: test present firewall rule ingress 80 in check mode
-  ngine_io.cloudstack.firewall:
+  ablestack.mold.firewall:
     port: 80
     ip_address: "{{ cs_firewall_ip_address }}"
     zone: "{{ cs_common_zone_adv }}"
@@ -125,7 +125,7 @@
       - fw is changed
 
 - name: test present firewall rule ingress 80
-  ngine_io.cloudstack.firewall:
+  ablestack.mold.firewall:
     port: 80
     ip_address: "{{ cs_firewall_ip_address }}"
     zone: "{{ cs_common_zone_adv }}"
@@ -143,7 +143,7 @@
       - fw.type == "ingress"
 
 - name: test present firewall rule ingress 80 idempotence
-  ngine_io.cloudstack.firewall:
+  ablestack.mold.firewall:
     port: 80
     ip_address: "{{ cs_firewall_ip_address }}"
     zone: "{{ cs_common_zone_adv }}"
@@ -161,7 +161,7 @@
       - fw.type == "ingress"
 
 - name: test present firewall rule ingress 5300 in check mode
-  ngine_io.cloudstack.firewall:
+  ablestack.mold.firewall:
     ip_address: "{{ cs_firewall_ip_address }}"
     protocol: udp
     start_port: 5300
@@ -178,7 +178,7 @@
       - fw is changed
 
 - name: test present firewall rule ingress 5300
-  ngine_io.cloudstack.firewall:
+  ablestack.mold.firewall:
     ip_address: "{{ cs_firewall_ip_address }}"
     protocol: udp
     start_port: 5300
@@ -201,7 +201,7 @@
       - fw.type == "ingress"
 
 - name: test present firewall rule ingress 5300 idempotence
-  ngine_io.cloudstack.firewall:
+  ablestack.mold.firewall:
     ip_address: "{{ cs_firewall_ip_address }}"
     protocol: udp
     start_port: 5300
@@ -224,7 +224,7 @@
       - fw.type == "ingress"
 
 - name: test present firewall rule egress all in check mode
-  ngine_io.cloudstack.firewall:
+  ablestack.mold.firewall:
     network: "{{ cs_firewall_network }}"
     protocol: all
     type: egress
@@ -237,7 +237,7 @@
       - fw is changed
 
 - name: test present firewall rule egress all
-  ngine_io.cloudstack.firewall:
+  ablestack.mold.firewall:
     network: "{{ cs_firewall_network }}"
     protocol: all
     type: egress
@@ -254,7 +254,7 @@
       - fw.type == "egress"
 
 - name: test present firewall rule egress all idempotence
-  ngine_io.cloudstack.firewall:
+  ablestack.mold.firewall:
     network: "{{ cs_firewall_network }}"
     protocol: all
     type: egress
@@ -271,7 +271,7 @@
       - fw.type == "egress"
 
 - name: test absent firewall rule ingress 80 in check mode
-  ngine_io.cloudstack.firewall:
+  ablestack.mold.firewall:
     port: 80
     ip_address: "{{ cs_firewall_ip_address }}"
     zone: "{{ cs_common_zone_adv }}"
@@ -291,7 +291,7 @@
       - fw.type == "ingress"
 
 - name: test absent firewall rule ingress 80
-  ngine_io.cloudstack.firewall:
+  ablestack.mold.firewall:
     port: 80
     ip_address: "{{ cs_firewall_ip_address }}"
     zone: "{{ cs_common_zone_adv }}"
@@ -310,7 +310,7 @@
       - fw.type == "ingress"
 
 - name: test absent firewall rule ingress 80 idempotence
-  ngine_io.cloudstack.firewall:
+  ablestack.mold.firewall:
     port: 80
     ip_address: "{{ cs_firewall_ip_address }}"
     zone: "{{ cs_common_zone_adv }}"
@@ -322,7 +322,7 @@
       - fw is not changed
 
 - name: test absent firewall rule ingress 5300 in check mode
-  ngine_io.cloudstack.firewall:
+  ablestack.mold.firewall:
     ip_address: "{{ cs_firewall_ip_address }}"
     protocol: udp
     start_port: 5300
@@ -347,7 +347,7 @@
       - fw.type == "ingress"
 
 - name: test absent firewall rule ingress 5300
-  ngine_io.cloudstack.firewall:
+  ablestack.mold.firewall:
     ip_address: "{{ cs_firewall_ip_address }}"
     protocol: udp
     start_port: 5300
@@ -371,7 +371,7 @@
       - fw.type == "ingress"
 
 - name: test absent firewall rule ingress 5300 idempotence
-  ngine_io.cloudstack.firewall:
+  ablestack.mold.firewall:
     ip_address: "{{ cs_firewall_ip_address }}"
     protocol: udp
     start_port: 5300
@@ -388,7 +388,7 @@
       - fw is not changed
 
 - name: test absent firewall rule egress all in check mode
-  ngine_io.cloudstack.firewall:
+  ablestack.mold.firewall:
     network: "{{ cs_firewall_network }}"
     protocol: all
     type: egress
@@ -407,7 +407,7 @@
       - fw.type == "egress"
 
 - name: test absent firewall rule egress all
-  ngine_io.cloudstack.firewall:
+  ablestack.mold.firewall:
     network: "{{ cs_firewall_network }}"
     protocol: all
     type: egress
@@ -425,7 +425,7 @@
       - fw.type == "egress"
 
 - name: test absent firewall rule egress all idempotence
-  ngine_io.cloudstack.firewall:
+  ablestack.mold.firewall:
     network: "{{ cs_firewall_network }}"
     protocol: all
     type: egress
@@ -438,7 +438,7 @@
       - fw is not changed
 
 - name: cleanup instance
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-cs-firewall"
     zone: "{{ cs_common_zone_adv }}"
     state: expunged
@@ -449,7 +449,7 @@
       - instance is successful
 
 - name: network cleanup
-  ngine_io.cloudstack.network:
+  ablestack.mold.network:
     name: "{{ cs_firewall_network }}"
     zone: "{{ cs_common_zone_adv }}"
     state: absent

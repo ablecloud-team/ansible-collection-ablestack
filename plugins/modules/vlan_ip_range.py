@@ -118,12 +118,12 @@ options:
     type: bool
     default: false
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: create a VLAN IP range for network test
-  ngine_io.cloudstack.vlan_ip_range:
+  ablestack.mold.vlan_ip_range:
     network: test
     vlan: 98
     start_ip: 10.2.4.10
@@ -133,7 +133,7 @@ EXAMPLES = """
     zone: zone-02
 
 - name: remove a VLAN IP range for network test
-  ngine_io.cloudstack.vlan_ip_range:
+  ablestack.mold.vlan_ip_range:
     state: absent
     network: test
     start_ip: 10.2.4.10

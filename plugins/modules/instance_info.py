@@ -48,12 +48,12 @@ options:
     type: str
     version_added: 2.2.0
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Gather instance information
-  ngine_io.cloudstack.instance_info:
+  ablestack.mold.instance_info:
     name: web-vm-1
   register: vm
 
@@ -62,7 +62,7 @@ EXAMPLES = """
     msg: "{{ vm }}"
 
 - name: Gather information from all instances
-  ngine_io.cloudstack.instance_info:
+  ablestack.mold.instance_info:
   register: vms
 
 - name: Show information on all instances
@@ -70,7 +70,7 @@ EXAMPLES = """
     msg: "{{ vms }}"
 
 - name: Gather information from all instances on a host
-  ngine_io.cloudstack.instance_info:
+  ablestack.mold.instance_info:
     host: host01.example.com
   register: vms
 """

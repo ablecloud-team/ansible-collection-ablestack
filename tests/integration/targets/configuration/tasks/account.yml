@@ -1,6 +1,6 @@
 ---
 - name: test configuration account
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
     name: allow.public.user.templates
     account: "{{ test_cs_configuration_account }}"
     value: true
@@ -11,7 +11,7 @@
       - config is successful
 
 - name: test update configuration account in check mode
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
     name: allow.public.user.templates
     account: "{{ test_cs_configuration_account }}"
     value: false
@@ -28,7 +28,7 @@
       - config.account == test_cs_configuration_account
 
 - name: test update configuration account
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
     name: allow.public.user.templates
     account: "{{ test_cs_configuration_account }}"
     value: false
@@ -44,7 +44,7 @@
       - config.account == test_cs_configuration_account
 
 - name: test update configuration account idempotence
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
     name: allow.public.user.templates
     account: "{{ test_cs_configuration_account }}"
     value: false
@@ -60,7 +60,7 @@
       - config.account == test_cs_configuration_account
 
 - name: test reset configuration account
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
     name: allow.public.user.templates
     account: "{{ test_cs_configuration_account }}"
     value: true

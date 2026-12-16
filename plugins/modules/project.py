@@ -55,34 +55,34 @@ options:
     type: bool
     default: true
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Create a project
-  ngine_io.cloudstack.project:
+  ablestack.mold.project:
     name: web
     tags:
       - { key: admin, value: john }
       - { key: foo,   value: bar }
 
 - name: Rename a project
-  ngine_io.cloudstack.project:
+  ablestack.mold.project:
     name: web
     display_text: my web project
 
 - name: Suspend an existing project
-  ngine_io.cloudstack.project:
+  ablestack.mold.project:
     name: web
     state: suspended
 
 - name: Activate an existing project
-  ngine_io.cloudstack.project:
+  ablestack.mold.project:
     name: web
     state: active
 
 - name: Remove a project
-  ngine_io.cloudstack.project:
+  ablestack.mold.project:
     name: web
     state: absent
 """

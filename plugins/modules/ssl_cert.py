@@ -69,25 +69,25 @@ options:
     default: present
     choices: [ present, absent ]
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Upload an SSL certificate
-  ngine_io.cloudstack.ssl_cert:
+  ablestack.mold.ssl_cert:
     name: my-ssl-cert
     certificate: "{{ lookup('file', 'cert.pem') }}"
     private_key: "{{ lookup('file', 'key.pem') }}"
 
 - name: Upload an SSL certificate with a certificate chain
-  ngine_io.cloudstack.ssl_cert:
+  ablestack.mold.ssl_cert:
     name: my-ssl-cert
     certificate: "{{ lookup('file', 'cert.pem') }}"
     private_key: "{{ lookup('file', 'key.pem') }}"
     cert_chain: "{{ lookup('file', 'chain.pem') }}"
 
 - name: Remove an SSL certificate
-  ngine_io.cloudstack.ssl_cert:
+  ablestack.mold.ssl_cert:
     name: my-ssl-cert
     state: absent
 """

@@ -1,6 +1,6 @@
 ---
 - name: setup vpn customer gateway absent
-  ngine_io.cloudstack.vpn_customer_gateway:
+  ablestack.mold.vpn_customer_gateway:
     name: ansible_vpn_customer_gw
     state: absent
   register: vcg
@@ -10,7 +10,7 @@
       - vcg is successful
 
 - name: test create vpn customer gateway in check mode
-  ngine_io.cloudstack.vpn_customer_gateway:
+  ablestack.mold.vpn_customer_gateway:
     name: ansible_vpn_customer_gw
     cidr: 192.168.123.0/24
     esp_policy: aes256-sha1;modp1536
@@ -26,7 +26,7 @@
       - vcg is changed
 
 - name: test create vpn customer gateway
-  ngine_io.cloudstack.vpn_customer_gateway:
+  ablestack.mold.vpn_customer_gateway:
     name: ansible_vpn_customer_gw
     cidr: 192.168.123.0/24
     esp_policy: aes256-sha1;modp1536
@@ -50,7 +50,7 @@
       - vcg.ike_lifetime == 86400
 
 - name: test create vpn customer gateway idempotency
-  ngine_io.cloudstack.vpn_customer_gateway:
+  ablestack.mold.vpn_customer_gateway:
     name: ansible_vpn_customer_gw
     cidr: 192.168.123.0/24
     esp_policy: aes256-sha1;modp1536
@@ -74,7 +74,7 @@
       - vcg.ike_lifetime == 86400
 
 - name: test update vpn customer gateway in check mode
-  ngine_io.cloudstack.vpn_customer_gateway:
+  ablestack.mold.vpn_customer_gateway:
     name: ansible_vpn_customer_gw
     cidrs:
       - 192.168.123.0/24
@@ -103,7 +103,7 @@
       - vcg.ike_lifetime == 86400
 
 - name: test update vpn customer gateway
-  ngine_io.cloudstack.vpn_customer_gateway:
+  ablestack.mold.vpn_customer_gateway:
     name: ansible_vpn_customer_gw
     cidrs:
       - 192.168.123.0/24
@@ -131,7 +131,7 @@
       - vcg.ike_lifetime == 23200
 
 - name: test update vpn customer gateway idempotence
-  ngine_io.cloudstack.vpn_customer_gateway:
+  ablestack.mold.vpn_customer_gateway:
     name: ansible_vpn_customer_gw
     cidrs:
       - 192.168.123.0/24
@@ -159,7 +159,7 @@
       - vcg.ike_lifetime == 23200
 
 - name: test remove vpn customer gateway in check mode
-  ngine_io.cloudstack.vpn_customer_gateway:
+  ablestack.mold.vpn_customer_gateway:
     name: ansible_vpn_customer_gw
     state: absent
   check_mode: true
@@ -179,7 +179,7 @@
       - vcg.ike_lifetime == 23200
 
 - name: test remove vpn customer gateway
-  ngine_io.cloudstack.vpn_customer_gateway:
+  ablestack.mold.vpn_customer_gateway:
     name: ansible_vpn_customer_gw
     state: absent
   register: vcg
@@ -198,7 +198,7 @@
       - vcg.ike_lifetime == 23200
 
 - name: test remove vpn customer gateway idempotence
-  ngine_io.cloudstack.vpn_customer_gateway:
+  ablestack.mold.vpn_customer_gateway:
     name: ansible_vpn_customer_gw
     state: absent
   register: vcg

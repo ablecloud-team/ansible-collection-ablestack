@@ -1,6 +1,6 @@
 ---
 - name: setup image store is absent
-  ngine_io.cloudstack.image_store:
+  ablestack.mold.image_store:
     name: "storage_pool_adv"
     zone: "{{ cs_common_zone_adv }}"
     state: absent
@@ -11,7 +11,7 @@
       - sp is successful
 
 - name: test fail if missing params
-  ngine_io.cloudstack.image_store:
+  ablestack.mold.image_store:
   register: ss
   ignore_errors: true
 - name: verify test fail if missing params
@@ -23,7 +23,7 @@
       - "'missing required arguments: ' in ss.msg"
 
 - name: setup image store with wrong parameters
-  ngine_io.cloudstack.image_store:
+  ablestack.mold.image_store:
     name: "storage_pool_adv"
     zone: "{{ cs_common_zone_adv }}"
     state: present
@@ -36,7 +36,7 @@
       - "ss.msg == 'state is present but all of the following are missing: url, provider'"
 
 - name: setup image store in check mode
-  ngine_io.cloudstack.image_store:
+  ablestack.mold.image_store:
     name: "storage_pool_adv"
     zone: "{{ cs_common_zone_adv }}"
     url: "nfs://nfs-mount.domain/share/images/"
@@ -51,7 +51,7 @@
       - ss is changed
 
 - name: setup image store
-  ngine_io.cloudstack.image_store:
+  ablestack.mold.image_store:
     name: "storage_pool_adv"
     zone: "{{ cs_common_zone_adv }}"
     url: "nfs://nfs-mount.domain/share/images/"
@@ -69,7 +69,7 @@
       - "ss.protocol == 'nfs'"
 
 - name: setup image store idempotence
-  ngine_io.cloudstack.image_store:
+  ablestack.mold.image_store:
     name: "storage_pool_adv"
     zone: "{{ cs_common_zone_adv }}"
     url: "nfs://nfs-mount.domain/share/images/"
@@ -88,7 +88,7 @@
       - "ss.name == 'storage_pool_adv'"
 
 - name: image store not recreated
-  ngine_io.cloudstack.image_store:
+  ablestack.mold.image_store:
     name: "storage_pool_adv"
     zone: "{{ cs_common_zone_adv }}"
     url: "nfs://nfs-mount.domain/share2/images/"
@@ -105,7 +105,7 @@
       - "ss.zone == cs_common_zone_adv"
 
 - name: recreate image store
-  ngine_io.cloudstack.image_store:
+  ablestack.mold.image_store:
     name: "storage_pool_adv"
     zone: "{{ cs_common_zone_adv }}"
     url: "nfs://nfs-mount.domain/share2/images/"
@@ -123,7 +123,7 @@
       - "ss.zone == cs_common_zone_adv"
 
 - name: delete the image store in check_mode
-  ngine_io.cloudstack.image_store:
+  ablestack.mold.image_store:
     name: "storage_pool_adv"
     zone: "{{ cs_common_zone_adv }}"
     state: absent
@@ -138,7 +138,7 @@
       - "ss.zone == cs_common_zone_adv"
 
 - name: delete the image store
-  ngine_io.cloudstack.image_store:
+  ablestack.mold.image_store:
     name: "storage_pool_adv"
     zone: "{{ cs_common_zone_adv }}"
     state: absent
@@ -152,7 +152,7 @@
       - "ss.zone == cs_common_zone_adv"
 
 - name: delete the image store idempotence
-  ngine_io.cloudstack.image_store:
+  ablestack.mold.image_store:
     name: "storage_pool_adv"
     zone: "{{ cs_common_zone_adv }}"
     state: absent

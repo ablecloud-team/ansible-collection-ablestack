@@ -1,6 +1,6 @@
 ---
 - name: test configuration zone
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
     name: use.external.dns
     zone: "{{ test_cs_configuration_zone }}"
     value: false
@@ -11,7 +11,7 @@
       - config is successful
 
 - name: test update configuration zone
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
     name: use.external.dns
     zone: "{{ test_cs_configuration_zone }}"
     value: true
@@ -27,7 +27,7 @@
       - config.zone == test_cs_configuration_zone
 
 - name: test update configuration zone idempotence
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
     name: use.external.dns
     zone: "{{ test_cs_configuration_zone }}"
     value: true
@@ -43,7 +43,7 @@
       - config.zone == test_cs_configuration_zone
 
 - name: test reset configuration zone
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
     name: use.external.dns
     zone: "{{ test_cs_configuration_zone }}"
     value: false

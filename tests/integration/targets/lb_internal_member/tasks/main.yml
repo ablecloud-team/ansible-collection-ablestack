@@ -1,6 +1,6 @@
 ---
 - name: setup vpc
-  ngine_io.cloudstack.vpc:
+  ablestack.mold.vpc:
     name: "{{ cs_resource_prefix }}_mem_vpc"
     display_text: "{{ cs_resource_prefix }}_display_text"
     cidr: 10.12.0.0/16
@@ -13,7 +13,7 @@
       - vpc is successful
 
 - name: setup vpc tier with internal lb support
-  ngine_io.cloudstack.network:
+  ablestack.mold.network:
     name: "{{ cs_resource_prefix }}_mem_tier"
     vpc: "{{ cs_resource_prefix }}_mem_vpc"
     network_offering: "{{ cs_lb_internal_network_offering }}"
@@ -27,7 +27,7 @@
       - tier is successful
 
 - name: setup internal lb
-  ngine_io.cloudstack.lb_internal:
+  ablestack.mold.lb_internal:
     name: "{{ cs_resource_prefix }}_mem_lb"
     vpc: "{{ cs_resource_prefix }}_mem_vpc"
     network: "{{ cs_resource_prefix }}_mem_tier"
@@ -42,7 +42,7 @@
       - lb is successful
 
 - name: setup instance in the tier
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-mem-vm"
     template: "{{ cs_common_template }}"
     service_offering: "{{ cs_common_service_offering }}"
@@ -56,7 +56,7 @@
       - instance is successful
 
 - name: test fail missing required args for internal lb member
-  ngine_io.cloudstack.lb_internal_member:
+  ablestack.mold.lb_internal_member:
   ignore_errors: true
   register: member
 - name: verify test fail missing required args for internal lb member
@@ -66,7 +66,7 @@
       - "member.msg.startswith('missing required arguments: ')"
 
 - name: test fail unknown internal lb
-  ngine_io.cloudstack.lb_internal_member:
+  ablestack.mold.lb_internal_member:
     name: "{{ cs_resource_prefix }}_mem_does_not_exist"
     vpc: "{{ cs_resource_prefix }}_mem_vpc"
     network: "{{ cs_resource_prefix }}_mem_tier"
@@ -81,7 +81,7 @@
       - "'Internal load balancer not found' in member.msg"
 
 - name: test add member to internal lb in check mode
-  ngine_io.cloudstack.lb_internal_member:
+  ablestack.mold.lb_internal_member:
     name: "{{ cs_resource_prefix }}_mem_lb"
     vpc: "{{ cs_resource_prefix }}_mem_vpc"
     network: "{{ cs_resource_prefix }}_mem_tier"
@@ -96,7 +96,7 @@
       - member.vms == []
 
 - name: test add member to internal lb
-  ngine_io.cloudstack.lb_internal_member:
+  ablestack.mold.lb_internal_member:
     name: "{{ cs_resource_prefix }}_mem_lb"
     vpc: "{{ cs_resource_prefix }}_mem_vpc"
     network: "{{ cs_resource_prefix }}_mem_tier"
@@ -111,7 +111,7 @@
       - instance.name in member.vms
 
 - name: test add member to internal lb idempotence
-  ngine_io.cloudstack.lb_internal_member:
+  ablestack.mold.lb_internal_member:
     name: "{{ cs_resource_prefix }}_mem_lb"
     vpc: "{{ cs_resource_prefix }}_mem_vpc"
     network: "{{ cs_resource_prefix }}_mem_tier"
@@ -125,7 +125,7 @@
       - instance.name in member.vms
 
 - name: test remove member from internal lb in check mode
-  ngine_io.cloudstack.lb_internal_member:
+  ablestack.mold.lb_internal_member:
     name: "{{ cs_resource_prefix }}_mem_lb"
     vpc: "{{ cs_resource_prefix }}_mem_vpc"
     network: "{{ cs_resource_prefix }}_mem_tier"
@@ -141,7 +141,7 @@
       - instance.name in member.vms
 
 - name: test remove member from internal lb
-  ngine_io.cloudstack.lb_internal_member:
+  ablestack.mold.lb_internal_member:
     name: "{{ cs_resource_prefix }}_mem_lb"
     vpc: "{{ cs_resource_prefix }}_mem_vpc"
     network: "{{ cs_resource_prefix }}_mem_tier"
@@ -156,7 +156,7 @@
       - member.vms == []
 
 - name: test remove member from internal lb idempotence
-  ngine_io.cloudstack.lb_internal_member:
+  ablestack.mold.lb_internal_member:
     name: "{{ cs_resource_prefix }}_mem_lb"
     vpc: "{{ cs_resource_prefix }}_mem_vpc"
     network: "{{ cs_resource_prefix }}_mem_tier"
@@ -171,7 +171,7 @@
       - member.vms == []
 
 - name: cleanup instance
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-mem-vm"
     zone: "{{ cs_common_zone_adv }}"
     state: absent
@@ -182,7 +182,7 @@
       - instance is successful
 
 - name: cleanup internal lb
-  ngine_io.cloudstack.lb_internal:
+  ablestack.mold.lb_internal:
     name: "{{ cs_resource_prefix }}_mem_lb"
     vpc: "{{ cs_resource_prefix }}_mem_vpc"
     network: "{{ cs_resource_prefix }}_mem_tier"
@@ -197,7 +197,7 @@
 # The InternalLbVm is garbage collected asynchronously once the last member is gone, and the
 # tier can not be deleted while it is still attached.
 - name: cleanup vpc tier
-  ngine_io.cloudstack.network:
+  ablestack.mold.network:
     name: "{{ cs_resource_prefix }}_mem_tier"
     vpc: "{{ cs_resource_prefix }}_mem_vpc"
     zone: "{{ cs_common_zone_adv }}"
@@ -212,7 +212,7 @@
       - tier is successful
 
 - name: cleanup vpc
-  ngine_io.cloudstack.vpc:
+  ablestack.mold.vpc:
     name: "{{ cs_resource_prefix }}_mem_vpc"
     zone: "{{ cs_common_zone_adv }}"
     state: absent

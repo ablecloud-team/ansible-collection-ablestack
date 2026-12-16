@@ -1,109 +1,55 @@
-![Collection integration](https://github.com/ngine-io/ansible-collection-cloudstack/workflows/Collection%20integration/badge.svg)
- [![Codecov](https://img.shields.io/codecov/c/github/ngine-io/ansible-collection-cloudstack)](https://codecov.io/gh/ngine-io/ansible-collection-cloudstack)
-[![License](https://img.shields.io/badge/license-GPL%20v3.0-brightgreen.svg)](LICENSE)
+# ABLESTACK Mold Ansible Collection
 
-# Ansible Collection for Apache CloudStack Clouds
+`ablestack.mold` is under development. Galaxy publication and live Mold
+compatibility checks are tracked in [Epic #1](https://github.com/ablecloud-team/ansible-collection-ablestack/issues/1).
+The version in galaxy.yml identifies the development build.
 
-This collection provides a series of Ansible modules and plugins for interacting with the [Apache CloudStack](https://cloudstack.apache.org) Cloud.
+## Build and install from this checkout
 
-## Requirements
-
-- ansible version >= 2.9
-
-## Installation
-
-To install the collection hosted in Galaxy:
+Use a Python virtual environment on the control node. The following example
+uses Python 3.12 and ansible-core 2.19. Install the cs library wherever the
+modules execute, including the controller for inventory and lookup plugins.
 
 ```bash
-ansible-galaxy collection install ngine_io.cloudstack
+python -m pip install 'ansible-core~=2.19.0' -r requirements.txt
+ansible-galaxy collection build --force
+ansible-galaxy collection install ./ablestack-mold-0.1.0.tar.gz --force
+ansible-doc ablestack.mold.zone_info
 ```
 
-To upgrade to the latest version of the collection:
-
-```bash
-ansible-galaxy collection install ngine_io.cloudstack --force
-```
-
-## Usage
-
-### Playbooks
-
-To use a module from Apache CloudStack collection, please reference the full namespace, collection name, and modules name that you want to use:
+Supply CLOUDSTACK_ENDPOINT, CLOUDSTACK_KEY and CLOUDSTACK_SECRET through
+the runtime environment. Use a trusted HTTPS endpoint. Do not commit credentials.
 
 ```yaml
----
-- name: Using Apache CloudStack collection
+- name: List Mold zones
   hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
   tasks:
-    - ngine_io.cloudstack.instance:
-      ...
+    - name: Read zones
+      ablestack.mold.zone_info: {}
+      register: result
+    - ansible.builtin.debug:
+        var: result.zones
 ```
 
-Or you can add full namepsace and collecton name in the `collections` element:
+For inventory, save the following as `mold-instances.yml` and run
+`ansible-inventory -i mold-instances.yml --graph`.
 
 ```yaml
----
-- name: Using Apache CloudStack collection
-  hosts: localhost
-  collections:
-    - ngine_io.cloudstack
-  tasks:
-    - instance:
-      ...
+plugin: ablestack.mold.instance
 ```
 
-### Roles
+## Development and attribution
 
-For existing Ansible roles, please also reference the full namespace, collection name, and modules name which used in tasks instead of just modules name.
+Check out the repository under `ansible_collections/ablestack/mold` to run
+`ansible-test sanity --test compile --local`. See [CONTRIBUTING](CONTRIBUTING.md).
 
-### Plugins
-
-To use a plugin, please reference the full namespace, collection name, and plugin name that you want to use:
-
-```yaml
-plugin: ngine_io.cloudstack.instance
-```
-
-## Contributing
-
-There are many ways in which you can participate in the project, for example:
-
-- Submit bugs and feature requests, and help us verify as they are checked in
-- Review source code changes
-- Review the documentation and make pull requests for anything from typos to new content
-- If you are interested in fixing issues and contributing directly to the code base, please see the [CONTRIBUTING](CONTRIBUTING.md) document.
-
-## Run tests
-
-Activate env setup of ansible core:
-
-```
-git clone git@github.com:ansible/ansible.git
-cd ansible
-source hacking/env-setup
-```
-
-Clone the repo:
-
-```
-git clone git@github.com:ngine-io/ansible-collection-cloudstack.git
-cd ansible-collection-cloudstack
-```
-
-Run tests in docker with cloudstack simulator:
-```
-# All tests (note the trailing slash in `cloud/cs/`)
-ansible-test integration --docker --color --diff -v cloud/cs/
-
-# One test e.g. cs_instance (note no trailing slash in `cloud/cs/cs_instance`)
-ansible-test integration --docker --color --diff -v cloud/cs/cs_instance
-
-# Run tests for code you changed
-ansible-test integration --docker --color --diff -v --changed cloud/cs/
-```
-
-## License
-
-GNU General Public License v3.0
-
-See [COPYING](COPYING) to see the full text.
+Derived from [ngine_io.cloudstack](https://github.com/ngine-io/ansible-collection-cloudstack/tree/1c164d665b177fdc5e44cc80c5de113eb0d13fbc).
+The historical changelog covers the original project. This fork changes the
+collection identity, routing, examples, inventory and build configuration.
+The collection is licensed under [GPL-3.0-or-later](COPYING).
+Original authors and individual file license notices, including BSD notices,
+are retained.

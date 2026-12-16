@@ -42,16 +42,16 @@ options:
     default: present
     choices: [ present, absent ]
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Create an instance group
-  ngine_io.cloudstack.instance_group:
+  ablestack.mold.instance_group:
     name: loadbalancers
 
 - name: Remove an instance group
-  ngine_io.cloudstack.instance_group:
+  ablestack.mold.instance_group:
     name: loadbalancers
     state: absent
 """

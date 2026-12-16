@@ -25,12 +25,12 @@ options:
     type: str
     aliases: [ name ]
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Gather information from a zone
-  ngine_io.cloudstack.zone_info:
+  ablestack.mold.zone_info:
     zone: ch-gva-1
   register: zone
 
@@ -39,7 +39,7 @@ EXAMPLES = """
     msg: "{{ zone }}"
 
 - name: Gather information from all zones
-  ngine_io.cloudstack.zone_info:
+  ablestack.mold.zone_info:
   register: zones
 
 - name: Show information on all zones

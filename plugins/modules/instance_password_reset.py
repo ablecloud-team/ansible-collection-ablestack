@@ -49,18 +49,18 @@ options:
     type: bool
     default: true
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: stop the virtual machine before resetting the password
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: myvirtualmachine
     zone: zone01
     state: stopped
 
 - name: reset and get new default password
-  ngine_io.cloudstack.instance_password_reset:
+  ablestack.mold.instance_password_reset:
     vm: myvirtualmachine
     zone: zone01
   register: root
@@ -69,7 +69,7 @@ EXAMPLES = """
     msg: "new default password is {{ root.password }}"
 
 - name: boot the virtual machine to activate the new password
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: myvirtualmachine
     zone: zone01
     state: started

@@ -91,29 +91,29 @@ options:
       - Whether the zone is security group enabled or not.
     type: bool
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Ensure a zone is present
-  ngine_io.cloudstack.zone:
+  ablestack.mold.zone:
     name: ch-zrh-ix-01
     dns1: 8.8.8.8
     dns2: 8.8.4.4
     network_type: basic
 
 - name: Ensure a zone is disabled
-  ngine_io.cloudstack.zone:
+  ablestack.mold.zone:
     name: ch-zrh-ix-01
     state: disabled
 
 - name: Ensure a zone is enabled
-  ngine_io.cloudstack.zone:
+  ablestack.mold.zone:
     name: ch-zrh-ix-01
     state: enabled
 
 - name: Ensure a zone is absent
-  ngine_io.cloudstack.zone:
+  ablestack.mold.zone:
     name: ch-zrh-ix-01
     state: absent
 """

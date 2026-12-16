@@ -1,15 +1,7 @@
-CloudStack Cloud Guide
-======================
+ABLESTACK Mold guide
+====================
 
-.. _cloudstack_introduction:
-
-Introduction
-````````````
-The purpose of this section is to explain how to put Ansible modules together to use Ansible in a CloudStack context. You will find more usage examples in the details section of each module.
-
-Ansible contains a number of extra modules for interacting with CloudStack based clouds. All modules support check mode, are designed to be idempotent, have been created and tested, and are maintained by the community.
-
-.. note:: Some of the modules will require domain admin or root admin privileges.
+These examples are adapted from the CloudStack guide. Verify API support and account permissions before running them on Mold.
 
 Prerequisites
 `````````````
@@ -71,7 +63,7 @@ and fulfill the missing data by either setting ENV variables or tasks params:
       tasks:
         - name: ensure VMs are created and running
           delegate_to: localhost
-          ngine_io.cloudstack.instance:
+          ablestack.mold.instance:
             api_key: your api key
             api_secret: your api secret
             ...
@@ -192,8 +184,8 @@ The configure the jumphost, web servers and database servers, we use ``group_var
 
     # file: group_vars/cloud-vm
     ---
-    ngine_io.cloudstack.offering: Small
-    ngine_io.cloudstack.firewall: []
+    ablestack.mold.offering: Small
+    ablestack.mold.firewall: []
 
 Our database servers should get more CPU and RAM, so we define to use a ``Large`` offering for them.
 
@@ -201,7 +193,7 @@ Our database servers should get more CPU and RAM, so we define to use a ``Large`
 
     # file: group_vars/db-server
     ---
-    ngine_io.cloudstack.offering: Large
+    ablestack.mold.offering: Large
 
 The web servers should get a ``Small`` offering as we would scale them horizontally, which is also our default offering. We also ensure the known web ports are opened for the world.
 
@@ -209,7 +201,7 @@ The web servers should get a ``Small`` offering as we would scale them horizonta
 
     # file: group_vars/webserver
     ---
-    ngine_io.cloudstack.firewall:
+    ablestack.mold.firewall:
       - { port: 80 }
       - { port: 443 }
 
@@ -219,7 +211,7 @@ Further we provision a jump host which has only port 22 opened for accessing the
 
     # file: group_vars/jumphost
     ---
-    ngine_io.cloudstack.firewall:
+    ablestack.mold.firewall:
       - { port: 22, cidr: "17.17.17.0/24" }
 
 Now to the fun part. We create a playbook to create our infrastructure we call it ``infra.yml``:
@@ -235,14 +227,14 @@ Now to the fun part. We create a playbook to create our infrastructure we call i
           delegate_to: localhost
           block:
             - name: ensure VMs are created and running
-              ngine_io.cloudstack.instance:
+              ablestack.mold.instance:
                 name: "{{ inventory_hostname_short }}"
                 template: Linux Debian 7 64-bit 20GB Disk
                 service_offering: "{{ cs_offering }}"
                 state: running
 
             - name: ensure firewall ports opened
-              ngine_io.cloudstack.firewall:
+              ablestack.mold.firewall:
                 ip_address: "{{ public_ip }}"
                 port: "{{ item.port }}"
                 cidr: "{{ item.cidr | default('0.0.0.0/0') }}"
@@ -250,7 +242,7 @@ Now to the fun part. We create a playbook to create our infrastructure we call i
               when: public_ip is defined
 
             - name: ensure static NATs
-              ngine_io.cloudstack.static_nat: vm="{{ inventory_hostname_short }}" ip_address="{{ public_ip }}"
+              ablestack.mold.static_nat: vm="{{ inventory_hostname_short }}" ip_address="{{ public_ip }}"
               when: public_ip is defined
 
 In the above play we defined 3 tasks and use the group ``cloud-vm`` as target to handle all VMs in the cloud but instead SSH to these VMs, we use ``delegate_to: localhost`` to execute the API calls locally from our workstation.
@@ -288,8 +280,8 @@ The default for your VMs looks like this:
 
     # file: group_vars/cloud-vm
     ---
-    ngine_io.cloudstack.offering: Small
-    ngine_io.cloudstack.securitygroups: [ 'default']
+    ablestack.mold.offering: Small
+    ablestack.mold.securitygroups: [ 'default']
 
 Our webserver will also be in security group ``web``:
 
@@ -297,7 +289,7 @@ Our webserver will also be in security group ``web``:
 
     # file: group_vars/webserver
     ---
-    ngine_io.cloudstack.securitygroups: [ 'default', 'web' ]
+    ablestack.mold.securitygroups: [ 'default', 'web' ]
 
 The playbook looks like the following:
 
@@ -309,19 +301,19 @@ The playbook looks like the following:
       hosts: localhost
       tasks:
       - name: upload ssh public key
-        ngine_io.cloudstack.ssh_key:
+        ablestack.mold.ssh_key:
           name: defaultkey
           public_key: "{{ lookup('file', '~/.ssh/id_rsa.pub') }}"
 
       - name: ensure security groups exist
-        ngine_io.cloudstack.security_group:
+        ablestack.mold.security_group:
           name: "{{ item }}"
         loop:
           - default
           - web
 
       - name: add inbound SSH to security group default
-        ngine_io.cloudstack.security_group_rule:
+        ablestack.mold.security_group_rule:
           security_group: default
           start_port: "{{ item }}"
           end_port: "{{ item }}"
@@ -329,7 +321,7 @@ The playbook looks like the following:
           - 22
 
       - name: add inbound TCP rules to security group web
-        ngine_io.cloudstack.security_group_rule:
+        ablestack.mold.security_group_rule:
           security_group: web
           start_port: "{{ item }}"
           end_port: "{{ item }}"
@@ -343,7 +335,7 @@ The playbook looks like the following:
       - delegate_to: localhost
         block:
         - name: create and run VMs on CloudStack
-          ngine_io.cloudstack.instance:
+          ablestack.mold.instance:
             name: "{{ inventory_hostname_short }}"
             template: Linux Debian 7 64-bit 20GB Disk
             service_offering: "{{ cs_offering }}"

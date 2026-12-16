@@ -1,6 +1,6 @@
 ---
 - name: setup zone is present
-  ngine_io.cloudstack.zone:
+  ablestack.mold.zone:
     name: "{{ cs_resource_prefix }}-zone"
     dns1: 8.8.8.8
     dns2: 8.8.4.4
@@ -12,7 +12,7 @@
       - zone is successful
 
 - name: setup pod is absent
-  ngine_io.cloudstack.pod:
+  ablestack.mold.pod:
     name: "{{ cs_resource_prefix }}-pod"
     zone: "{{ cs_resource_prefix }}-zone"
     state: absent
@@ -23,7 +23,7 @@
       - pod is successful
 
 - name: test fail if missing name
-  ngine_io.cloudstack.pod:
+  ablestack.mold.pod:
     zone: "{{ cs_resource_prefix }}-zone"
   register: pod
   ignore_errors: true
@@ -34,7 +34,7 @@
       - "pod.msg == 'missing required arguments: name'"
 
 - name: test create pod in check mode
-  ngine_io.cloudstack.pod:
+  ablestack.mold.pod:
     name: "{{ cs_resource_prefix }}-pod"
     zone: "{{ cs_resource_prefix }}-zone"
     start_ip: 10.100.10.101
@@ -49,7 +49,7 @@
       - pod_origin.zone == cs_resource_prefix + "-zone"
 
 - name: test create pod
-  ngine_io.cloudstack.pod:
+  ablestack.mold.pod:
     name: "{{ cs_resource_prefix }}-pod"
     zone: "{{ cs_resource_prefix }}-zone"
     start_ip: 10.100.10.101
@@ -68,7 +68,7 @@
       - pod_origin.zone == cs_resource_prefix + "-zone"
 
 - name: test create pod idempotence
-  ngine_io.cloudstack.pod:
+  ablestack.mold.pod:
     name: "{{ cs_resource_prefix }}-pod"
     zone: "{{ cs_resource_prefix }}-zone"
     start_ip: 10.100.10.101
@@ -87,7 +87,7 @@
       - pod.zone == cs_resource_prefix + "-zone"
 
 - name: test update pod in check mode
-  ngine_io.cloudstack.pod:
+  ablestack.mold.pod:
     name: "{{ cs_resource_prefix }}-pod"
     zone: "{{ cs_resource_prefix }}-zone"
     gateway: 10.100.10.2
@@ -106,7 +106,7 @@
       - pod.zone == cs_resource_prefix + "-zone"
 
 - name: test update pod
-  ngine_io.cloudstack.pod:
+  ablestack.mold.pod:
     name: "{{ cs_resource_prefix }}-pod"
     zone: "{{ cs_resource_prefix }}-zone"
     gateway: 10.100.10.2
@@ -124,7 +124,7 @@
       - pod.zone == cs_resource_prefix + "-zone"
 
 - name: test update pod idempotence
-  ngine_io.cloudstack.pod:
+  ablestack.mold.pod:
     name: "{{ cs_resource_prefix }}-pod"
     zone: "{{ cs_resource_prefix }}-zone"
     gateway: 10.100.10.2
@@ -142,7 +142,7 @@
       - pod.zone == cs_resource_prefix + "-zone"
 
 - name: test disable pod in check mode
-  ngine_io.cloudstack.pod:
+  ablestack.mold.pod:
     name: "{{ cs_resource_prefix }}-pod"
     zone: "{{ cs_resource_prefix }}-zone"
     state: disabled
@@ -161,7 +161,7 @@
       - pod.zone == cs_resource_prefix + "-zone"
 
 - name: test disable pod
-  ngine_io.cloudstack.pod:
+  ablestack.mold.pod:
     name: "{{ cs_resource_prefix }}-pod"
     zone: "{{ cs_resource_prefix }}-zone"
     state: disabled
@@ -179,7 +179,7 @@
       - pod.zone == cs_resource_prefix + "-zone"
 
 - name: test disable pod idempotence
-  ngine_io.cloudstack.pod:
+  ablestack.mold.pod:
     name: "{{ cs_resource_prefix }}-pod"
     zone: "{{ cs_resource_prefix }}-zone"
     state: disabled
@@ -197,7 +197,7 @@
       - pod.zone == cs_resource_prefix + "-zone"
 
 - name: test enable pod in check mode
-  ngine_io.cloudstack.pod:
+  ablestack.mold.pod:
     name: "{{ cs_resource_prefix }}-pod"
     zone: "{{ cs_resource_prefix }}-zone"
     state: enabled
@@ -216,7 +216,7 @@
       - pod.zone == cs_resource_prefix + "-zone"
 
 - name: test enable pod
-  ngine_io.cloudstack.pod:
+  ablestack.mold.pod:
     name: "{{ cs_resource_prefix }}-pod"
     zone: "{{ cs_resource_prefix }}-zone"
     state: enabled
@@ -234,7 +234,7 @@
       - pod.zone == cs_resource_prefix + "-zone"
 
 - name: test enable pod idempotence
-  ngine_io.cloudstack.pod:
+  ablestack.mold.pod:
     name: "{{ cs_resource_prefix }}-pod"
     zone: "{{ cs_resource_prefix }}-zone"
     state: enabled
@@ -252,7 +252,7 @@
       - pod.zone == cs_resource_prefix + "-zone"
 
 - name: test absent pod in check mode
-  ngine_io.cloudstack.pod:
+  ablestack.mold.pod:
     name: "{{ cs_resource_prefix }}-pod"
     zone: "{{ cs_resource_prefix }}-zone"
     state: absent
@@ -271,7 +271,7 @@
       - pod.zone == cs_resource_prefix + "-zone"
 
 - name: test absent pod
-  ngine_io.cloudstack.pod:
+  ablestack.mold.pod:
     name: "{{ cs_resource_prefix }}-pod"
     zone: "{{ cs_resource_prefix }}-zone"
     state: absent
@@ -289,7 +289,7 @@
       - pod.zone == cs_resource_prefix + "-zone"
 
 - name: test absent pod idempotence
-  ngine_io.cloudstack.pod:
+  ablestack.mold.pod:
     name: "{{ cs_resource_prefix }}-pod"
     zone: "{{ cs_resource_prefix }}-zone"
     state: absent

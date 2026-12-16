@@ -1,6 +1,6 @@
 ---
 - name: setup zone is present
-  ngine_io.cloudstack.zone:
+  ablestack.mold.zone:
     name: "{{ cs_resource_prefix }}-zone"
     dns1: 8.8.8.8
     dns2: 8.8.4.4
@@ -12,7 +12,7 @@
       - zone is successful
 
 - name: setup pod is present
-  ngine_io.cloudstack.pod:
+  ablestack.mold.pod:
     name: "cluster-info-{{ cs_resource_prefix }}-pod"
     zone: "{{ cs_resource_prefix }}-zone"
     start_ip: 10.62.65.101
@@ -25,7 +25,7 @@
       - pod is successful
 
 - name: setup cluster is absent
-  ngine_io.cloudstack.cluster:
+  ablestack.mold.cluster:
     name: "cluster-info-{{ cs_resource_prefix }}-cluster"
     zone: "{{ cs_resource_prefix }}-zone"
     state: absent
@@ -36,7 +36,7 @@
       - cluster is successful
 
 - name: setup cluster is present
-  ngine_io.cloudstack.cluster:
+  ablestack.mold.cluster:
     name: "cluster-info-{{ cs_resource_prefix }}-cluster"
     zone: "{{ cs_resource_prefix }}-zone"
     pod: "cluster-info-{{ cs_resource_prefix }}-pod"
@@ -49,7 +49,7 @@
       - cluster is successful
 
 - name: get info from cluster
-  ngine_io.cloudstack.cluster_info:
+  ablestack.mold.cluster_info:
     name: "cluster-info-{{ cs_resource_prefix }}-cluster"
     zone: "{{ cs_resource_prefix }}-zone"
   register: cluster_info
@@ -65,7 +65,7 @@
       - cluster_info.clusters[0].hypervisor == "Simulator"
 
 - name: get info from clusters in a pod
-  ngine_io.cloudstack.cluster_info:
+  ablestack.mold.cluster_info:
     zone: "{{ cs_resource_prefix }}-zone"
     pod: "cluster-info-{{ cs_resource_prefix }}-pod"
   register: pod_clusters
@@ -79,7 +79,7 @@
       - pod_clusters.clusters[0].pod == "cluster-info-" + cs_resource_prefix + "-pod"
 
 - name: get info from all clusters
-  ngine_io.cloudstack.cluster_info:
+  ablestack.mold.cluster_info:
   register: clusters
 - name: verify get info from all clusters
   assert:

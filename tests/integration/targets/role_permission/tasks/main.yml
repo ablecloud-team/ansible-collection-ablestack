@@ -1,6 +1,6 @@
 ---
 - name: pre-setup
-  ngine_io.cloudstack.role:
+  ablestack.mold.role:
     name: "testRole"
   register: testRole
 - name: verify pre-setup
@@ -9,14 +9,14 @@
       - testRole is successful
 
 - name: setup
-  ngine_io.cloudstack.role_permission:
+  ablestack.mold.role_permission:
     name: "fakeRolePerm"
     role: "{{ testRole.id }}"
     state: absent
   register: roleperm
 
 - name: setup2
-  ngine_io.cloudstack.role_permission:
+  ablestack.mold.role_permission:
     name: "fakeRolePerm2"
     role: "{{ testRole.id }}"
     state: absent
@@ -27,7 +27,7 @@
       - roleperm2 is successful
 
 - name: test fail if missing name
-  ngine_io.cloudstack.role_permission:
+  ablestack.mold.role_permission:
     role: "{{ testRole.id }}"
   register: roleperm
   ignore_errors: true
@@ -38,7 +38,7 @@
       - 'roleperm.msg == "missing required arguments: name"'
 
 - name: test fail if missing role
-  ngine_io.cloudstack.role_permission:
+  ablestack.mold.role_permission:
     name: "fakeRolePerm"
   register: roleperm
   ignore_errors: true
@@ -49,7 +49,7 @@
       - 'roleperm.msg == "missing required arguments: role"'
 
 - name: test fail if role does not exist
-  ngine_io.cloudstack.role_permission:
+  ablestack.mold.role_permission:
     name: "fakeRolePerm"
     role: "testtest"
   register: roleperm
@@ -61,7 +61,7 @@
       - roleperm.msg == "Role 'testtest' not found"
 
 - name: test fail if state is incorrcect
-  ngine_io.cloudstack.role_permission:
+  ablestack.mold.role_permission:
     state: badstate
     role: "{{ testRole.id }}"
     name: "fakeRolePerm"
@@ -75,7 +75,7 @@
       - 'roleperm.msg == "value of state must be one of: present, absent, got: badstate"'
 
 - name: test create role permission in check mode
-  ngine_io.cloudstack.role_permission:
+  ablestack.mold.role_permission:
     role: "{{ testRole.id }}"
     name: "fakeRolePerm"
     permission: allow
@@ -88,7 +88,7 @@
       - roleperm is changed
 
 - name: test create role permission
-  ngine_io.cloudstack.role_permission:
+  ablestack.mold.role_permission:
     role: "{{ testRole.id }}"
     name: "fakeRolePerm"
     permission: allow
@@ -103,7 +103,7 @@
       - roleperm.description == "fakeRolePerm description"
 
 - name: test create role permission idempotency
-  ngine_io.cloudstack.role_permission:
+  ablestack.mold.role_permission:
     role: "{{ testRole.id }}"
     name: "fakeRolePerm"
     permission: allow
@@ -118,7 +118,7 @@
       - roleperm.description == "fakeRolePerm description"
 
 - name: test update role permission in check_mode
-  ngine_io.cloudstack.role_permission:
+  ablestack.mold.role_permission:
     role: "{{ testRole.id }}"
     name: "fakeRolePerm"
     permission: deny
@@ -134,7 +134,7 @@
       - roleperm.description == "fakeRolePerm description"
 
 - name: test update role permission
-  ngine_io.cloudstack.role_permission:
+  ablestack.mold.role_permission:
     role: "{{ testRole.id }}"
     name: "fakeRolePerm"
     permission: deny
@@ -149,7 +149,7 @@
       - roleperm.description == "fakeRolePerm description"
 
 - name: test update role permission idempotency
-  ngine_io.cloudstack.role_permission:
+  ablestack.mold.role_permission:
     role: "{{ testRole.id }}"
     name: "fakeRolePerm"
     permission: deny
@@ -164,7 +164,7 @@
       - roleperm.description == "fakeRolePerm description"
 
 - name: test create a second role permission
-  ngine_io.cloudstack.role_permission:
+  ablestack.mold.role_permission:
     role: "{{ testRole.id }}"
     name: "fakeRolePerm2"
     permission: allow
@@ -177,7 +177,7 @@
       - roleperm2.name == "fakeRolePerm2"
 
 - name: test update rules order in check_mode
-  ngine_io.cloudstack.role_permission:
+  ablestack.mold.role_permission:
     role: "{{ testRole.id }}"
     name: "fakeRolePerm"
     parent: "{{ roleperm2.id }}"
@@ -190,7 +190,7 @@
       - roleperm.name == "fakeRolePerm"
 
 - name: test update rules order
-  ngine_io.cloudstack.role_permission:
+  ablestack.mold.role_permission:
     role: "{{ testRole.id }}"
     name: "fakeRolePerm"
     parent: "{{ roleperm2.id }}"
@@ -202,7 +202,7 @@
       - roleperm.name == "fakeRolePerm"
 
 - name: test update rules order to the top of the list
-  ngine_io.cloudstack.role_permission:
+  ablestack.mold.role_permission:
     role: "{{ testRole.id }}"
     name: "fakeRolePerm"
     parent: 0
@@ -214,7 +214,7 @@
       - roleperm.name == "fakeRolePerm"
 
 - name: test update rules order with parent NAME
-  ngine_io.cloudstack.role_permission:
+  ablestack.mold.role_permission:
     role: "{{ testRole.id }}"
     name: "fakeRolePerm"
     parent: "{{ roleperm2.name }}"
@@ -226,7 +226,7 @@
       - roleperm.name == "fakeRolePerm"
 
 - name: test fail if permission AND parent args are present
-  ngine_io.cloudstack.role_permission:
+  ablestack.mold.role_permission:
     role: "{{ testRole.id }}"
     name: "fakeRolePerm"
     permission: allow
@@ -240,7 +240,7 @@
       - 'roleperm.msg == "parameters are mutually exclusive: permission|parent"'
 
 - name: test fail if parent does not exist
-  ngine_io.cloudstack.role_permission:
+  ablestack.mold.role_permission:
     role: "{{ testRole.id }}"
     name: "fakeRolePerm"
     parent: "badParent"
@@ -253,7 +253,7 @@
       - roleperm.msg == "Parent rule 'badParent' not found"
 
 - name: test remove role permission in check_mode
-  ngine_io.cloudstack.role_permission:
+  ablestack.mold.role_permission:
     role: "{{ testRole.id }}"
     name: "fakeRolePerm"
     state: absent
@@ -265,7 +265,7 @@
       - roleperm is changed
 
 - name: test remove role permission
-  ngine_io.cloudstack.role_permission:
+  ablestack.mold.role_permission:
     role: "{{ testRole.id }}"
     name: "fakeRolePerm"
     state: absent
@@ -276,7 +276,7 @@
       - roleperm is changed
 
 - name: remove second role permission
-  ngine_io.cloudstack.role_permission:
+  ablestack.mold.role_permission:
     role: "{{ testRole.id }}"
     name: "fakeRolePerm2"
     state: absent

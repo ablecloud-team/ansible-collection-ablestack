@@ -1,6 +1,6 @@
 ---
 - name: setup network
-  ngine_io.cloudstack.network:
+  ablestack.mold.network:
     name: "net_router"
     zone: "{{ cs_common_zone_adv }}"
     network_offering: DefaultSharedNetworkOffering
@@ -17,7 +17,7 @@
       - net.name == "net_router"
 
 - name: setup instance
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "instance-vm"
     template: "{{ cs_common_template }}"
     service_offering: "{{ cs_common_service_offering }}"
@@ -33,7 +33,7 @@
       - instance.state == "Running"
 
 - name: setup instance starts a router
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "instance-vm"
     template: "{{ cs_common_template }}"
     service_offering: "{{ cs_common_service_offering }}"
@@ -64,7 +64,7 @@
     router_name: "{{ router_json.router[0].name }}"
 
 - name: test router started
-  ngine_io.cloudstack.router:
+  ablestack.mold.router:
     name: "{{ router_name }}"
     zone: "{{ cs_common_zone_adv }}"
     state: started
@@ -75,7 +75,7 @@
       - router is successful
 
 - name: test stop router in check mode
-  ngine_io.cloudstack.router:
+  ablestack.mold.router:
     name: "{{ router_name }}"
     zone: "{{ cs_common_zone_adv }}"
     state: stopped
@@ -89,7 +89,7 @@
       - router.service_offering == "System Offering For Software Router"
 
 - name: test stop router
-  ngine_io.cloudstack.router:
+  ablestack.mold.router:
     name: "{{ router_name }}"
     zone: "{{ cs_common_zone_adv }}"
     state: stopped
@@ -102,7 +102,7 @@
       - router.service_offering == "System Offering For Software Router"
 
 - name: test stop router idempotence
-  ngine_io.cloudstack.router:
+  ablestack.mold.router:
     name: "{{ router_name }}"
     zone: "{{ cs_common_zone_adv }}"
     state: stopped
@@ -115,7 +115,7 @@
       - router.service_offering == "System Offering For Software Router"
 
 - name: test start router in check mode
-  ngine_io.cloudstack.router:
+  ablestack.mold.router:
     name: "{{ router_name }}"
     zone: "{{ cs_common_zone_adv }}"
     state: started
@@ -129,7 +129,7 @@
       - router.service_offering == "System Offering For Software Router"
 
 - name: test start router
-  ngine_io.cloudstack.router:
+  ablestack.mold.router:
     name: "{{ router_name }}"
     zone: "{{ cs_common_zone_adv }}"
     state: started
@@ -142,7 +142,7 @@
       - router.service_offering == "System Offering For Software Router"
 
 - name: test start router idempotence
-  ngine_io.cloudstack.router:
+  ablestack.mold.router:
     name: "{{ router_name }}"
     zone: "{{ cs_common_zone_adv }}"
     state: started
@@ -155,7 +155,7 @@
       - router.service_offering == "System Offering For Software Router"
 
 - name: test restart router in check mode
-  ngine_io.cloudstack.router:
+  ablestack.mold.router:
     name: "{{ router_name }}"
     zone: "{{ cs_common_zone_adv }}"
     state: restarted
@@ -169,7 +169,7 @@
       - router.service_offering == "System Offering For Software Router"
 
 - name: test restart router
-  ngine_io.cloudstack.router:
+  ablestack.mold.router:
     name: "{{ router_name }}"
     zone: "{{ cs_common_zone_adv }}"
     state: restarted

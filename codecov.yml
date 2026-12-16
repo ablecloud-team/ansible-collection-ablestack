@@ -11,4 +11,4 @@ coverage:
         threshold: 10%
     patch: off
 fixes:
-  - "/ansible_collections/ngine_io/cloudstack/::"
+  - "/ansible_collections/ablestack/mold/::"

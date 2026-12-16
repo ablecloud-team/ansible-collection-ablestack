@@ -52,7 +52,7 @@ options:
     default: false
 
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 
 author:
   - Patryk Cichy (@PatTheSilent)
@@ -60,7 +60,7 @@ author:
 
 EXAMPLES = """
 - name: Add a Image Store (NFS)
-  ngine_io.cloudstack.image_store:
+  ablestack.mold.image_store:
     zone: zone-01
     name: nfs-01
     provider: NFS
@@ -69,7 +69,7 @@ EXAMPLES = """
 
 # Change the NFS share URL and force a Image Store recreation
 - name: Change the NFS url
-  ngine_io.cloudstack.image_store:
+  ablestack.mold.image_store:
     zone: zone-01
     name: nfs-01
     provider: NFS
@@ -77,7 +77,7 @@ EXAMPLES = """
     url: nfs://192.168.21.10/shares/secondary
 
 - name: delete the image store
-  ngine_io.cloudstack.image_store:
+  ablestack.mold.image_store:
     name: nfs-01
     zone: zone-01
     state: absent

@@ -19,7 +19,7 @@ description:
       balancers of a VPC tier.
     - The instance itself can not be created or destroyed through this API family. CloudStack
       deploys it automatically once the first member is assigned to an internal load balancer,
-      see M(ngine_io.cloudstack.lb_internal_member).
+      see M(ablestack.mold.lb_internal_member).
 author: Mitch Drage (@MitchDrage)
 version_added: 3.3.0
 options:
@@ -79,25 +79,25 @@ notes:
   - When more than one instance matches, the module fails and asks for a more specific
     selection. Pass I(name) to disambiguate.
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Ensure the internal load balancer instance of a tier is running
-  ngine_io.cloudstack.internal_lb_vm:
+  ablestack.mold.internal_lb_vm:
     vpc: my-vpc
     network: web-tier
     zone: zone01
     state: started
 
 - name: Ensure a specific internal load balancer instance is stopped
-  ngine_io.cloudstack.internal_lb_vm:
+  ablestack.mold.internal_lb_vm:
     name: b-1234-VM
     zone: zone01
     state: stopped
 
 - name: Force stop the internal load balancer instance of a tier
-  ngine_io.cloudstack.internal_lb_vm:
+  ablestack.mold.internal_lb_vm:
     vpc: my-vpc
     network: web-tier
     zone: zone01

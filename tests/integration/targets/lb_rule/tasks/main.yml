@@ -1,6 +1,6 @@
 ---
 - name: ensure instance is expunged
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-lb"
     zone: "{{ cs_common_zone_adv }}"
     state: expunged
@@ -11,7 +11,7 @@
       - instance is successful
 
 - name: ensure network is absent
-  ngine_io.cloudstack.network:
+  ablestack.mold.network:
     name: "{{ cs_resource_prefix }}_net_lb"
     zone: "{{ cs_common_zone_adv }}"
     state: absent
@@ -22,7 +22,7 @@
       - lb_net is successful
 
 - name: test create network for lb
-  ngine_io.cloudstack.network:
+  ablestack.mold.network:
     name: "{{ cs_resource_prefix }}_net_lb"
     zone: "{{ cs_common_zone_adv }}"
     network_offering: Offering for Isolated networks with Source Nat service enabled
@@ -35,7 +35,7 @@
       - lb_net.name == cs_resource_prefix + "_net_lb"
 
 - name: setup instance in lb
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-lb"
     template: "{{ cs_common_template }}"
     service_offering: "{{ cs_common_service_offering }}"
@@ -54,7 +54,7 @@
       - instance.state == "Running"
 
 - name: setup get ip address for lb
-  ngine_io.cloudstack.ip_address:
+  ablestack.mold.ip_address:
     network: "{{ cs_resource_prefix }}_net_lb"
     zone: "{{ cs_common_zone_adv }}"
   register: ip_address
@@ -64,7 +64,7 @@
       - ip_address is successful
 
 - name: setup lb rule absent
-  ngine_io.cloudstack.lb_rule:
+  ablestack.mold.lb_rule:
     name: "{{ cs_resource_prefix }}_lb"
     public_ip: "{{ ip_address.ip_address }}"
     state: absent
@@ -75,7 +75,7 @@
       - lb is successful
 
 - name: test rule requires params
-  ngine_io.cloudstack.lb_rule:
+  ablestack.mold.lb_rule:
   ignore_errors: true
   register: lb
 - name: verify test rule requires params
@@ -85,7 +85,7 @@
       - "lb.msg.startswith('missing required arguments: ')"
 
 - name: test create rule in check mode
-  ngine_io.cloudstack.lb_rule:
+  ablestack.mold.lb_rule:
     name: "{{ cs_resource_prefix }}_lb"
     public_ip: "{{ ip_address.ip_address }}"
     algorithm: roundrobin
@@ -100,7 +100,7 @@
       - lb is changed
 
 - name: test create rule
-  ngine_io.cloudstack.lb_rule:
+  ablestack.mold.lb_rule:
     name: "{{ cs_resource_prefix }}_lb"
     public_ip: "{{ ip_address.ip_address }}"
     algorithm: roundrobin
@@ -119,7 +119,7 @@
       - lb.private_port == 8080
 
 - name: test create rule idempotence
-  ngine_io.cloudstack.lb_rule:
+  ablestack.mold.lb_rule:
     name: "{{ cs_resource_prefix }}_lb"
     public_ip: "{{ ip_address.ip_address }}"
     algorithm: roundrobin
@@ -138,7 +138,7 @@
       - lb.private_port == 8080
 
 - name: test update rule in check mode
-  ngine_io.cloudstack.lb_rule:
+  ablestack.mold.lb_rule:
     name: "{{ cs_resource_prefix }}_lb"
     public_ip: "{{ ip_address.ip_address }}"
     algorithm: source
@@ -158,7 +158,7 @@
       - lb.private_port == 8080
 
 - name: test update rule
-  ngine_io.cloudstack.lb_rule:
+  ablestack.mold.lb_rule:
     name: "{{ cs_resource_prefix }}_lb"
     public_ip: "{{ ip_address.ip_address }}"
     algorithm: source
@@ -177,7 +177,7 @@
       - lb.private_port == 8080
 
 - name: test update rule idempotence
-  ngine_io.cloudstack.lb_rule:
+  ablestack.mold.lb_rule:
     name: "{{ cs_resource_prefix }}_lb"
     public_ip: "{{ ip_address.ip_address }}"
     algorithm: source
@@ -196,7 +196,7 @@
       - lb.private_port == 8080
 
 - name: test rule member requires params
-  ngine_io.cloudstack.lb_rule_member:
+  ablestack.mold.lb_rule_member:
   ignore_errors: true
   register: lb
 - name: verify test rule requires params
@@ -206,7 +206,7 @@
       - "lb.msg.startswith('missing required arguments: ')"
 
 - name: test add members to rule in check mode
-  ngine_io.cloudstack.lb_rule_member:
+  ablestack.mold.lb_rule_member:
     name: "{{ cs_resource_prefix }}_lb"
     vm: "{{ cs_resource_prefix }}-vm-lb"
   register: lb
@@ -224,7 +224,7 @@
       - cs_resource_prefix + "-vm-lb" not in lb.vms
 
 - name: test add members to rule
-  ngine_io.cloudstack.lb_rule_member:
+  ablestack.mold.lb_rule_member:
     name: "{{ cs_resource_prefix }}_lb"
     vm: "{{ cs_resource_prefix }}-vm-lb"
   register: lb
@@ -241,7 +241,7 @@
       - cs_resource_prefix + "-vm-lb" in lb.vms
 
 - name: test add members to rule idempotence
-  ngine_io.cloudstack.lb_rule_member:
+  ablestack.mold.lb_rule_member:
     name: "{{ cs_resource_prefix }}_lb"
     vm: "{{ cs_resource_prefix }}-vm-lb"
   register: lb
@@ -258,7 +258,7 @@
       - cs_resource_prefix + "-vm-lb" in lb.vms
 
 - name: test remove members to rule in check mode
-  ngine_io.cloudstack.lb_rule_member:
+  ablestack.mold.lb_rule_member:
     name: "{{ cs_resource_prefix }}_lb"
     vm: "{{ cs_resource_prefix }}-vm-lb"
     state: absent
@@ -277,7 +277,7 @@
       - cs_resource_prefix + "-vm-lb" in lb.vms
 
 - name: test remove members to rule
-  ngine_io.cloudstack.lb_rule_member:
+  ablestack.mold.lb_rule_member:
     name: "{{ cs_resource_prefix }}_lb"
     vm: "{{ cs_resource_prefix }}-vm-lb"
     state: absent
@@ -295,7 +295,7 @@
       - cs_resource_prefix + "-vm-lb" not in lb.vms
 
 - name: test remove members to rule idempotence
-  ngine_io.cloudstack.lb_rule_member:
+  ablestack.mold.lb_rule_member:
     name: "{{ cs_resource_prefix }}_lb"
     vm: "{{ cs_resource_prefix }}-vm-lb"
     state: absent
@@ -307,7 +307,7 @@
       - lb is not changed
 
 - name: test remove rule in check mode
-  ngine_io.cloudstack.lb_rule:
+  ablestack.mold.lb_rule:
     name: "{{ cs_resource_prefix }}_lb"
     public_ip: "{{ ip_address.ip_address }}"
     state: absent
@@ -325,7 +325,7 @@
       - lb.private_port == 8080
 
 - name: test remove rule
-  ngine_io.cloudstack.lb_rule:
+  ablestack.mold.lb_rule:
     name: "{{ cs_resource_prefix }}_lb"
     public_ip: "{{ ip_address.ip_address }}"
     state: absent
@@ -342,7 +342,7 @@
       - lb.private_port == 8080
 
 - name: test remove rule idempotence
-  ngine_io.cloudstack.lb_rule:
+  ablestack.mold.lb_rule:
     name: "{{ cs_resource_prefix }}_lb"
     public_ip: "{{ ip_address.ip_address }}"
     state: absent
@@ -354,7 +354,7 @@
       - lb is not changed
 
 - name: cleanup ip address
-  ngine_io.cloudstack.ip_address:
+  ablestack.mold.ip_address:
     network: "{{ cs_resource_prefix }}_net_lb"
     zone: "{{ cs_common_zone_adv }}"
     ip_address: "{{ ip_address.ip_address }}"
@@ -367,7 +367,7 @@
       - instance is changed
 
 - name: cleanup instance
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-lb"
     zone: "{{ cs_common_zone_adv }}"
     state: expunged
@@ -379,7 +379,7 @@
       - instance is changed
 
 - name: cleanup network
-  ngine_io.cloudstack.network:
+  ablestack.mold.network:
     name: "{{ cs_resource_prefix }}_net_lb"
     zone: "{{ cs_common_zone_adv }}"
     state: absent

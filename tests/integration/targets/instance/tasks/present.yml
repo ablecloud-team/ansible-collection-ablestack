@@ -1,12 +1,12 @@
 ---
 - name: setup instance to be absent
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     state: expunged
 
 - name: test create instance in check mode
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     template: "{{ test_cs_instance_template }}"
@@ -28,7 +28,7 @@
       - instance is changed
 
 - name: test create instance
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     template: "{{ test_cs_instance_template }}"
@@ -55,7 +55,7 @@
       - not instance.tags
 
 - name: test create instance idempotence
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     template: "{{ test_cs_instance_template }}"
@@ -82,11 +82,11 @@
       - not instance.tags
 
 - name: gather host infos of running instance
-  ngine_io.cloudstack.instance_info:
+  ablestack.mold.instance_info:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
 
 - name: test running instance not updated in check mode
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     service_offering: "{{ test_cs_instance_offering_2 }}"
@@ -102,7 +102,7 @@
       - instance.state == "Running"
 
 - name: test running instance not updated
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     service_offering: "{{ test_cs_instance_offering_2 }}"
@@ -117,7 +117,7 @@
       - instance.state == "Running"
 
 - name: test stopping instance in check mode
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     state: stopped
@@ -133,7 +133,7 @@
       - instance.state == "Running"
 
 - name: test stopping instance
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     state: stopped
@@ -148,7 +148,7 @@
       - instance.state == "Stopped"
 
 - name: test stopping instance idempotence
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     state: stopped
@@ -160,7 +160,7 @@
       - instance.state == "Stopped"
 
 - name: test updating stopped instance in check mode
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     display_name: "{{ cs_resource_prefix }}-display-{{ instance_number }}"
@@ -177,7 +177,7 @@
       - instance.state == "Stopped"
 
 - name: test updating stopped instance
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     display_name: "{{ cs_resource_prefix }}-display-{{ instance_number }}"
@@ -193,7 +193,7 @@
       - instance.state == "Stopped"
 
 - name: test updating stopped instance idempotence
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     display_name: "{{ cs_resource_prefix }}-display-{{ instance_number }}"
@@ -209,7 +209,7 @@
       - instance.state == "Stopped"
 
 - name: test starting instance
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     state: started
@@ -224,7 +224,7 @@
       - instance.state == "Running"
 
 - name: test starting instance idempotence
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     state: started
@@ -239,7 +239,7 @@
       - instance.state == "Running"
 
 - name: test force update running instance in check mode
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     service_offering: "{{ test_cs_instance_offering_1 }}"
@@ -256,7 +256,7 @@
       - instance.state == "Running"
 
 - name: test force update running instance
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     service_offering: "{{ test_cs_instance_offering_1 }}"
@@ -272,7 +272,7 @@
       - instance.state == "Running"
 
 - name: test force update running instance idempotence
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     service_offering: "{{ test_cs_instance_offering_1 }}"
@@ -288,7 +288,7 @@
       - instance.state == "Running"
 
 - name: test restore instance in check mode
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     template: "{{ test_cs_instance_template }}"
@@ -304,7 +304,7 @@
       - instance.service_offering == test_cs_instance_offering_1
 
 - name: test restore instance
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     template: "{{ test_cs_instance_template }}"

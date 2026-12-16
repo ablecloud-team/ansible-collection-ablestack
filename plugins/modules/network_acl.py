@@ -62,19 +62,19 @@ options:
     type: bool
     default: true
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: create a network ACL
-  ngine_io.cloudstack.network_acl:
+  ablestack.mold.network_acl:
     name: Webserver ACL
     description: a more detailed description of the ACL
     vpc: customers
     zone: zone01
 
 - name: remove a network ACL
-  ngine_io.cloudstack.network_acl:
+  ablestack.mold.network_acl:
     name: Webserver ACL
     vpc: customers
     zone: zone01

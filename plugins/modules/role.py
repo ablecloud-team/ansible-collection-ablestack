@@ -47,21 +47,21 @@ options:
     default: present
     choices: [ present, absent ]
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Ensure an user role is present
-  ngine_io.cloudstack.role:
+  ablestack.mold.role:
     name: myrole_user
 
 - name: Ensure a role having particular ID is named as myrole_user
-  ngine_io.cloudstack.role:
+  ablestack.mold.role:
     name: myrole_user
     id: 04589590-ac63-4ffc-93f5-b698b8ac38b6
 
 - name: Ensure a role is absent
-  ngine_io.cloudstack.role:
+  ablestack.mold.role:
     name: myrole_user
     state: absent
 """

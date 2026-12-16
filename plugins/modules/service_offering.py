@@ -167,12 +167,12 @@ options:
       - Whether the offering is customizable or not.
     type: bool
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Create a non-volatile compute service offering with local storage
-  ngine_io.cloudstack.service_offering:
+  ablestack.mold.service_offering:
     name: Micro
     display_text: Micro 512mb 1cpu
     cpu_number: 1
@@ -182,7 +182,7 @@ EXAMPLES = """
     storage_type: local
 
 - name: Create a volatile compute service offering with shared storage
-  ngine_io.cloudstack.service_offering:
+  ablestack.mold.service_offering:
     name: Tiny
     display_text: Tiny 1gb 1cpu
     cpu_number: 1
@@ -194,7 +194,7 @@ EXAMPLES = """
     storage_tags: eco
 
 - name: Create or update a volatile compute service offering with shared storage
-  ngine_io.cloudstack.service_offering:
+  ablestack.mold.service_offering:
     name: Tiny
     display_text: Tiny 1gb 1cpu
     cpu_number: 1
@@ -206,7 +206,7 @@ EXAMPLES = """
     storage_tags: eco
 
 - name: Create or update a custom compute service offering
-  ngine_io.cloudstack.service_offering:
+  ablestack.mold.service_offering:
     name: custom
     display_text: custom compute offer
     is_customized: true
@@ -215,12 +215,12 @@ EXAMPLES = """
     storage_tags: eco
 
 - name: Remove a compute service offering
-  ngine_io.cloudstack.service_offering:
+  ablestack.mold.service_offering:
     name: Tiny
     state: absent
 
 - name: Create or update a system offering for the console proxy
-  ngine_io.cloudstack.service_offering:
+  ablestack.mold.service_offering:
     name: System Offering for Console Proxy 2GB
     display_text: System Offering for Console Proxy 2GB RAM
     is_system: true
@@ -232,7 +232,7 @@ EXAMPLES = """
     storage_tags: perf
 
 - name: Remove a system offering
-  ngine_io.cloudstack.service_offering:
+  ablestack.mold.service_offering:
     name: System Offering for Console Proxy 2GB
     is_system: true
     state: absent

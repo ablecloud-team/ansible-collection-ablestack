@@ -61,12 +61,12 @@ options:
     default: true
     type: bool
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Create a vpc offering and enable it
-  ngine_io.cloudstack.vpc_offering:
+  ablestack.mold.vpc_offering:
     name: my_vpc_offering
     display_text: vpc offering description
     state: enabled
@@ -76,7 +76,7 @@ EXAMPLES = """
       - {service: 'dhcp', provider: 'VpcVirtualRouter'}
 
 - name: Create a vpc offering with redundant router
-  ngine_io.cloudstack.vpc_offering:
+  ablestack.mold.vpc_offering:
     name: my_vpc_offering
     display_text: vpc offering description
     supported_services: [ Dns, Dhcp, SourceNat ]
@@ -88,7 +88,7 @@ EXAMPLES = """
       - {service: 'SourceNat', capabilitytype: 'RedundantRouter', capabilityvalue: true}
 
 - name: Create a region level vpc offering with distributed router
-  ngine_io.cloudstack.vpc_offering:
+  ablestack.mold.vpc_offering:
     name: my_vpc_offering
     display_text: vpc offering description
     state: present
@@ -102,7 +102,7 @@ EXAMPLES = """
       - {service: 'Connectivity', capabilitytype: 'RegionLevelVPC', capabilityvalue: true}
 
 - name: Remove a vpc offering
-  ngine_io.cloudstack.vpc_offering:
+  ablestack.mold.vpc_offering:
     name: my_vpc_offering
     state: absent
 """

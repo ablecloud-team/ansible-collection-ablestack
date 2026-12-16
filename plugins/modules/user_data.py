@@ -57,12 +57,12 @@ options:
     default: present
     choices: [ present, absent ]
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Create registered user data
-  ngine_io.cloudstack.user_data:
+  ablestack.mold.user_data:
     name: cloud-init-basic
     user_data: |
       #cloud-config
@@ -71,7 +71,7 @@ EXAMPLES = """
         - tmux
 
 - name: Create registered user data with declared variables
-  ngine_io.cloudstack.user_data:
+  ablestack.mold.user_data:
     name: bootstrap-template
     user_data: |
       #!/bin/sh
@@ -80,7 +80,7 @@ EXAMPLES = """
       - hostname
 
 - name: Remove registered user data
-  ngine_io.cloudstack.user_data:
+  ablestack.mold.user_data:
     name: cloud-init-basic
     state: absent
 """

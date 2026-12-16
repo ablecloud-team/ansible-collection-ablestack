@@ -145,12 +145,12 @@ options:
     aliases: [ zone ]
     version_added: 2.2.0
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Create a network offering and enable it
-  ngine_io.cloudstack.network_offering:
+  ablestack.mold.network_offering:
     name: my_network_offering
     display_text: network offering description
     state: enabled
@@ -174,7 +174,7 @@ EXAMPLES = """
       - { service: 'dhcp', provider: 'virtualrouter' }
 
 - name: Remove a network offering
-  ngine_io.cloudstack.network_offering:
+  ablestack.mold.network_offering:
     name: my_network_offering
     state: absent
 """

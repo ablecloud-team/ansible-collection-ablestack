@@ -91,12 +91,12 @@ options:
     default: present
     choices: [ present, absent ]
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: ensure a zone scoped storage_pool is present
-  ngine_io.cloudstack.storage_pool:
+  ablestack.mold.storage_pool:
     zone: zone01
     storage_url: rbd://admin:SECRET@ceph-mons.domain/poolname
     provider: DefaultPrimary
@@ -105,7 +105,7 @@ EXAMPLES = """
     hypervisor: KVM
 
 - name: ensure a cluster scoped storage_pool is disabled
-  ngine_io.cloudstack.storage_pool:
+  ablestack.mold.storage_pool:
     name: Ceph RBD
     zone: zone01
     cluster: cluster01
@@ -116,7 +116,7 @@ EXAMPLES = """
     allocation_state: disabled
 
 - name: ensure a cluster scoped storage_pool is in maintenance
-  ngine_io.cloudstack.storage_pool:
+  ablestack.mold.storage_pool:
     name: Ceph RBD
     zone: zone01
     cluster: cluster01
@@ -127,7 +127,7 @@ EXAMPLES = """
     allocation_state: maintenance
 
 - name: ensure a storage_pool is absent
-  ngine_io.cloudstack.storage_pool:
+  ablestack.mold.storage_pool:
     name: Ceph RBD
     zone: zone01
     state: absent

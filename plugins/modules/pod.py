@@ -58,12 +58,12 @@ options:
     default: present
     choices: [ present, enabled, disabled, absent ]
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Ensure a pod is present
-  ngine_io.cloudstack.pod:
+  ablestack.mold.pod:
     name: pod1
     zone: ch-zrh-ix-01
     start_ip: 10.100.10.101
@@ -71,19 +71,19 @@ EXAMPLES = """
     netmask: 255.255.255.0
 
 - name: Ensure a pod is disabled
-  ngine_io.cloudstack.pod:
+  ablestack.mold.pod:
     name: pod1
     zone: ch-zrh-ix-01
     state: disabled
 
 - name: Ensure a pod is enabled
-  ngine_io.cloudstack.pod:
+  ablestack.mold.pod:
     name: pod1
     zone: ch-zrh-ix-01
     state: enabled
 
 - name: Ensure a pod is absent
-  ngine_io.cloudstack.pod:
+  ablestack.mold.pod:
     name: pod1
     zone: ch-zrh-ix-01
     state: absent

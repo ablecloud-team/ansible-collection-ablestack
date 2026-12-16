@@ -1,12 +1,12 @@
 ---
 - name: setup
-  ngine_io.cloudstack.network_offering:
+  ablestack.mold.network_offering:
     name: "{{ cs_resource_prefix }}_name"
     state: absent
   register: netoffer
 
 - name: test fail if missing name
-  ngine_io.cloudstack.network_offering:
+  ablestack.mold.network_offering:
   register: netoffer
   ignore_errors: true
 - name: verify results of fail if missing name
@@ -16,7 +16,7 @@
       - 'netoffer.msg == "missing required arguments: name"'
 
 - name: test fail if missing params
-  ngine_io.cloudstack.network_offering:
+  ablestack.mold.network_offering:
     name: "{{ cs_resource_prefix }}_name"
   register: netoffer
   ignore_errors: true
@@ -27,7 +27,7 @@
       - 'netoffer.msg == "missing required arguments: display_text, guest_ip_type, supported_services, service_providers"'
 
 - name: test create network offer in check mode
-  ngine_io.cloudstack.network_offering:
+  ablestack.mold.network_offering:
     name: "{{ cs_resource_prefix }}_name"
     display_text: "network offering description"
     guest_ip_type: Isolated
@@ -58,7 +58,7 @@
       - netoffer is changed
 
 - name: test create network offer
-  ngine_io.cloudstack.network_offering:
+  ablestack.mold.network_offering:
     name: "{{ cs_resource_prefix }}_name"
     display_text: "network offering description"
     guest_ip_type: Isolated
@@ -95,7 +95,7 @@
     # - '"{{ cs_resource_prefix }}-tag2" in netoffer.tags'
 
 - name: test create network offer idempotence
-  ngine_io.cloudstack.network_offering:
+  ablestack.mold.network_offering:
     name: "{{ cs_resource_prefix }}_name"
     display_text: "network offering description"
     guest_ip_type: Isolated
@@ -133,7 +133,7 @@
     # - '"{{ cs_resource_prefix }}-tag2" in netoffer.tags'
 
 - name: test enabling existing network offer in check_mode
-  ngine_io.cloudstack.network_offering:
+  ablestack.mold.network_offering:
     name: "{{ cs_resource_prefix }}_name"
     state: enabled
   register: netoffer
@@ -148,7 +148,7 @@
       - netoffer.display_text == "network offering description"
 
 - name: test enabling existing network offer
-  ngine_io.cloudstack.network_offering:
+  ablestack.mold.network_offering:
     name: "{{ cs_resource_prefix }}_name"
     state: enabled
   register: netoffer
@@ -162,7 +162,7 @@
       - netoffer.display_text == "network offering description"
 
 - name: test enabling existing network offer idempotence
-  ngine_io.cloudstack.network_offering:
+  ablestack.mold.network_offering:
     name: "{{ cs_resource_prefix }}_name"
     state: enabled
   register: netoffer
@@ -176,7 +176,7 @@
       - netoffer.display_text == "network offering description"
 
 - name: test disabling network offer in check_mode
-  ngine_io.cloudstack.network_offering:
+  ablestack.mold.network_offering:
     name: "{{ cs_resource_prefix }}_name"
     display_text: "network offering description"
     guest_ip_type: Isolated
@@ -208,7 +208,7 @@
       - netoffer.display_text == "network offering description"
 
 - name: test disabling network offer
-  ngine_io.cloudstack.network_offering:
+  ablestack.mold.network_offering:
     name: "{{ cs_resource_prefix }}_name"
     display_text: "network offering description"
     guest_ip_type: Isolated
@@ -239,7 +239,7 @@
       - netoffer.display_text == "network offering description"
 
 - name: test disabling network offer idempotence
-  ngine_io.cloudstack.network_offering:
+  ablestack.mold.network_offering:
     name: "{{ cs_resource_prefix }}_name"
     display_text: "network offering description"
     guest_ip_type: Isolated
@@ -270,7 +270,7 @@
       - netoffer.display_text == "network offering description"
 
 - name: test rename network offer in check_mode
-  ngine_io.cloudstack.network_offering:
+  ablestack.mold.network_offering:
     name: "{{ cs_resource_prefix }}_name"
     display_text: "network offering description renamed"
     guest_ip_type: Isolated
@@ -302,7 +302,7 @@
       - netoffer.display_text == "network offering description"
 
 - name: test rename network offer
-  ngine_io.cloudstack.network_offering:
+  ablestack.mold.network_offering:
     name: "{{ cs_resource_prefix }}_name"
     display_text: "network offering description renamed"
     guest_ip_type: Isolated
@@ -333,7 +333,7 @@
       - netoffer.display_text == "network offering description renamed"
 
 - name: test rename network offer idempotence
-  ngine_io.cloudstack.network_offering:
+  ablestack.mold.network_offering:
     name: "{{ cs_resource_prefix }}_name"
     display_text: "network offering description renamed"
     guest_ip_type: Isolated
@@ -364,7 +364,7 @@
       - netoffer.display_text == "network offering description renamed"
 
 - name: test update offer with minimal params in check_mode
-  ngine_io.cloudstack.network_offering:
+  ablestack.mold.network_offering:
     name: "{{ cs_resource_prefix }}_name"
     display_text: "network offering description update"
     max_connections: 400
@@ -387,7 +387,7 @@
     # - '"{{ cs_resource_prefix }}-tag2" in netoffer.tags'
 
 - name: test update offer with minimal params
-  ngine_io.cloudstack.network_offering:
+  ablestack.mold.network_offering:
     name: "{{ cs_resource_prefix }}_name"
     display_text: "network offering description update"
     max_connections: 400
@@ -409,7 +409,7 @@
     # - '"{{ cs_resource_prefix }}-tag3" in netoffer.tags'
 
 - name: test update offer with minimal params idempotency
-  ngine_io.cloudstack.network_offering:
+  ablestack.mold.network_offering:
     name: "{{ cs_resource_prefix }}_name"
     display_text: "network offering description update"
     max_connections: 400
@@ -431,7 +431,7 @@
     # - '"{{ cs_resource_prefix }}-tag3" in netoffer.tags'
 
 - name: test remove network offer in check_mode
-  ngine_io.cloudstack.network_offering:
+  ablestack.mold.network_offering:
     name: "{{ cs_resource_prefix }}_name"
     state: absent
   register: netoffer
@@ -446,7 +446,7 @@
       - netoffer.display_text == "network offering description update"
 
 - name: test remove network offer
-  ngine_io.cloudstack.network_offering:
+  ablestack.mold.network_offering:
     name: "{{ cs_resource_prefix }}_name"
     state: absent
   register: netoffer
@@ -460,7 +460,7 @@
       - netoffer.display_text == "network offering description update"
 
 - name: test remove network offer idempotence
-  ngine_io.cloudstack.network_offering:
+  ablestack.mold.network_offering:
     name: "{{ cs_resource_prefix }}_name"
     state: absent
   register: netoffer
@@ -470,7 +470,7 @@
       - netoffer is not changed
 
 - name: test create enabled network offer in check mode
-  ngine_io.cloudstack.network_offering:
+  ablestack.mold.network_offering:
     name: "{{ cs_resource_prefix }}_name"
     display_text: "network offering description"
     guest_ip_type: Isolated
@@ -498,7 +498,7 @@
       - netoffer is changed
 
 - name: test create enabled network offer
-  ngine_io.cloudstack.network_offering:
+  ablestack.mold.network_offering:
     name: "{{ cs_resource_prefix }}_name"
     display_text: "network offering description"
     guest_ip_type: Isolated
@@ -529,7 +529,7 @@
       - netoffer.display_text == "network offering description"
 
 - name: test create enabled network offer idempotence
-  ngine_io.cloudstack.network_offering:
+  ablestack.mold.network_offering:
     name: "{{ cs_resource_prefix }}_name"
     display_text: "network offering description"
     guest_ip_type: Isolated
@@ -560,7 +560,7 @@
       - netoffer.display_text == "network offering description"
 
 - name: remove network offer
-  ngine_io.cloudstack.network_offering:
+  ablestack.mold.network_offering:
     name: "{{ cs_resource_prefix }}_name"
     state: absent
   register: netoffer

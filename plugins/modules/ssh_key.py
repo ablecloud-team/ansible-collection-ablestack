@@ -48,12 +48,12 @@ options:
       - String of the public key.
     type: str
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: create a new private / public key pair
-  ngine_io.cloudstack.ssh_key:
+  ablestack.mold.ssh_key:
     name: linus@example.com
   register: key
 
@@ -61,12 +61,12 @@ EXAMPLES = """
     msg: 'Private key is {{ key.private_key }}'
 
 - name: remove a public key by its name
-  ngine_io.cloudstack.ssh_key:
+  ablestack.mold.ssh_key:
     name: linus@example.com
     state: absent
 
 - name: register your existing local public key
-  ngine_io.cloudstack.ssh_key:
+  ablestack.mold.ssh_key:
     name: linus@example.com
     public_key: "{{ lookup('file', '~/.ssh/id_rsa.pub') }}"
 """

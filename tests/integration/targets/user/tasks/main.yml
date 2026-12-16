@@ -1,6 +1,6 @@
 ---
 - name: setup
-  ngine_io.cloudstack.user: username={{ cs_resource_prefix }}_user state=absent
+  ablestack.mold.user: username={{ cs_resource_prefix }}_user state=absent
   register: user
 - name: verify setup
   assert:
@@ -8,7 +8,7 @@
       - user is successful
 
 - name: test fail if missing username
-  ngine_io.cloudstack.user:
+  ablestack.mold.user:
   register: user
   ignore_errors: true
 - name: verify results of fail if missing params
@@ -18,7 +18,7 @@
       - 'user.msg == "missing required arguments: username"'
 
 - name: test fail if missing params if state=present
-  ngine_io.cloudstack.user:
+  ablestack.mold.user:
     username: "{{ cs_resource_prefix }}_user"
   register: user
   ignore_errors: true
@@ -29,7 +29,7 @@
       - 'user.msg == "missing required arguments: account, email, password, first_name, last_name"'
 
 - name: test create user in check mode
-  ngine_io.cloudstack.user:
+  ablestack.mold.user:
     username: "{{ cs_resource_prefix }}_user"
     password: "{{ cs_resource_prefix }}_password"
     last_name: "{{ cs_resource_prefix }}_last_name"
@@ -45,7 +45,7 @@
       - user is changed
 
 - name: test create user
-  ngine_io.cloudstack.user:
+  ablestack.mold.user:
     username: "{{ cs_resource_prefix }}_user"
     password: "{{ cs_resource_prefix }}_password"
     last_name: "{{ cs_resource_prefix }}_last_name"
@@ -69,7 +69,7 @@
       - user.user_api_key is not defined
 
 - name: test create user idempotence
-  ngine_io.cloudstack.user:
+  ablestack.mold.user:
     username: "{{ cs_resource_prefix }}_user"
     password: "{{ cs_resource_prefix }}_password"
     last_name: "{{ cs_resource_prefix }}_last_name"
@@ -93,7 +93,7 @@
       - user.user_api_key is not defined
 
 - name: test create account
-  ngine_io.cloudstack.account:
+  ablestack.mold.account:
     name: "{{ cs_resource_prefix }}_acc"
     username: "{{ cs_resource_prefix }}_acc_username"
     password: "{{ cs_resource_prefix }}_acc_password"
@@ -115,7 +115,7 @@
       - acc is changed
 
 - name: test create user2 in check mode
-  ngine_io.cloudstack.user:
+  ablestack.mold.user:
     username: "{{ cs_resource_prefix }}_user2"
     password: "{{ cs_resource_prefix }}_password2"
     last_name: "{{ cs_resource_prefix }}_last_name2"
@@ -132,7 +132,7 @@
       - user is changed
 
 - name: test create user2
-  ngine_io.cloudstack.user:
+  ablestack.mold.user:
     username: "{{ cs_resource_prefix }}_user2"
     password: "{{ cs_resource_prefix }}_password2"
     last_name: "{{ cs_resource_prefix }}_last_name2"
@@ -157,7 +157,7 @@
       - user.user_api_key is defined
 
 - name: test create user2 idempotence
-  ngine_io.cloudstack.user:
+  ablestack.mold.user:
     username: "{{ cs_resource_prefix }}_user2"
     password: "{{ cs_resource_prefix }}_password2"
     last_name: "{{ cs_resource_prefix }}_last_name2"
@@ -182,7 +182,7 @@
       - user.user_api_key is defined
 
 - name: test update user in check mode
-  ngine_io.cloudstack.user:
+  ablestack.mold.user:
     username: "{{ cs_resource_prefix }}_user"
     password: "{{ cs_resource_prefix }}_password"
     last_name: "{{ cs_resource_prefix }}_last_name1"
@@ -208,7 +208,7 @@
       - user.user_api_key is not defined
 
 - name: test update user
-  ngine_io.cloudstack.user:
+  ablestack.mold.user:
     username: "{{ cs_resource_prefix }}_user"
     password: "{{ cs_resource_prefix }}_password"
     last_name: "{{ cs_resource_prefix }}_last_name1"
@@ -233,7 +233,7 @@
       - user.user_api_key is defined
 
 - name: test update user idempotence
-  ngine_io.cloudstack.user:
+  ablestack.mold.user:
     username: "{{ cs_resource_prefix }}_user"
     password: "{{ cs_resource_prefix }}_password"
     last_name: "{{ cs_resource_prefix }}_last_name1"
@@ -258,7 +258,7 @@
       - user.user_api_key is defined
 
 - name: test lock user in check mode
-  ngine_io.cloudstack.user:
+  ablestack.mold.user:
     username: "{{ cs_resource_prefix }}_user"
     state: locked
   register: user
@@ -275,7 +275,7 @@
       - user.domain == "ROOT"
 
 - name: test lock user
-  ngine_io.cloudstack.user:
+  ablestack.mold.user:
     username: "{{ cs_resource_prefix }}_user"
     state: locked
   register: user
@@ -291,7 +291,7 @@
       - user.domain == "ROOT"
 
 - name: test lock user idempotence
-  ngine_io.cloudstack.user:
+  ablestack.mold.user:
     username: "{{ cs_resource_prefix }}_user"
     state: locked
   register: user
@@ -307,7 +307,7 @@
       - user.domain == "ROOT"
 
 - name: test disable user in check mode
-  ngine_io.cloudstack.user:
+  ablestack.mold.user:
     username: "{{ cs_resource_prefix }}_user"
     state: disabled
   register: user
@@ -324,7 +324,7 @@
       - user.domain == "ROOT"
 
 - name: test disable user
-  ngine_io.cloudstack.user:
+  ablestack.mold.user:
     username: "{{ cs_resource_prefix }}_user"
     state: disabled
   register: user
@@ -340,7 +340,7 @@
       - user.domain == "ROOT"
 
 - name: test disable user idempotence
-  ngine_io.cloudstack.user:
+  ablestack.mold.user:
     username: "{{ cs_resource_prefix }}_user"
     state: disabled
   register: user
@@ -356,7 +356,7 @@
       - user.domain == "ROOT"
 
 - name: test lock disabled user in check mode
-  ngine_io.cloudstack.user:
+  ablestack.mold.user:
     username: "{{ cs_resource_prefix }}_user"
     state: locked
   register: user
@@ -373,7 +373,7 @@
       - user.domain == "ROOT"
 
 - name: test lock disabled user
-  ngine_io.cloudstack.user:
+  ablestack.mold.user:
     username: "{{ cs_resource_prefix }}_user"
     state: locked
   register: user
@@ -389,7 +389,7 @@
       - user.domain == "ROOT"
 
 - name: test lock disabled user idempotence
-  ngine_io.cloudstack.user:
+  ablestack.mold.user:
     username: "{{ cs_resource_prefix }}_user"
     state: locked
   register: user
@@ -405,7 +405,7 @@
       - user.domain == "ROOT"
 
 - name: test enable user in check mode
-  ngine_io.cloudstack.user:
+  ablestack.mold.user:
     username: "{{ cs_resource_prefix }}_user"
     state: enabled
   register: user
@@ -422,7 +422,7 @@
       - user.domain == "ROOT"
 
 - name: test enable user
-  ngine_io.cloudstack.user:
+  ablestack.mold.user:
     username: "{{ cs_resource_prefix }}_user"
     state: enabled
   register: user
@@ -438,7 +438,7 @@
       - user.domain == "ROOT"
 
 - name: test enable user idempotence using unlocked
-  ngine_io.cloudstack.user:
+  ablestack.mold.user:
     username: "{{ cs_resource_prefix }}_user"
     state: unlocked
   register: user
@@ -454,7 +454,7 @@
       - user.domain == "ROOT"
 
 - name: test remove user in check mode
-  ngine_io.cloudstack.user:
+  ablestack.mold.user:
     username: "{{ cs_resource_prefix }}_user"
     state: absent
   register: user
@@ -471,7 +471,7 @@
       - user.domain == "ROOT"
 
 - name: test remove user
-  ngine_io.cloudstack.user:
+  ablestack.mold.user:
     username: "{{ cs_resource_prefix }}_user"
     state: absent
   register: user
@@ -487,7 +487,7 @@
       - user.domain == "ROOT"
 
 - name: test remove user idempotence
-  ngine_io.cloudstack.user:
+  ablestack.mold.user:
     username: "{{ cs_resource_prefix }}_user"
     state: absent
   register: user
@@ -498,7 +498,7 @@
       - user is not changed
 
 - name: test create locked user
-  ngine_io.cloudstack.user:
+  ablestack.mold.user:
     username: "{{ cs_resource_prefix }}_user"
     password: "{{ cs_resource_prefix }}_password"
     last_name: "{{ cs_resource_prefix }}_last_name"
@@ -522,7 +522,7 @@
       - user.domain == "ROOT"
 
 - name: test remove locked user
-  ngine_io.cloudstack.user:
+  ablestack.mold.user:
     username: "{{ cs_resource_prefix }}_user"
     state: absent
   register: user
@@ -538,7 +538,7 @@
       - user.domain == "ROOT"
 
 - name: test create disabled user
-  ngine_io.cloudstack.user:
+  ablestack.mold.user:
     username: "{{ cs_resource_prefix }}_user"
     password: "{{ cs_resource_prefix }}_password"
     last_name: "{{ cs_resource_prefix }}_last_name"
@@ -562,7 +562,7 @@
       - user.domain == "ROOT"
 
 - name: test remove disabled user
-  ngine_io.cloudstack.user:
+  ablestack.mold.user:
     username: "{{ cs_resource_prefix }}_user"
     state: absent
   register: user
@@ -578,7 +578,7 @@
       - user.domain == "ROOT"
 
 - name: test create enabled user
-  ngine_io.cloudstack.user:
+  ablestack.mold.user:
     username: "{{ cs_resource_prefix }}_user"
     password: "{{ cs_resource_prefix }}_password"
     last_name: "{{ cs_resource_prefix }}_last_name"
@@ -602,7 +602,7 @@
       - user.domain == "ROOT"
 
 - name: test remove enabled user
-  ngine_io.cloudstack.user:
+  ablestack.mold.user:
     username: "{{ cs_resource_prefix }}_user"
     state: absent
   register: user

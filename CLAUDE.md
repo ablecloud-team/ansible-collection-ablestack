@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository
 
-`ngine_io.cloudstack` — an Ansible collection for Apache CloudStack based clouds. The checkout **must** live in a directory tree ending in `ansible_collections/ngine_io/cloudstack` (it already does), otherwise `ansible-test` will not resolve the collection.
+`ablestack.mold` — an Ansible collection for ABLESTACK Mold. The checkout **must** live in a directory tree ending in `ansible_collections/ablestack/mold` (it already does), otherwise `ansible-test` will not resolve the collection.
 
 Runtime dependency is the [`cs`](https://pypi.org/project/cs/) Python library (`requirements.txt`, `cs>=3.4.0`); `meta/runtime.yml` requires ansible-core `>=2.9.10`, and CI tests against `stable-2.19`/`2.20`/`2.21`.
 
@@ -40,7 +40,7 @@ ANSIBLE_CLOUDSTACK_CONTAINER=quay.io/ansible/cloudstack-test-container:1.7.0 \
   ansible-test integration --docker -v --diff --color cs/group1/
 ```
 
-`ANSIBLE_CLOUDSTACK_CONTAINER` selects the simulator image CI uses; without it `ansible-test` picks its default. Integration CI only runs on `master`, on schedule, or when a PR is labelled `automation`.
+`ANSIBLE_CLOUDSTACK_CONTAINER` selects the simulator image CI uses; without it `ansible-test` picks its default. Integration CI only runs on `main`, on schedule, or when a PR is labelled `automation`.
 
 Build/install locally the way CI does:
 
@@ -61,7 +61,7 @@ ansible-galaxy collection build . && ansible-galaxy collection install *.tar.gz 
 - **Async jobs** — `poll_job(job, key)` polls `queryAsyncJobResult`; modules expose a `poll_async` option and only poll when it is true.
 - **Tags** — `ensure_tags(resource, resource_type)` diffs and applies resource tags.
 
-The API credentials argspec is shared: `cs_argument_spec()` + `cs_required_together()` in `main()`, documented via `extends_documentation_fragment: ngine_io.cloudstack.cloudstack`. Every credential option has an `env_fallback` (`CLOUDSTACK_KEY`, `CLOUDSTACK_SECRET`, `CLOUDSTACK_ENDPOINT`, `CLOUDSTACK_METHOD`, `CLOUDSTACK_TIMEOUT`, `CLOUDSTACK_VERIFY`, `CLOUDSTACK_DANGEROUS_NO_TLS_VERIFY`).
+The API credentials argspec is shared: `cs_argument_spec()` + `cs_required_together()` in `main()`, documented via `extends_documentation_fragment: ablestack.mold.cloudstack`. Every credential option has an `env_fallback` (`CLOUDSTACK_KEY`, `CLOUDSTACK_SECRET`, `CLOUDSTACK_ENDPOINT`, `CLOUDSTACK_METHOD`, `CLOUDSTACK_TIMEOUT`, `CLOUDSTACK_VERIFY`, `CLOUDSTACK_DANGEROUS_NO_TLS_VERIFY`).
 
 `plugins/module_utils/cloudstack_api.py` is a **separate, newer** base (`AnsibleCloudStackAPI`, subclasses `AnsibleModule`, reads credentials from `os.getenv` and supports `direct_params` so non-module plugins can use it). It is currently only used by `plugins/lookup/api.py`. Do not confuse the two — new modules follow the `AnsibleCloudStack` pattern.
 
@@ -89,4 +89,4 @@ One target per module under `tests/integration/targets/<module>/`. Each target d
 
 `meta/runtime.yml` also carries `plugin_routing` entries redirecting the legacy `cs_*` module names to the current ones with deprecation warnings; keep those in sync when renaming.
 
-Releases: bump `version` in `galaxy.yml`, generate the changelog, tag, and create a GitHub release — `publish.yml` then builds and pushes to Galaxy. `docs.yml` publishes the docsite (`docs/docsite/`) to GitHub Pages.
+Galaxy publishing is disabled pending #17.

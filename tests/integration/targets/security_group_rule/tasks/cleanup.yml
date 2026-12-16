@@ -1,5 +1,5 @@
 - name: cleanup custom security group
-  ngine_io.cloudstack.security_group:
+  ablestack.mold.security_group:
     name: "{{ cs_resource_prefix }}_sg"
     state: absent
   register: sg

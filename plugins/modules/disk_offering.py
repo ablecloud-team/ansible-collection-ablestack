@@ -101,19 +101,19 @@ options:
       - An optional field, whether to display the offering to the end user or not.
     type: bool
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Create a disk offering with local storage
-  ngine_io.cloudstack.disk_offering:
+  ablestack.mold.disk_offering:
     name: small
     display_text: Small 10GB
     disk_size: 10
     storage_type: local
 
 - name: Create or update a disk offering with shared storage
-  ngine_io.cloudstack.disk_offering:
+  ablestack.mold.disk_offering:
     name: small
     display_text: Small 10GB
     disk_size: 10
@@ -121,7 +121,7 @@ EXAMPLES = """
     storage_tags: SAN01
 
 - name: Remove a disk offering
-  ngine_io.cloudstack.disk_offering:
+  ablestack.mold.disk_offering:
     name: small
     state: absent
 """

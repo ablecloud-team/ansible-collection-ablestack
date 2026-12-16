@@ -15,7 +15,7 @@ module: router
 short_description: Manages routers on Apache CloudStack based clouds.
 description:
     - Start, restart, stop and destroy routers.
-    - I(state=present) is not able to create routers, use M(ngine_io.cloudstack.network) instead.
+    - I(state=present) is not able to create routers, use M(ablestack.mold.network) instead.
 author: René Moser (@resmo)
 version_added: 0.1.0
 options:
@@ -57,37 +57,37 @@ options:
     default: true
     type: bool
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 # Ensure the router has the desired service offering, no matter if
 # the router is running or not.
 - name: Present router
-  ngine_io.cloudstack.router:
+  ablestack.mold.router:
     name: r-40-VM
     service_offering: System Offering for Software Router
 
 - name: Ensure started
-  ngine_io.cloudstack.router:
+  ablestack.mold.router:
     name: r-40-VM
     state: started
 
 # Ensure started with desired service offering.
 # If the service offerings changes, router will be rebooted.
 - name: Ensure started with desired service offering
-  ngine_io.cloudstack.router:
+  ablestack.mold.router:
     name: r-40-VM
     service_offering: System Offering for Software Router
     state: started
 
 - name: Ensure stopped
-  ngine_io.cloudstack.router:
+  ablestack.mold.router:
     name: r-40-VM
     state: stopped
 
 - name: Remove a router
-  ngine_io.cloudstack.router:
+  ablestack.mold.router:
     name: r-40-VM
     state: absent
 """

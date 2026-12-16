@@ -1,6 +1,6 @@
 ---
 - name: test fail vpc and network mutually exclusive
-  ngine_io.cloudstack.ip_address:
+  ablestack.mold.ip_address:
     network: "{{ cs_resource_prefix }}_net_vpc"
     vpc: "foobar"
     zone: "{{ cs_common_zone_adv }}"

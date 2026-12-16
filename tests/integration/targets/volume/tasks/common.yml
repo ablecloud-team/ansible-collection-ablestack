@@ -1,6 +1,6 @@
 ---
 - name: setup
-  ngine_io.cloudstack.volume:
+  ablestack.mold.volume:
     name: "{{ cs_resource_prefix }}_vol"
     zone: "{{ cs_common_zone_basic }}"
     state: absent
@@ -11,7 +11,7 @@
       - vol is successful
 
 - name: setup instance 1
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ test_cs_instance_1 }}"
     template: "{{ test_cs_instance_template }}"
     service_offering: "{{ test_cs_instance_offering_1 }}"
@@ -23,7 +23,7 @@
       - instance is successful
 
 - name: setup instance 2
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ test_cs_instance_2 }}"
     template: "{{ test_cs_instance_template }}"
     service_offering: "{{ test_cs_instance_offering_1 }}"
@@ -35,7 +35,7 @@
       - instance is successful
 
 - name: test fail if missing name
-  ngine_io.cloudstack.volume:
+  ablestack.mold.volume:
     zone: "{{ cs_common_zone_basic }}"
   register: vol
   ignore_errors: true
@@ -46,7 +46,7 @@
       - "vol.msg == 'missing required arguments: name'"
 
 - name: test create volume in check mode
-  ngine_io.cloudstack.volume:
+  ablestack.mold.volume:
     name: "{{ cs_resource_prefix }}_vol"
     zone: "{{ cs_common_zone_basic }}"
     disk_offering: "{{ test_cs_disk_offering_1 }}"
@@ -59,7 +59,7 @@
       - vol is changed
 
 - name: test create volume
-  ngine_io.cloudstack.volume:
+  ablestack.mold.volume:
     name: "{{ cs_resource_prefix }}_vol"
     zone: "{{ cs_common_zone_basic }}"
     disk_offering: "{{ test_cs_disk_offering_1 }}"
@@ -73,7 +73,7 @@
       - vol.name == cs_resource_prefix + "_vol"
 
 - name: test create volume idempotence
-  ngine_io.cloudstack.volume:
+  ablestack.mold.volume:
     name: "{{ cs_resource_prefix }}_vol"
     zone: "{{ cs_common_zone_basic }}"
     disk_offering: "{{ test_cs_disk_offering_1 }}"
@@ -87,7 +87,7 @@
       - vol.name == cs_resource_prefix + "_vol"
 
 - name: test shrink volume in check mode
-  ngine_io.cloudstack.volume:
+  ablestack.mold.volume:
     name: "{{ cs_resource_prefix }}_vol"
     zone: "{{ cs_common_zone_basic }}"
     disk_offering: "{{ test_cs_disk_offering_1 }}"
@@ -103,7 +103,7 @@
       - vol.name == cs_resource_prefix + "_vol"
 
 - name: test shrink volume
-  ngine_io.cloudstack.volume:
+  ablestack.mold.volume:
     name: "{{ cs_resource_prefix }}_vol"
     zone: "{{ cs_common_zone_basic }}"
     disk_offering: "{{ test_cs_disk_offering_1 }}"
@@ -118,7 +118,7 @@
       - vol.name == cs_resource_prefix + "_vol"
 
 - name: test shrink volume idempotence
-  ngine_io.cloudstack.volume:
+  ablestack.mold.volume:
     name: "{{ cs_resource_prefix }}_vol"
     zone: "{{ cs_common_zone_basic }}"
     disk_offering: "{{ test_cs_disk_offering_1 }}"
@@ -133,7 +133,7 @@
       - vol.name == cs_resource_prefix + "_vol"
 
 - name: test attach volume in check mode
-  ngine_io.cloudstack.volume:
+  ablestack.mold.volume:
     name: "{{ cs_resource_prefix }}_vol"
     zone: "{{ cs_common_zone_basic }}"
     vm: "{{ test_cs_instance_1 }}"
@@ -148,7 +148,7 @@
       - vol.attached is not defined
 
 - name: test attach volume
-  ngine_io.cloudstack.volume:
+  ablestack.mold.volume:
     name: "{{ cs_resource_prefix }}_vol"
     zone: "{{ cs_common_zone_basic }}"
     vm: "{{ test_cs_instance_1 }}"
@@ -163,7 +163,7 @@
       - vol.attached is defined
 
 - name: test attach volume idempotence
-  ngine_io.cloudstack.volume:
+  ablestack.mold.volume:
     name: "{{ cs_resource_prefix }}_vol"
     zone: "{{ cs_common_zone_basic }}"
     vm: "{{ test_cs_instance_1 }}"
@@ -178,7 +178,7 @@
       - vol.attached is defined
 
 - name: test attach attached volume to another vm in check mdoe
-  ngine_io.cloudstack.volume:
+  ablestack.mold.volume:
     name: "{{ cs_resource_prefix }}_vol"
     zone: "{{ cs_common_zone_basic }}"
     vm: "{{ test_cs_instance_2 }}"
@@ -194,7 +194,7 @@
       - vol.attached is defined
 
 - name: test attach attached volume to another vm
-  ngine_io.cloudstack.volume:
+  ablestack.mold.volume:
     name: "{{ cs_resource_prefix }}_vol"
     zone: "{{ cs_common_zone_basic }}"
     vm: "{{ test_cs_instance_2 }}"
@@ -209,7 +209,7 @@
       - vol.attached is defined
 
 - name: test attach attached volume to another vm idempotence
-  ngine_io.cloudstack.volume:
+  ablestack.mold.volume:
     name: "{{ cs_resource_prefix }}_vol"
     zone: "{{ cs_common_zone_basic }}"
     vm: "{{ test_cs_instance_2 }}"
@@ -224,7 +224,7 @@
       - vol.attached is defined
 
 - name: test detach volume in check mode
-  ngine_io.cloudstack.volume:
+  ablestack.mold.volume:
     name: "{{ cs_resource_prefix }}_vol"
     zone: "{{ cs_common_zone_basic }}"
     state: detached
@@ -238,7 +238,7 @@
       - vol.attached is defined
 
 - name: test detach volume
-  ngine_io.cloudstack.volume:
+  ablestack.mold.volume:
     name: "{{ cs_resource_prefix }}_vol"
     zone: "{{ cs_common_zone_basic }}"
     state: detached
@@ -251,7 +251,7 @@
       - vol.attached is undefined
 
 - name: test detach volume idempotence
-  ngine_io.cloudstack.volume:
+  ablestack.mold.volume:
     name: "{{ cs_resource_prefix }}_vol"
     zone: "{{ cs_common_zone_basic }}"
     state: detached
@@ -264,7 +264,7 @@
       - vol.attached is undefined
 
 - name: test delete volume in check mode
-  ngine_io.cloudstack.volume:
+  ablestack.mold.volume:
     name: "{{ cs_resource_prefix }}_vol"
     zone: "{{ cs_common_zone_basic }}"
     state: absent
@@ -277,7 +277,7 @@
       - vol.name == cs_resource_prefix + "_vol"
 
 - name: test delete volume
-  ngine_io.cloudstack.volume:
+  ablestack.mold.volume:
     name: "{{ cs_resource_prefix }}_vol"
     zone: "{{ cs_common_zone_basic }}"
     state: absent
@@ -289,7 +289,7 @@
       - vol.name == cs_resource_prefix + "_vol"
 
 - name: test delete volume idempotence
-  ngine_io.cloudstack.volume:
+  ablestack.mold.volume:
     name: "{{ cs_resource_prefix }}_vol"
     zone: "{{ cs_common_zone_basic }}"
     state: absent
@@ -300,7 +300,7 @@
       - vol is not changed
 
 - name: cleanup instance 1
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ test_cs_instance_1 }}"
     zone: "{{ cs_common_zone_basic }}"
     state: absent
@@ -311,7 +311,7 @@
       - instance is successful
 
 - name: cleanup instance 2
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ test_cs_instance_2 }}"
     zone: "{{ cs_common_zone_basic }}"
     state: absent

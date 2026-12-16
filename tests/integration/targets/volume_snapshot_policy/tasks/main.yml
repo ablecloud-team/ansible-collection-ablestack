@@ -1,6 +1,6 @@
 ---
 - name: setup instance
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-snapshot-policy"
     template: "{{ cs_common_template }}"
     zone: "{{ cs_common_zone_adv }}"
@@ -12,7 +12,7 @@
       - instance is successful
 
 - name: setup snapshot policy absent
-  ngine_io.cloudstack.volume_snapshot_policy:
+  ablestack.mold.volume_snapshot_policy:
     vm: "{{ cs_resource_prefix }}-vm-snapshot-policy"
     interval_type: hourly
     state: absent
@@ -23,7 +23,7 @@
       - snapshot is successful
 
 - name: create snapshot policy in check mode
-  ngine_io.cloudstack.volume_snapshot_policy:
+  ablestack.mold.volume_snapshot_policy:
     vm: "{{ cs_resource_prefix }}-vm-snapshot-policy"
     interval_type: hourly
     schedule: 5
@@ -35,7 +35,7 @@
       - snapshot is changed
 
 - name: create snapshot policy
-  ngine_io.cloudstack.volume_snapshot_policy:
+  ablestack.mold.volume_snapshot_policy:
     vm: "{{ cs_resource_prefix }}-vm-snapshot-policy"
     interval_type: hourly
     schedule: 5
@@ -49,7 +49,7 @@
       - snapshot.volume != ""
 
 - name: create snapshot policy idempotence
-  ngine_io.cloudstack.volume_snapshot_policy:
+  ablestack.mold.volume_snapshot_policy:
     vm: "{{ cs_resource_prefix }}-vm-snapshot-policy"
     interval_type: hourly
     schedule: 5
@@ -63,7 +63,7 @@
       - snapshot.volume != ""
 
 - name: update snapshot policy
-  ngine_io.cloudstack.volume_snapshot_policy:
+  ablestack.mold.volume_snapshot_policy:
     vm: "{{ cs_resource_prefix }}-vm-snapshot-policy"
     interval_type: hourly
     schedule: 6
@@ -78,7 +78,7 @@
       - snapshot.volume != ""
 
 - name: update snapshot policy in check mode
-  ngine_io.cloudstack.volume_snapshot_policy:
+  ablestack.mold.volume_snapshot_policy:
     vm: "{{ cs_resource_prefix }}-vm-snapshot-policy"
     interval_type: hourly
     schedule: 6
@@ -97,7 +97,7 @@
       - snapshot.time_zone == "UTC"
 
 - name: update snapshot policy
-  ngine_io.cloudstack.volume_snapshot_policy:
+  ablestack.mold.volume_snapshot_policy:
     vm: "{{ cs_resource_prefix }}-vm-snapshot-policy"
     interval_type: hourly
     schedule: 6
@@ -115,7 +115,7 @@
       - snapshot.time_zone == "Europe/Zurich"
 
 - name: update snapshot policy idempotence
-  ngine_io.cloudstack.volume_snapshot_policy:
+  ablestack.mold.volume_snapshot_policy:
     vm: "{{ cs_resource_prefix }}-vm-snapshot-policy"
     interval_type: hourly
     schedule: 6
@@ -133,7 +133,7 @@
       - snapshot.time_zone == "Europe/Zurich"
 
 - name: remove snapshot policy in check mode
-  ngine_io.cloudstack.volume_snapshot_policy:
+  ablestack.mold.volume_snapshot_policy:
     vm: "{{ cs_resource_prefix }}-vm-snapshot-policy"
     interval_type: hourly
     state: absent
@@ -150,7 +150,7 @@
       - snapshot.time_zone == "Europe/Zurich"
 
 - name: remove snapshot policy
-  ngine_io.cloudstack.volume_snapshot_policy:
+  ablestack.mold.volume_snapshot_policy:
     vm: "{{ cs_resource_prefix }}-vm-snapshot-policy"
     interval_type: hourly
     state: absent
@@ -166,7 +166,7 @@
       - snapshot.time_zone == "Europe/Zurich"
 
 - name: remove snapshot policy idempotence
-  ngine_io.cloudstack.volume_snapshot_policy:
+  ablestack.mold.volume_snapshot_policy:
     vm: "{{ cs_resource_prefix }}-vm-snapshot-policy"
     interval_type: hourly
     state: absent

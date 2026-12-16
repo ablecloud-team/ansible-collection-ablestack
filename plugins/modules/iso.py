@@ -117,19 +117,19 @@ options:
     elements: dict
     aliases: [ tag ]
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Register an ISO if ISO name does not already exist
-  ngine_io.cloudstack.iso:
+  ablestack.mold.iso:
     name: Debian 7 64-bit
     zone: zone01
     url: http://mirror.switch.ch/ftp/mirror/debian-cd/current/amd64/iso-cd/debian-7.7.0-amd64-netinst.iso
     os_type: Debian GNU/Linux 7(64-bit)
 
 - name: Register an ISO with given name if ISO md5 checksum does not already exist
-  ngine_io.cloudstack.iso:
+  ablestack.mold.iso:
     name: Debian 7 64-bit
     zone: zone01
     url: http://mirror.switch.ch/ftp/mirror/debian-cd/current/amd64/iso-cd/debian-7.7.0-amd64-netinst.iso
@@ -137,20 +137,20 @@ EXAMPLES = """
     checksum: 0b31bccccb048d20b551f70830bb7ad0
 
 - name: Remove an ISO by name
-  ngine_io.cloudstack.iso:
+  ablestack.mold.iso:
     name: Debian 7 64-bit
     zone: zone01
     state: absent
 
 - name: Remove an ISO by checksum
-  ngine_io.cloudstack.iso:
+  ablestack.mold.iso:
     name: Debian 7 64-bit
     zone: zone01
     checksum: 0b31bccccb048d20b551f70830bb7ad0
     state: absent
 
 - name: Register and attach an ISO to a VM
-  ngine_io.cloudstack.iso:
+  ablestack.mold.iso:
     name: Debian 7 64-bit
     zone: zone01
     url: http://mirror.switch.ch/ftp/mirror/debian-cd/current/amd64/iso-cd/debian-7.7.0-amd64-netinst.iso
@@ -159,14 +159,14 @@ EXAMPLES = """
     state: attached
 
 - name: Attach an existing ISO to a VM
-  ngine_io.cloudstack.iso:
+  ablestack.mold.iso:
     name: Debian 7 64-bit
     zone: zone01
     vm: my-vm-01
     state: attached
 
 - name: Detach an ISO from a VM
-  ngine_io.cloudstack.iso:
+  ablestack.mold.iso:
     name: Debian 7 64-bit
     zone: zone01
     vm: my-vm-01
