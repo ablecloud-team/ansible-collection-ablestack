@@ -11,7 +11,7 @@ esac
 python -m pip check
 PYTHONPATH="${root%/ansible_collections/ablestack/mold}" python -m pytest -q tests/unit
 ansible-test sanity --local --python "$py" --requirements \
-  --test compile --test import --test runtime-metadata --test validate-modules --test ansible-doc --test yamllint
+  --test compile --test shebang --test import --test runtime-metadata --test validate-modules --test ansible-doc --test yamllint
 
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT

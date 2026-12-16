@@ -32,7 +32,7 @@ bash tests/check.sh
 ## 검사 범위
 
 - pytest는 모듈 라우팅, Zone 응답과 API 요청 인자 처리를 가짜 클라이언트로 검증한다.
-- ansible-test는 compile, import, runtime-metadata, validate-modules, ansible-doc, yamllint를 실행한다. CI는 이어서 Docker 전체 검사도 실행한다. 로컬에서 동일한 전체 검사에는 `ansible-test sanity --docker`를 사용한다.
+- ansible-test는 compile, shebang, import, runtime-metadata, validate-modules, ansible-doc, yamllint를 실행한다. CI는 이어서 Docker 전체 검사도 실행한다. 로컬에서 동일한 전체 검사에는 `ansible-test sanity --docker`를 사용한다.
 - 임시 디렉터리에 빌드한 tar.gz를 오프라인 설치한다. 원본 소스와 시스템 컬렉션의 영향을 배제하고 모든 모듈과 인벤토리 및 lookup 플러그인의 로드 경로를 확인한다.
 
 ## 기여 및 권한
