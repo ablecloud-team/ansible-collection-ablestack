@@ -1,0 +1,22 @@
+---
+# Set MOLD_ENDPOINT, MOLD_KEY and MOLD_SECRET in the controller environment.
+plugin: ablestack.mold.instance
+filter_by_state: Running
+hostname: v4_default_ip
+skip_missing_address: true
+
+# Optional selectors accept a name or UUID.
+# filter_by_zone: example-zone
+# filter_by_domain: ROOT/example
+# filter_by_account: example-account
+# filter_by_project: example-project
+# filter_by_vpc: example-vpc
+# filter_by_tags:
+#   - key: environment
+#     value: test
+
+keyed_groups:
+  - prefix: zone
+    key: zone
+  - prefix: state
+    key: state
