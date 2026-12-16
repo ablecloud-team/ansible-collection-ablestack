@@ -24,6 +24,7 @@ options:
     required: False
 extends_documentation_fragment:
 - ablestack.mold.cloudstack
+- ablestack.mold.cloudstack_environment
 notes:
   - If the query is not filtered properly this can cause a performance impact.
 """
@@ -52,35 +53,19 @@ _raw:
 
 from ansible.plugins.lookup import LookupBase
 from ansible.errors import AnsibleError
-from ansible.module_utils._text import to_native
-from ansible.utils.display import Display
-
-from ..module_utils.cloudstack_api import AnsibleCloudStackAPI
+from ..module_utils.cloudstack_api import MoldError, create_client, request
 
 
 class LookupModule(LookupBase):
-    display = Display()
-
-    def handle_error(self, **kwargs):
-        raise AnsibleError(to_native(kwargs.get("msg")))
-
-    def warn_callback(self, warning):
-        self.display.warning(warning)
-
     def run(self, terms, variables=None, **kwargs):
         if len(terms) != 1:
             raise AnsibleError("You must pass exactly one endpoint to query")
-
         self.set_options(direct=kwargs)
-
-        module = AnsibleCloudStackAPI(argument_spec={}, direct_params=kwargs, error_callback=self.handle_error, warn_callback=self.warn_callback)
-
-        args = {}
-        if self.get_option("query_params"):
-            args.update(self.get_option("query_params", {}))
-
-        res = module.query_api(terms[0], **args)
-
+        try:
+            client = create_client(self.get_options())
+            res = request(client, terms[0], **(self.get_option("query_params") or {}))
+        except MoldError as exc:
+            raise AnsibleError(str(exc)) from None
         if res is None:
             return []
         if isinstance(res, list):

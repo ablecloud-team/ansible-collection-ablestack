@@ -10,20 +10,11 @@ __metaclass__ = type
 import os
 import sys
 import time
-import traceback
 
-from ansible.module_utils._text import to_native, to_text
-from ansible.module_utils.basic import env_fallback, missing_required_lib
+from ansible.module_utils._text import to_text
+from ansible.module_utils.basic import env_fallback
 
-CS_IMP_ERR = None
-try:
-    from cs import CloudStack, CloudStackException
-
-    HAS_LIB_CS = True
-except ImportError:
-    CS_IMP_ERR = traceback.format_exc()
-    HAS_LIB_CS = False
-
+from .cloudstack_api import MoldError, api_error, create_client, request
 
 if sys.version_info > (3,):
     long = int
@@ -31,13 +22,15 @@ if sys.version_info > (3,):
 
 def cs_argument_spec():
     return dict(
-        api_key=dict(type="str", fallback=(env_fallback, ["CLOUDSTACK_KEY"]), required=True, no_log=False),
-        api_secret=dict(type="str", fallback=(env_fallback, ["CLOUDSTACK_SECRET"]), required=True, no_log=True),
-        api_url=dict(type="str", fallback=(env_fallback, ["CLOUDSTACK_ENDPOINT"]), required=True),
-        api_http_method=dict(type="str", fallback=(env_fallback, ["CLOUDSTACK_METHOD"]), choices=["get", "post"], default="get"),
-        api_timeout=dict(type="int", fallback=(env_fallback, ["CLOUDSTACK_TIMEOUT"]), default=10),
-        api_verify_ssl_cert=dict(type="str", fallback=(env_fallback, ["CLOUDSTACK_VERIFY"])),
-        validate_certs=dict(type="bool", fallback=(env_fallback, ["CLOUDSTACK_DANGEROUS_NO_TLS_VERIFY"]), default=True),
+        api_key=dict(type="str", fallback=(env_fallback, ["MOLD_KEY", "CLOUDSTACK_KEY"]), required=True, no_log=True),
+        api_secret=dict(type="str", fallback=(env_fallback, ["MOLD_SECRET", "CLOUDSTACK_SECRET"]), required=True, no_log=True),
+        api_url=dict(type="str", fallback=(env_fallback, ["MOLD_ENDPOINT", "CLOUDSTACK_ENDPOINT"]), required=True),
+        api_http_method=dict(type="str", fallback=(env_fallback, ["MOLD_METHOD", "CLOUDSTACK_METHOD"]), choices=["get", "post"], default="post"),
+        api_timeout=dict(type="int", fallback=(env_fallback, ["MOLD_TIMEOUT", "CLOUDSTACK_TIMEOUT"]), default=10),
+        api_job_timeout=dict(type="int", fallback=(env_fallback, ["MOLD_JOB_TIMEOUT", "CLOUDSTACK_JOB_TIMEOUT"]), default=600),
+        api_poll_interval=dict(type="int", fallback=(env_fallback, ["MOLD_POLL_INTERVAL", "CLOUDSTACK_POLL_INTERVAL"]), default=2),
+        api_verify_ssl_cert=dict(type="str", fallback=(env_fallback, ["MOLD_VERIFY", "CLOUDSTACK_VERIFY"])),
+        validate_certs=dict(type="bool", fallback=(env_fallback, ["MOLD_VALIDATE_CERTS", "CLOUDSTACK_VALIDATE_CERTS"])),
     )
 
 
@@ -49,8 +42,9 @@ class AnsibleCloudStack:
     """AnsibleCloudStack"""
 
     def __init__(self, module):
-        if not HAS_LIB_CS:
-            module.fail_json(msg=missing_required_lib("cs"), exception=CS_IMP_ERR)
+        for option in ("api_job_timeout", "api_poll_interval"):
+            if module.params.get(option, 1) <= 0:
+                module.fail_json(msg="%s must be positive." % option)
 
         self.result = {"changed": False, "diff": {"before": dict(), "after": dict()}}
 
@@ -108,32 +102,8 @@ class AnsibleCloudStack:
     @property
     def cs(self):
         if self._cs is None:
-            api_config = self.get_api_config()
-            self._cs = CloudStack(**api_config)
+            self._cs = create_client(self.module.params)
         return self._cs
-
-    def get_api_config(self):
-        api_config = {
-            "endpoint": self.module.params.get("api_url"),
-            "key": self.module.params.get("api_key"),
-            "secret": self.module.params.get("api_secret"),
-            "timeout": self.module.params.get("api_timeout"),
-            "method": self.module.params.get("api_http_method"),
-            "verify": self.module.params.get("api_verify_ssl_cert"),
-            "dangerous_no_tls_verify": not self.module.params.get("validate_certs"),
-        }
-
-        self.result.update(
-            {
-                "api_url": api_config["endpoint"],
-                "api_key": api_config["key"],
-                "api_timeout": int(api_config["timeout"]),
-                "api_http_method": api_config["method"],
-                "api_verify_ssl_cert": api_config["verify"],
-                "validate_certs": api_config["dangerous_no_tls_verify"],
-            }
-        )
-        return api_config
 
     def fail_json(self, **kwargs):
         self.result.update(kwargs)
@@ -213,18 +183,9 @@ class AnsibleCloudStack:
 
     def query_api(self, command, **args):
         try:
-            res = getattr(self.cs, command)(**args)
-
-            if "errortext" in res:
-                self.fail_json(msg="Failed: '%s'" % res["errortext"])
-
-        except CloudStackException as e:
-            self.fail_json(msg="CloudStackException: %s" % to_native(e))
-
-        except Exception as e:
-            self.fail_json(msg=to_native(e))
-
-        return res
+            return request(self.cs, command, **args)
+        except MoldError as exc:
+            self.fail_json(msg=str(exc))
 
     def getCallerUser(self):
         if self.caller_user:
@@ -259,7 +220,7 @@ class AnsibleCloudStack:
 
         vpc = self.module.params.get("vpc")
         if not vpc:
-            vpc = os.environ.get("CLOUDSTACK_VPC")
+            vpc = os.environ.get("MOLD_VPC", os.environ.get("CLOUDSTACK_VPC"))
         if not vpc:
             return None
 
@@ -358,7 +319,7 @@ class AnsibleCloudStack:
 
         project = self.module.params.get("project")
         if not project:
-            project = os.environ.get("CLOUDSTACK_PROJECT")
+            project = os.environ.get("MOLD_PROJECT", os.environ.get("CLOUDSTACK_PROJECT"))
         if not project:
             return None
         args = {"account": self.get_account(key="name"), "domainid": self.get_domain(key="id")}
@@ -493,7 +454,7 @@ class AnsibleCloudStack:
 
         zone = self.module.params.get("zone")
         if not zone:
-            zone = os.environ.get("CLOUDSTACK_ZONE")
+            zone = os.environ.get("MOLD_ZONE", os.environ.get("CLOUDSTACK_ZONE"))
         zones = self.query_api("listZones")
 
         if not zones:
@@ -554,7 +515,7 @@ class AnsibleCloudStack:
 
         account = self.module.params.get("account")
         if not account:
-            account = os.environ.get("CLOUDSTACK_ACCOUNT")
+            account = os.environ.get("MOLD_ACCOUNT", os.environ.get("CLOUDSTACK_ACCOUNT"))
         if not account:
             if use_fallback:
                 caller = self.getCallerUser()
@@ -583,7 +544,7 @@ class AnsibleCloudStack:
 
         domain = self.module.params.get("domain")
         if not domain:
-            domain = os.environ.get("CLOUDSTACK_DOMAIN")
+            domain = os.environ.get("MOLD_DOMAIN", os.environ.get("CLOUDSTACK_DOMAIN"))
         if not domain:
             if use_fallback:
                 caller = self.getCallerUser()
@@ -664,20 +625,49 @@ class AnsibleCloudStack:
         return self._get_by_key(key, self.capabilities)
 
     def poll_job(self, job=None, key=None):
-        if job is not None and "jobid" in job:
+        if not isinstance(job, dict) or "jobid" not in job:
+            return job
+        job_id = job["jobid"]
+        if not job_id:
+            self.fail_json(msg="Missing asynchronous job ID.")
+        timeout = self.module.params.get("api_job_timeout", 600)
+        interval = self.module.params.get("api_poll_interval", 2)
+        deadline = time.monotonic() + timeout
+        self.result["jobid"] = job_id
+        try:
+            client = self.cs
+        except MoldError as exc:
+            self.fail_json(msg=str(exc))
+        original_timeout = client.timeout
+        try:
             while True:
-                res = self.query_api("queryAsyncJobResult", jobid=job["jobid"])
-                if res["jobstatus"] != 0 and "jobresult" in res:
-
-                    if "errortext" in res["jobresult"]:
-                        self.fail_json(msg="Failed: '%s'" % res["jobresult"]["errortext"])
-
-                    if key and key in res["jobresult"]:
-                        job = res["jobresult"][key]
-
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
                     break
-                time.sleep(2)
-        return job
+                client.timeout = min(original_timeout, remaining)
+                res = self.query_api("queryAsyncJobResult", jobid=job_id)
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    break
+                if not isinstance(res, dict) or str(res.get("jobstatus")) not in ("0", "1", "2"):
+                    self.fail_json(msg="Invalid queryAsyncJobResult status.")
+                status = int(res["jobstatus"])
+                if status == 0:
+                    time.sleep(min(interval, remaining))
+                    continue
+                result = res.get("jobresult")
+                if status == 2 or (isinstance(result, dict) and ("errortext" in result or "errorcode" in result)):
+                    self.fail_json(msg=str(api_error("Asynchronous job", result)))
+                if not isinstance(result, dict) or not result:
+                    self.fail_json(msg="Completed asynchronous job has no valid jobresult.")
+                if str(result.get("success")).lower() in ("false", "0"):
+                    self.fail_json(msg="Asynchronous job returned success=false.")
+                self.result.pop("jobid", None)
+                # Delete operations may return only a success flag.
+                return result.get(key, job) if key else job
+        finally:
+            client.timeout = original_timeout
+        self.fail_json(msg="Asynchronous job timed out after %s seconds. Check its status before retrying." % timeout)
 
     def update_result(self, resource, result=None):
         if result is None:

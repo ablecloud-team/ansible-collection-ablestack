@@ -21,96 +21,22 @@ Or alternatively starting with Debian 9 and Ubuntu 16.04:
 
 .. note:: cs also includes a command line interface for ad hoc interaction with the CloudStack API, for example ``$ cs listVirtualMachines state=Running``.
 
-Credentials File
-````````````````
-You can pass credentials and the endpoint of your cloud as module arguments, however in most cases it is a far less work to store your credentials in the cloudstack.ini file.
+Connection settings
+```````````````````
 
-The python library cs looks for the credentials file in the following order (last one wins):
+Set credentials at runtime on the execution host. Inventory and lookup
+plugins read the controller environment. Explicit options take priority
+over ``MOLD_*`` variables, then ``CLOUDSTACK_*`` variables with the same suffix.
 
-* A ``.cloudstack.ini`` (note the dot) file in the home directory.
-* A ``CLOUDSTACK_CONFIG`` environment variable pointing to an .ini file.
-* A ``cloudstack.ini`` (without the dot) file in the current working directory, same directory as your playbooks are located.
-
-The structure of the ini file must look like this:
-
-.. code-block:: bash
-
-    $ cat $HOME/.cloudstack.ini
-    [cloudstack]
-    endpoint = https://cloud.example.com/client/api
-    key = api key
-    secret = api secret
-    timeout = 30
-
-.. Note:: The section ``[cloudstack]`` is the default section. ``CLOUDSTACK_REGION`` environment variable can be used to define the default section.
-
-The ENV variables support ``CLOUDSTACK_*`` as written in the documentation of the library ``cs``, like ``CLOUDSTACK_TIMEOUT``, ``CLOUDSTACK_METHOD``, and so on. has been implemented into Ansible. It is even possible to have some incomplete config in your cloudstack.ini:
-
-.. code-block:: bash
-
-    $ cat $HOME/.cloudstack.ini
-    [cloudstack]
-    endpoint = https://cloud.example.com/client/api
-    timeout = 30
-
-and fulfill the missing data by either setting ENV variables or tasks params:
-
-.. code-block:: yaml
-
-    ---
-    - name: provision our VMs
-      hosts: cloud-vm
-      tasks:
-        - name: ensure VMs are created and running
-          delegate_to: localhost
-          ablestack.mold.instance:
-            api_key: your api key
-            api_secret: your api secret
-            ...
-
-Regions
-```````
-If you use more than one CloudStack region, you can define as many sections as you want and name them as you like, for example:
-
-.. code-block:: bash
-
-    $ cat $HOME/.cloudstack.ini
-    [example_cloud_one]
-    endpoint = https://cloud-one.example.com/client/api
-    key = api key
-    secret = api secret
-
-    [example_cloud_two]
-    endpoint = https://cloud-two.example.com/client/api
-    key = api key
-    secret = api secret
-
-.. Hint:: Sections can also be used to for login into the same region using different accounts.
-
-By passing the argument ``api_region`` with the CloudStack modules, the region wanted will be selected.
-
-.. code-block:: yaml
-
-    - name: ensure my ssh public key exists on Exoscale
-      ngine.cloudstack.ssh_key:
-        name: my-ssh-key
-        public_key: "{{ lookup('file', '~/.ssh/id_rsa.pub') }}"
-        api_region: exoscale
-      delegate_to: localhost
-
-Or by looping over a regions list if you want to do the task in every region:
-
-.. code-block:: yaml
-
-    - name: ensure my ssh public key exists in all CloudStack regions
-      local_action: ngine.cloudstack.ssh_key
-        name: my-ssh-key
-        public_key: "{{ lookup('file', '~/.ssh/id_rsa.pub') }}"
-        api_region: "{{ item }}"
-        loop:
-          - exoscale
-          - example_cloud_one
-          - example_cloud_two
+* Use MOLD_ENDPOINT, MOLD_KEY and MOLD_SECRET. An endpoint without a scheme uses HTTPS.
+* MOLD_METHOD defaults to post. Set it to get only when required by a compatible server.
+* MOLD_VALIDATE_CERTS defaults to true. MOLD_VERIFY accepts a private CA bundle path.
+  The legacy CLOUDSTACK_DANGEROUS_NO_TLS_VERIFY flag is inverted only if no positive validation option is configured.
+  Remove the legacy flag when migrating and set MOLD_VALIDATE_CERTS explicitly.
+* MOLD_TIMEOUT limits individual HTTP requests (10 seconds). MOLD_JOB_TIMEOUT
+  limits each module job wait (600 seconds). MOLD_POLL_INTERVAL defaults to 2 seconds.
+  All three values must be positive integers. A timeout does not cancel the job.
+  Check the returned jobid before retrying a change.
 
 Environment Variables
 `````````````````````
@@ -126,12 +52,12 @@ Below you see an example how it can be used in combination with Ansible's block 
       tasks:
         - block:
             - name: ensure my ssh public key
-              ngine.cloudstack.ssh_key:
+              ablestack.mold.ssh_key:
                 name: my-ssh-key
                 public_key: "{{ lookup('file', '~/.ssh/id_rsa.pub') }}"
 
             - name: ensure my ssh public key
-              ngine.cloudstack.instance:
+              ablestack.mold.instance:
                   display_name: "{{ inventory_hostname_short }}"
                   template: Linux Debian 7 64-bit 20GB Disk
                   service_offering: "{{ cs_offering }}"
@@ -146,7 +72,7 @@ Below you see an example how it can be used in combination with Ansible's block 
 
 .. Note:: You are still able overwrite the environment variables using the module arguments, for example ``zone: sf-2``
 
-.. Note:: Unlike ``CLOUDSTACK_REGION`` these additional environment variables are ignored in the CLI ``cs``.
+The corresponding MOLD_DOMAIN, MOLD_ACCOUNT, MOLD_PROJECT, MOLD_VPC and MOLD_ZONE variables take precedence in module resource selection.
 
 Use Cases
 `````````
