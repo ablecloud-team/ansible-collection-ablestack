@@ -51,3 +51,5 @@ jobs:
         run: python -m black --check .
       - name: Run unit tests, Ansible sanity, build and isolated install
         run: bash tests/check.sh
+      - name: Run the full Ansible sanity suite in Docker
+        run: ansible-test sanity --docker --color yes
