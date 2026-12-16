@@ -7,8 +7,11 @@ from __future__ import absolute_import, division, print_function
 __metaclass__ = type
 
 
+import base64
+import hashlib
+import hmac
 import os
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 from ansible.module_utils.parsing.convert_bool import boolean
 
@@ -16,7 +19,17 @@ try:
     from cs import CloudStack
     from requests.exceptions import SSLError, Timeout
 except ImportError:
-    CloudStack = None
+    MoldClient = None
+else:
+
+    class MoldClient(CloudStack):
+        """Use Mold ApiServer's HMAC-SHA256 over the SDK's transformed parameters."""
+
+        def _sign(self, data):
+            # Java URLEncoder leaves '*' literal but escapes '~'.
+            canonical = "&".join(key + "=" + quote(value, safe="*").replace("~", "%7E") for key, value in sorted(data.items()) if key.lower() != "signature")
+            digest = hmac.new(self.secret.encode("utf-8"), canonical.lower().encode("utf-8"), hashlib.sha256)
+            data["signature"] = base64.b64encode(digest.digest()).decode("ascii")
 
 
 class MoldError(Exception):
@@ -24,7 +37,7 @@ class MoldError(Exception):
 
 
 def create_client(options):
-    if CloudStack is None:
+    if MoldClient is None:
         raise MoldError("Install the Python cs library on the execution host.")
     if not all(options.get(name) for name in ("api_url", "api_key", "api_secret")):
         raise MoldError("Mold requires api_url, api_key and api_secret.")
@@ -49,7 +62,7 @@ def create_client(options):
             raise MoldError("A CA bundle requires validate_certs=true.")
         if ca and not os.path.isfile(ca):
             raise MoldError("api_verify_ssl_cert must point to a CA bundle file.")
-        return CloudStack(
+        return MoldClient(
             endpoint=endpoint,
             key=options["api_key"],
             secret=options["api_secret"],

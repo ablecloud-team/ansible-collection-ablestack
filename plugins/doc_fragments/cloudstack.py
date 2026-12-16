@@ -69,7 +69,7 @@ options:
     type: bool
     version_added: 2.4.0
 requirements:
-  - cs >= 3.4.0
+  - cs >= 5.2.0, < 6
 notes:
   - This module supports check mode.
 """
