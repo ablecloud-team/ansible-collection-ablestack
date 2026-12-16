@@ -18,6 +18,11 @@ description:
 author: René Moser (@resmo)
 version_added: 0.1.0
 options:
+  root_storage_pool:
+    description:
+      - Primary storage pool name or UUID for initial allocation only. Requires permission to list storage pools.
+      - Does not move existing disks.
+    type: str
   name:
     description:
       - Host name of the instance. C(name) can only contain ASCII letters.
@@ -822,6 +827,7 @@ class AnsibleCloudStackInstance(AnsibleCloudStack):
 
         args["zoneid"] = self.get_zone(key="id")
         args["serviceofferingid"] = self.get_service_offering_id()
+        args["rootstorageid"] = self.storage_pool_id(self.module.params.get("root_storage_pool"))
         args["account"] = self.get_account(key="name")
         args["domainid"] = self.get_domain(key="id")
         args["projectid"] = self.get_project(key="id")
@@ -984,7 +990,7 @@ class AnsibleCloudStackInstance(AnsibleCloudStack):
                 instance["state"].lower() in ["starting", "running"],
                 instance.get("hostname") is not None,
                 self.module.params.get("host") is not None,
-                self.module.params.get("host") != instance.get("hostname"),
+                self.module.params.get("host") not in (instance.get("hostname"), instance.get("hostid")),
             ]
         )
         if host_changed:
@@ -1138,6 +1144,7 @@ def main():
     argument_spec = cs_argument_spec()
     argument_spec.update(
         dict(
+            root_storage_pool=dict(type="str"),
             name=dict(),
             display_name=dict(),
             group=dict(),

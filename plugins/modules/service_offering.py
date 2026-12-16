@@ -19,6 +19,13 @@ short_description: Manages service offerings on Apache CloudStack based clouds.
 author: René Moser (@resmo)
 version_added: 0.1.0
 options:
+  shareable:
+    description: Allow shared volumes at creation. Use false for NAS backup workloads.
+    type: bool
+  cache_mode:
+    description: Root disk cache mode at creation. Existing offerings cannot change this field.
+    type: str
+    choices: [ none, writeback, writethrough ]
   disk_bytes_read_rate:
     description:
       - Bytes read rate of the disk offering.
@@ -240,6 +247,14 @@ EXAMPLES = """
 
 RETURN = """
 ---
+shareable:
+  description: Whether shared volumes are supported.
+  returned: when available
+  type: bool
+cache_mode:
+  description: Reported root disk cache mode.
+  returned: when available
+  type: str
 id:
   description: UUID of the service offering
   returned: success
@@ -388,6 +403,8 @@ class AnsibleCloudStackServiceOffering(AnsibleCloudStack):
     def __init__(self, module):
         super(AnsibleCloudStackServiceOffering, self).__init__(module)
         self.returns = {
+            "shareable": "shareable",
+            "cachemode": "cache_mode",
             "cpunumber": "cpu_number",
             "cpuspeed": "cpu_speed",
             "deploymentplanner": "deployment_planner",
@@ -462,6 +479,8 @@ class AnsibleCloudStackServiceOffering(AnsibleCloudStack):
             "displaytext": self.get_or_fallback("display_text", "name"),
             "bytesreadrate": self.module.params.get("disk_bytes_read_rate"),
             "byteswriterate": self.module.params.get("disk_bytes_write_rate"),
+            "shareable": self.module.params.get("shareable"),
+            "cachemode": self.module.params.get("cache_mode"),
             "cpunumber": self.module.params.get("cpu_number"),
             "cpuspeed": self.module.params.get("cpu_speed"),
             "customizediops": self.module.params.get("is_iops_customized"),
@@ -492,6 +511,12 @@ class AnsibleCloudStackServiceOffering(AnsibleCloudStack):
         return service_offering
 
     def _update_offering(self, service_offering):
+        shared = self.module.params.get("shareable")
+        if shared is not None and shared != service_offering.get("shareable"):
+            self.fail_json(msg="Changing shareable requires a new service offering.")
+        mode = self.module.params.get("cache_mode")
+        if mode and mode != service_offering.get("cachemode"):
+            self.fail_json(msg="Changing cache_mode requires a new service offering.")
         args = {
             "id": service_offering["id"],
             "name": self.module.params.get("name"),
@@ -530,6 +555,8 @@ def main():
     argument_spec.update(
         dict(
             name=dict(required=True),
+            shareable=dict(type="bool"),
+            cache_mode=dict(choices=["none", "writeback", "writethrough"]),
             display_text=dict(),
             cpu_number=dict(type="int"),
             cpu_speed=dict(type="int"),

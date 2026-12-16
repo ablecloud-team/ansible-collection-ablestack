@@ -2,6 +2,13 @@ requires_ansible: ">=2.9.10"
 action_groups:
   mold:
     - account
+    - backup
+    - backup_info
+    - backup_restore
+    - instance_migration
+    - shared_fs
+    - shared_fs_info
+    - storage_pool_info
     - api_request
     - affinity_group
     - cluster

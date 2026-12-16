@@ -486,6 +486,15 @@ class AnsibleCloudStack:
 
         self.fail_json(msg="Virtual machine '%s' not found" % vm)
 
+    def storage_pool_id(self, selector):
+        if not selector:
+            return None
+        pools = self.query_api("listStoragePools", zoneid=self.get_zone("id"), fetch_list=True)
+        matches = [pool for pool in pools if selector in (pool["id"], pool["name"])]
+        if len(matches) != 1 or matches[0].get("state") != "Up":
+            self.fail_json(msg="Specify one available primary storage pool in the selected zone.")
+        return matches[0]["id"]
+
     def get_disk_offering(self, key=None):
         disk_offering = self.module.params.get("disk_offering")
         if not disk_offering:

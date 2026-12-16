@@ -54,6 +54,8 @@ For inventory, save the following as `mold-instances.yml` and run
 plugin: ablestack.mold.instance
 ```
 
+See [Mold storage, migration and backup modules](docs/mold-extensions.md) and the [read-only inspection playbook](examples/mold/inspect.yml).
+
 ## Development and attribution
 
 Check out the repository under `ansible_collections/ablestack/mold` to run
