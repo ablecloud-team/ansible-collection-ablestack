@@ -40,7 +40,7 @@ ANSIBLE_CLOUDSTACK_CONTAINER=quay.io/ansible/cloudstack-test-container:1.7.0 \
   ansible-test integration --docker -v --diff --color cs/group1/
 ```
 
-`ANSIBLE_CLOUDSTACK_CONTAINER` selects the simulator image CI uses; without it `ansible-test` picks its default. Integration CI only runs on `main`, on schedule, or when a PR is labelled `automation`.
+`ANSIBLE_CLOUDSTACK_CONTAINER` selects the simulator image CI uses; without it `ansible-test` picks its default. Simulator workflows are manually dispatched on `main`. Run `bash tests/check.sh` for the PR checks.
 
 Build/install locally the way CI does:
 
