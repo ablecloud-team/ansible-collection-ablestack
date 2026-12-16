@@ -20,34 +20,35 @@ version_added: 0.1.0
 options:
   username:
     description:
+      - An existing resource may also be selected by UUID within the specified scope.
       - Username of the user.
     type: str
     required: true
   account:
     description:
       - Account the user will be created under.
-      - Required on I(state=present).
+      - Required when creating the user.
     type: str
   password:
     description:
       - Password of the user to be created.
-      - Required on I(state=present).
+      - Required when creating the user.
       - Only considered on creation and will not be updated if user exists.
     type: str
   first_name:
     description:
       - First name of the user.
-      - Required on I(state=present).
+      - Required when creating the user.
     type: str
   last_name:
     description:
       - Last name of the user.
-      - Required on I(state=present).
+      - Required when creating the user.
     type: str
   email:
     description:
       - Email of the user.
-      - Required on I(state=present).
+      - Required when creating the user.
     type: str
   timezone:
     description:
@@ -55,7 +56,7 @@ options:
     type: str
   keys_registered:
     description:
-      - If API keys of the user should be generated.
+      - Generate and return API keys. Set C(no_log=true) on the task when enabled.
       - "Note: Keys can not be removed by the API again."
     type: bool
     default: false
@@ -145,12 +146,12 @@ email:
   sample: john.doe@example.com
 user_api_key:
   description: API key of the user.
-  returned: success
+  returned: when keys_registered is true
   type: str
   sample: JLhcg8VWi8DoFqL2sSLZMXmGojcLnFrOBTipvBHJjySODcV4mCOo29W2duzPv5cALaZnXj5QxDx3xQfaQt3DKg
 user_api_secret:
   description: API secret of the user.
-  returned: success
+  returned: when keys_registered is true
   type: str
   sample: FUELo3LB9fa1UopjTLPdqLv_6OXQMJZv9g9N4B_Ao3HFz8d6IGFCV9MbPFNM8mwz00wbMevja1DoUNDvI8C9-g
 account:
@@ -200,10 +201,10 @@ class AnsibleCloudStackUser(AnsibleCloudStack):
             "firstname": "first_name",
             "lastname": "last_name",
             "email": "email",
-            "secretkey": "user_api_secret",
-            "apikey": "user_api_key",
             "timezone": "timezone",
         }
+        if module.params.get("keys_registered"):
+            self.returns.update({"secretkey": "user_api_secret", "apikey": "user_api_key"})
         self.account_types = {
             "user": 0,
             "root_admin": 1,
@@ -217,25 +218,17 @@ class AnsibleCloudStackUser(AnsibleCloudStack):
 
     def get_user(self):
         if not self.user:
-            args = {
-                "domainid": self.get_domain("id"),
-                "fetch_list": True,
-            }
-
-            users = self.query_api("listUsers", **args)
-
-            if users:
-                user_name = self.module.params.get("username")
-                for u in users:
-                    if user_name.lower() == u["username"].lower():
-                        self.user = u
-                        break
+            self.user = self.find_identity(
+                "listUsers", self.module.params["username"], field="username", domainid=self.get_domain("id"), account=self.get_account("name"), listall=True
+            )
         return self.user
 
     def enable_user(self):
         user = self.get_user()
         if not user:
             user = self.present_user()
+            if not user:
+                return None
 
         if user["state"].lower() != "enabled":
             self.result["changed"] = True
@@ -251,6 +244,8 @@ class AnsibleCloudStackUser(AnsibleCloudStack):
         user = self.get_user()
         if not user:
             user = self.present_user()
+            if not user:
+                return None
 
         # we need to enable the user to lock it.
         if user["state"].lower() == "disabled":
@@ -273,6 +268,8 @@ class AnsibleCloudStackUser(AnsibleCloudStack):
         user = self.get_user()
         if not user:
             user = self.present_user()
+            if not user:
+                return None
 
         if user["state"].lower() != "disabled":
             self.result["changed"] = True
@@ -288,21 +285,11 @@ class AnsibleCloudStackUser(AnsibleCloudStack):
         return user
 
     def present_user(self):
-        required_params = [
-            "account",
-            "email",
-            "password",
-            "first_name",
-            "last_name",
-        ]
-        self.module.fail_on_missing_params(required_params=required_params)
-
         user = self.get_user()
         if user:
-            user = self._update_user(user)
-        else:
-            user = self._create_user(user)
-        return user
+            return self._update_user(user)
+        self.module.fail_on_missing_params(required_params=["account", "email", "password", "first_name", "last_name"])
+        return self._create_user(user)
 
     def _get_common_args(self):
         return {

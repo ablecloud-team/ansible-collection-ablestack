@@ -10,6 +10,7 @@ __metaclass__ = type
 import os
 import sys
 import time
+from uuid import UUID
 
 from ansible.module_utils._text import to_text
 from ansible.module_utils.basic import env_fallback
@@ -313,6 +314,40 @@ class AnsibleCloudStack:
                 return self._get_by_key(key, self.network)
         self.fail_json(msg="Network '%s' not found" % network)
 
+    def find_identity(self, command, selector, field="name", **scope):
+        """Resolve a single scoped identifier, never creating an unknown UUID."""
+        try:
+            identifier = str(UUID(selector))
+        except ValueError:
+            identifier = None
+        if field == "path" and not identifier:
+            selector = selector.lstrip("/")
+            if selector.lower() != "root" and not selector.lower().startswith("root/"):
+                selector = "ROOT/" + selector
+        rows = self.query_api(command, fetch_list=True, **scope) or []
+        matches = []
+        for row in rows:
+            if scope.get("domainid") and row.get("domainid") != scope["domainid"]:
+                continue
+            if scope.get("account") and row.get("account") is not None and row["account"] != scope["account"]:
+                continue
+            if identifier:
+                match = row["id"].lower() == identifier
+            else:
+                match = row[field].lower() == selector.lower()
+            if match:
+                matches.append(row)
+        if len(matches) > 1:
+            self.fail_json(msg="%s returned ambiguous matches. Specify a UUID or narrower scope." % command)
+        if not matches and identifier and self.module.params.get("state") != "absent":
+            self.fail_json(msg="%s could not find the UUID in the selected scope." % command)
+        return matches[0] if matches else None
+
+    def find_project(self, selector):
+        account = self.get_account(key="name")
+        domain_id = self.get_domain(key="id")
+        return self.find_identity("listProjects", selector, account=account, domainid=domain_id, listall=bool(domain_id and not account))
+
     def get_project(self, key=None):
         if self.project:
             return self._get_by_key(key, self.project)
@@ -322,15 +357,11 @@ class AnsibleCloudStack:
             project = os.environ.get("MOLD_PROJECT", os.environ.get("CLOUDSTACK_PROJECT"))
         if not project:
             return None
-        args = {"account": self.get_account(key="name"), "domainid": self.get_domain(key="id")}
-        projects = self.query_api("listProjects", **args)
-        if projects:
-            for p in projects["project"]:
-                if project.lower() in [p["name"].lower(), p["id"]]:
-                    self.result["project"] = p["name"]
-                    self.project = p
-                    return self._get_by_key(key, self.project)
-        self.fail_json(msg="project '%s' not found" % project)
+        self.project = self.find_project(project)
+        if not self.project:
+            self.fail_json(msg="Project '%s' not found" % project)
+        self.result["project"] = self.project["name"]
+        return self._get_by_key(key, self.project)
 
     def get_pod(self, key=None):
         pod_name = self.module.params.get("pod")
@@ -530,13 +561,11 @@ class AnsibleCloudStack:
         if not domain_id:
             self.fail_json(msg="Account must be specified with Domain")
 
-        args = {"name": account, "domainid": domain_id, "listall": True}
-        accounts = self.query_api("listAccounts", **args)
-        if accounts:
-            self.account = accounts["account"][0]
-            self.result["account"] = self.account["name"]
-            return self._get_by_key(key, self.account)
-        self.fail_json(msg="Account '%s' not found" % account)
+        self.account = self.find_identity("listAccounts", account, domainid=domain_id, listall=True)
+        if not self.account:
+            self.fail_json(msg="Account '%s' not found" % account)
+        self.result["account"] = self.account["name"]
+        return self._get_by_key(key, self.account)
 
     def get_domain(self, key=None, use_fallback=False):
         if self.domain:
@@ -555,17 +584,11 @@ class AnsibleCloudStack:
             else:
                 return None
 
-        args = {
-            "listall": True,
-        }
-        domains = self.query_api("listDomains", **args)
-        if domains:
-            for d in domains["domain"]:
-                if d["path"].lower() in [domain.lower(), "root/" + domain.lower(), "root" + domain.lower()]:
-                    self.domain = d
-                    self.result["domain"] = d["path"]
-                    return self._get_by_key(key, self.domain)
-        self.fail_json(msg="Domain '%s' not found" % domain)
+        self.domain = self.find_identity("listDomains", domain, field="path", listall=True)
+        if not self.domain:
+            self.fail_json(msg="Domain '%s' not found" % domain)
+        self.result["domain"] = self.domain["path"]
+        return self._get_by_key(key, self.domain)
 
     def query_tags(self, resource, resource_type):
         args = {
