@@ -22,6 +22,10 @@ author:
   - René Moser (@resmo)
 version_added: 0.1.0
 options:
+  cache_mode:
+    description: Disk cache mode for the offering.
+    type: str
+    choices: [ none, writeback, writethrough ]
   disk_size:
     description:
       - Size of the disk offering in GB (1GB = 1,073,741,824 bytes).
@@ -127,7 +131,11 @@ EXAMPLES = """
 """
 
 RETURN = """
----
+cache_mode:
+  description: Disk cache mode reported by Mold.
+  returned: when available
+  type: str
+  sample: writeback
 id:
   description: UUID of the disk offering
   returned: success
@@ -226,6 +234,7 @@ class AnsibleCloudStackDiskOffering(AnsibleCloudStack):
     def __init__(self, module):
         super(AnsibleCloudStackDiskOffering, self).__init__(module)
         self.returns = {
+            "cachemode": "cache_mode",
             "disksize": "disk_size",
             "diskBytesReadRate": "bytes_read_rate",
             "diskBytesWriteRate": "bytes_write_rate",
@@ -248,13 +257,11 @@ class AnsibleCloudStackDiskOffering(AnsibleCloudStack):
             "name": self.module.params.get("name"),
             "domainid": self.get_domain(key="id"),
         }
-        disk_offerings = self.query_api("listDiskOfferings", **args)
-        if disk_offerings:
-            for disk_offer in disk_offerings["diskoffering"]:
-                if args["name"] == disk_offer["name"]:
-                    self.disk_offering = disk_offer
-
-        return self.disk_offering
+        offerings = self.query_api("listDiskOfferings", fetch_list=True, **args)
+        matches = [item for item in offerings if item["name"] == args["name"]]
+        if len(matches) > 1:
+            self.fail_json(msg="Multiple disk offerings match the selected name and domain.")
+        return matches[0] if matches else None
 
     def present_disk_offering(self):
         disk_offering = self.get_disk_offering()
@@ -293,10 +300,10 @@ class AnsibleCloudStackDiskOffering(AnsibleCloudStack):
             "maxiops": self.module.params.get("iops_max"),
             "miniops": self.module.params.get("iops_min"),
             "provisioningtype": self.module.params.get("provisioning_type"),
-            "diskofferingdetails": self.module.params.get("disk_offering_details"),
             "storagetype": self.module.params.get("storage_type"),
             "tags": self.module.params.get("storage_tags"),
             "displayoffering": self.module.params.get("display_offering"),
+            "cachemode": self.module.params.get("cache_mode"),
         }
         if not self.module.check_mode:
             res = self.query_api("createDiskOffering", **args)
@@ -309,6 +316,7 @@ class AnsibleCloudStackDiskOffering(AnsibleCloudStack):
             "name": self.module.params.get("name"),
             "displaytext": self.get_or_fallback("display_text", "name"),
             "displayoffering": self.module.params.get("display_offering"),
+            "cachemode": self.module.params.get("cache_mode"),
         }
         if self.has_changed(args, disk_offering):
             self.result["changed"] = True
@@ -335,6 +343,7 @@ def main():
     argument_spec.update(
         dict(
             name=dict(required=True),
+            cache_mode=dict(choices=["none", "writeback", "writethrough"]),
             display_text=dict(),
             domain=dict(),
             disk_size=dict(type="int"),

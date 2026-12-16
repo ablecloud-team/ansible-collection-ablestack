@@ -429,7 +429,7 @@ class AnsibleCloudStackIso(AnsibleCloudStack):
     def get_iso(self):
         if not self.iso:
             args = {
-                "isready": self.module.params.get("is_ready"),
+                "isready": True if self.module.params.get("is_ready") else None,
                 "isofilter": self.module.params.get("iso_filter"),
                 "domainid": self.get_domain("id"),
                 "account": self.get_account("name"),
@@ -444,15 +444,13 @@ class AnsibleCloudStackIso(AnsibleCloudStack):
             if not checksum:
                 args["name"] = self.module.params.get("name")
 
-            isos = self.query_api("listIsos", **args)
-            if isos:
-                if not checksum:
-                    self.iso = isos["iso"][0]
-                else:
-                    for i in isos["iso"]:
-                        if i["checksum"] == checksum:
-                            self.iso = i
-                            break
+            isos = self.query_api("listIsos", fetch_list=True, **args)
+            field = "checksum" if checksum else "name"
+            target = checksum or args["name"]
+            matches = {item["id"]: item for item in isos if item.get(field) == target}
+            if len(matches) > 1:
+                self.fail_json(msg="Multiple ISOs match the selected scope.")
+            self.iso = next(iter(matches.values()), None)
         return self.iso
 
     def absent_iso(self):
