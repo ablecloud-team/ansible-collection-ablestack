@@ -45,6 +45,8 @@ Do not commit credentials.
         var: result.zones
 ```
 
+See the [inventory example](examples/inventory/mold-instances.yml) and [filter guide](docs/dynamic-inventory.md).
+
 For inventory, save the following as `mold-instances.yml` and run
 `ansible-inventory -i mold-instances.yml --graph`.
 

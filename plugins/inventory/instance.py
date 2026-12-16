@@ -26,14 +26,24 @@ options:
     choices: [ ablestack.mold.instance ]
   hostname:
     description: |
-        Field to match the hostname. Note v4_main_ip corresponds to the primary ipv4address of the first nic
-        adapter of the instance.
+        Connection address for ansible_host. The default uses the default NIC.
+        Without a selected address, ansible_host is left unset.
     type: string
     default: v4_default_ip
     choices:
         - v4_default_ip
         - v4_public_ip
         - hostname
+  filter_by_state:
+    description: Only include VMs with this Mold power state, for example Running or Stopped.
+    type: str
+  filter_by_account:
+    description: Select a visible account by name or UUID. Use filter_by_domain to resolve ambiguous names.
+    type: str
+  skip_missing_address:
+    description: Skip instances that lack the requested connection address.
+    type: bool
+    default: false
   filter_by_zone:
     description: Only return instances in the provided zone.
     type: string
@@ -41,7 +51,7 @@ options:
     description: Only return instances in the provided domain.
     type: string
   filter_by_project:
-    description: Only return instances in the provided project.
+    description: Select a project by name or UUID, or use -1 for all accessible projects.
     type: string
   filter_by_vpc:
     description: Only return instances in the provided VPC.
@@ -72,6 +82,8 @@ plugin: ablestack.mold.instance
 
 # Use the default ip as ansible_host
 hostname: v4_default_ip
+filter_by_state: Running
+skip_missing_address: true
 
 # Return only instances related to the VPC vpc1 and in the zone EU, having tag mytag.
 filter_by_vpc: vpc1
@@ -95,78 +107,9 @@ keyed_groups:
     key: tags.sla
 """
 
-# The J2 Template takes 'instance' object as returned from ACS and returns 'instance' object as returned by
-# This inventory plugin.
-# The data structure of this inventory has been designed according to the following criteria:
-# - do not duplicate/compete with Ansible instance facts
-# - do not duplicate/compete with Cloudstack facts modules
-# - hide internal ACS structures and identifiers
-# - if possible use similar naming to previous inventory script
-# - prefer non-existing attributes over null values
-# - populate the data required to group and filter instances
-INVENTORY_NORMALIZATION_J2 = """
----
-instance:
+from collections import Counter
 
-  name: {{ instance.name }}
-  hostname: {{ instance.hostname or instance.name | lower }}
-  v4_default_ip: {{ instance.nic[0].ipaddress }}
-  {% if instance.publicip %}
-  v4_public_ip: {{ instance.publicip }}
-  {% endif %}
-
-  zone: {{ instance.zonename }}
-  domain: {{ instance.domain | lower }}
-  account: {{ instance.account }}
-  {% if instance.project %}
-  project: {{ instance.project }}
-  {% endif %}
-
-  username: {{ instance.username }}
-  {% if instance.group %}
-  group: {{ instance.group }}
-  {% endif %}
-
-  {% if instance.tags %}
-  tags:
-  {% for tag in instance.tags %}
-    {{ tag.key }}: {{ tag.value }}
-  {% endfor %}
-  {% endif %}
-
-  template: {{ instance.templatename }}
-  service_offering: {{ instance.serviceofferingname }}
-  {% if instance.diskofferingname is defined %}
-  disk_offering: {{ instance.diskofferingname }}
-  {% endif %}
-  {% if instance.affinitygroup %}
-  affinity_groups:
-    {% for ag in instance.affinitygroup %}
-    - {{ ag.name }}
-    {% endfor %}
-  {% endif %}
-  networks:
-    {% for nic in instance.nic %}
-    - {{ nic.networkname }}
-    {% endfor %}
-
-  ha_enabled: {{ instance.haenable }}
-  password_enabled: {{ instance.passwordenabled }}
-
-  hypervisor: {{ instance.hypervisor | lower }}
-  cpu_speed: {{ instance.cpuspeed }}
-  cpu_number: {{ instance.cpunumber }}
-  memory: {{ instance.memory }}
-  dynamically_scalable: {{ instance.isdynamicallyscalable }}
-
-  state: {{ instance.state }}
-  cpu_usage: {{ instance.cpuused }}
-  created: {{ instance.created }}
-"""
-
-import yaml
 from ansible.plugins.inventory import AnsibleError, BaseInventoryPlugin, Constructable
-from jinja2 import Template
 
 from ..module_utils.cloudstack_api import MoldError, create_client, request
 
@@ -179,7 +122,6 @@ class InventoryModule(BaseInventoryPlugin, Constructable):
     def __init__(self):
         super().__init__()
         self._cs = None
-        self._normalization_template = Template(INVENTORY_NORMALIZATION_J2)
 
     def init_cs(self):
         try:
@@ -202,86 +144,121 @@ class InventoryModule(BaseInventoryPlugin, Constructable):
                 valid = True
         return valid
 
-    def add_filter(self, args, filter_option, query, arg):
-        # is there a value to filter by? we will search with it
-        search = self.get_option("filter_by_" + filter_option)
-        if search:
-            found = False
-            # we return all items related to the query involved in the filtering
-            result = self.query_api(query, listItems=True)
-            for item in result[filter_option]:
-                # if we find the searched value as either an id or a name
-                if search in [item["id"], item["name"]]:
-                    # we add the corresponding filter as query argument
-                    args[arg] = item["id"]
-                    found = True
-            if not found:
-                raise AnsibleError("Could not apply filter_by_{fo}. No {fo} with id or name {s} found".format(fo=filter_option, s=search))
-
-        return args
+    def resolve(self, option, command, **scope):
+        selector = self.get_option("filter_by_" + option)
+        if not selector:
+            return None
+        items = self.query_api(command, fetch_list=True, **scope)
+        matches = [item for item in items if item["id"] == selector]
+        if not matches:
+            matches = [item for item in items if item.get("name") == selector or (option == "domain" and item.get("path") == selector)]
+        if len(matches) != 1:
+            raise AnsibleError("Expected exactly one match for filter_by_%s. Check scope or specify a UUID." % option)
+        return matches[0]
 
     def get_filters(self):
-        # Filtering as supported by ACS goes here
-        args = {
-            "tags": self.get_option("filter_by_tags"),
-            "fetch_list": True,
-        }
-
-        if self.get_option("filter_by_project"):
-            if self.get_option("filter_by_project") == "-1":
-                # if the project is set to -1, we want to get all instances of any project
-                args["projectid"] = "-1"
-            else:
-                self.add_filter(args, "project", "listProjects", "projectid")
-        self.add_filter(args, "domain", "listDomains", "domainid")
-        self.add_filter(args, "zone", "listZones", "zoneid")
-        self.add_filter(args, "vpc", "listVPCs", "vpcid")
-
+        args = {"fetch_list": True}
+        for option, command in (("zone", "listZones"), ("domain", "listDomains")):
+            item = self.resolve(option, command)
+            if item:
+                args[option + "id"] = item["id"]
+        account = self.resolve("account", "listAccounts", listall=True, domainid=args.get("domainid"))
+        if account:
+            if args.get("domainid", account["domainid"]) != account["domainid"]:
+                raise AnsibleError("Account is outside the requested domain.")
+            args.update(account=account["name"], domainid=account["domainid"])
+        if self.get_option("filter_by_project") == "-1":
+            args["projectid"] = "-1"
+        else:
+            project = self.resolve("project", "listProjects", listall=True, domainid=args.get("domainid"), account=args.get("account"))
+            if project:
+                args["projectid"] = project["id"]
+        vpc = self.resolve("vpc", "listVPCs", **{k: v for k, v in args.items() if k != "fetch_list"})
+        if vpc:
+            args["vpcid"] = vpc["id"]
+        for name in ("state", "tags"):
+            value = self.get_option("filter_by_" + name)
+            if value:
+                args[name] = value
         return args
 
-    def normalize_instance_data(self, instance):
-        inventory_instance_str = self._normalization_template.render(instance=instance)
-        inventory_instance = yaml.load(inventory_instance_str, Loader=yaml.FullLoader)
-        return inventory_instance["instance"]
+    @staticmethod
+    def normalize_instance_data(instance):
+        # Preserve API types and only expose explicit fields, never arbitrary VM details.
+        fields = {
+            "id": "mold_id",
+            "name": "name",
+            "publicip": "v4_public_ip",
+            "zonename": "zone",
+            "zoneid": "zone_id",
+            "domain": "domain",
+            "domainid": "domain_id",
+            "account": "account",
+            "project": "project",
+            "projectid": "project_id",
+            "username": "username",
+            "group": "group",
+            "templatename": "template",
+            "serviceofferingname": "service_offering",
+            "diskofferingname": "disk_offering",
+            "haenable": "ha_enabled",
+            "passwordenabled": "password_enabled",
+            "hypervisor": "hypervisor",
+            "cpuspeed": "cpu_speed",
+            "cpunumber": "cpu_number",
+            "memory": "memory",
+            "isdynamicallyscalable": "dynamically_scalable",
+            "state": "state",
+            "cpuused": "cpu_usage",
+            "created": "created",
+        }
+        data = {key: instance[src] for src, key in fields.items() if instance.get(src) is not None}
+        for key in ("domain", "hypervisor"):
+            if key in data:
+                data[key] = data[key].lower()
+        # Mold's hostname is the hypervisor, not the guest.
+        data["hostname"] = instance["name"]
+        nics = instance.get("nic") or []
+        default = next((nic for nic in nics if nic.get("isdefault") is True), None)
+        if default is None and len(nics) == 1 and "isdefault" not in nics[0]:
+            default = nics[0]
+        if default and default.get("ipaddress"):
+            data["v4_default_ip"] = default["ipaddress"]
+        data["networks"] = [nic["networkname"] for nic in nics if nic.get("networkname")]
+        data["tags"] = {tag["key"]: tag.get("value") for tag in instance.get("tags") or [] if tag.get("key")}
+        data["affinity_groups"] = [group["name"] for group in instance.get("affinitygroup") or [] if group.get("name")]
+        return data
 
     def parse(self, inventory, loader, path, cache=False):
-
-        # call base method to ensure properties are available for use with other helper methods
         super(InventoryModule, self).parse(inventory, loader, path, cache)
-
-        # This is the inventory Config
         self._read_config_data(path)
-
-        # We Initialize the query_api
         self.init_cs()
+        self.populate(self.query_api("listVirtualMachines", **self.get_filters()))
 
-        # All Hosts from
+    def populate(self, instances):
         self.inventory.add_group("cloudstack")
-
-        # The ansible_host preference
         hostname_preference = self.get_option("hostname")
-
-        # Retrieve the filtered list of instances
-        instances = self.query_api("listVirtualMachines", **self.get_filters())
-
-        for instance in instances:
-
-            # we normalize the instance data using the embedded J2 template
-            instance = self.normalize_instance_data(instance)
-
+        names = Counter(vm["name"] for vm in instances)
+        used = set()
+        for vm in instances:
+            instance = self.normalize_instance_data(vm)
             inventory_name = instance["name"]
+            if names[inventory_name] > 1:
+                if hostname_preference == "hostname":
+                    raise AnsibleError("Cannot use a duplicate VM name as the connection address. Select an IP or narrow the scope.")
+                inventory_name += "__" + instance["mold_id"]
+            if inventory_name in used:
+                raise AnsibleError("Duplicate inventory hostname after UUID resolution.")
+            used.add(inventory_name)
+            address = instance.get(hostname_preference)
+            if not address and self.get_option("skip_missing_address"):
+                continue
             self.inventory.add_host(inventory_name, group="cloudstack")
-
             for attribute, value in instance.items():
-                # Add all available attributes
                 self.inventory.set_variable(inventory_name, attribute, value)
-
-            # set hostname preference
-            self.inventory.set_variable(inventory_name, "ansible_host", instance[hostname_preference])
-
-            # Use constructed if applicable
+            if address:
+                self.inventory.set_variable(inventory_name, "ansible_host", address)
             strict = self.get_option("strict")
-
             # Composed variables
             self._set_composite_vars(self.get_option("compose"), instance, inventory_name, strict=strict)
 
