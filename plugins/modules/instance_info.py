@@ -24,6 +24,10 @@ options:
       - If not specified, all instances are returned
     type: str
     required: false
+  zone:
+    description:
+      - Restrict the lookup to a zone name or UUID.
+    type: str
   match_display_name:
     description:
       - When searching for an instance name, also match the display name.
@@ -326,7 +330,8 @@ class AnsibleCloudStackInstanceInfo(AnsibleCloudStack):
         if instance_name:
             args["keyword"] = instance_name
 
-        # Do not pass zoneid, as the instance name must be unique across zones.
+        if self.module.params.get("zone"):
+            args["zoneid"] = self.get_zone(key="id")
         instances = self.query_api("listVirtualMachines", **args)
 
         if not instance_name:
@@ -336,7 +341,7 @@ class AnsibleCloudStackInstanceInfo(AnsibleCloudStack):
         matches = []
         if instances:
             for v in instances:
-                if instance_name.lower() == v["name"].lower() or (match_display_name and instance_name.lower() == v["displayname"].lower()):
+                if instance_name.lower() == v["name"].lower() or (match_display_name and instance_name.lower() == (v.get("displayname") or "").lower()):
                     matches.append(v)
         return matches
 
@@ -392,6 +397,7 @@ def main():
     argument_spec.update(
         dict(
             name=dict(type="str"),
+            zone=dict(type="str"),
             domain=dict(type="str"),
             account=dict(type="str"),
             project=dict(type="str"),

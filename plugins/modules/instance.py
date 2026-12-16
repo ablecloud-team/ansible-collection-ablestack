@@ -490,18 +490,24 @@ class AnsibleCloudStackInstance(AnsibleCloudStack):
         self.template = None
         self.iso = None
 
+    def select_resource(self, resources, selector, kind, fields=("name", "displaytext")):
+        matches = [item for item in resources if item["id"] == selector]
+        if not matches:
+            matches = [item for item in resources if any(item.get(field) == selector for field in fields)]
+        if len(matches) > 1:
+            self.fail_json(msg="Multiple %s matches for '%s'. Specify a UUID." % (kind, selector))
+        if not matches:
+            self.fail_json(msg="%s '%s' not found" % (kind, selector))
+        return matches[0]
+
     def get_service_offering_id(self):
-        service_offering = self.module.params.get("service_offering")
-
-        service_offerings = self.query_api("listServiceOfferings")
-        if service_offerings:
-            if not service_offering:
-                return service_offerings["serviceoffering"][0]["id"]
-
-            for s in service_offerings["serviceoffering"]:
-                if service_offering in [s["name"], s["id"]]:
-                    return s["id"]
-        self.fail_json(msg="Service offering '%s' not found" % service_offering)
+        selector = self.module.params.get("service_offering")
+        offerings = self.query_api("listServiceOfferings", zoneid=self.get_zone(key="id"), issystem=False, fetch_list=True)
+        if not selector:
+            if not offerings:
+                self.fail_json(msg="No service offerings available in the selected zone")
+            return offerings[0]["id"]
+        return self.select_resource(offerings, selector, "Service offering", ("name",))["id"]
 
     def get_host_id(self):
         host_name = self.module.params.get("host")
@@ -572,20 +578,9 @@ class AnsibleCloudStackInstance(AnsibleCloudStack):
             args["templatefilter"] = self.module.params.get("template_filter")
             args["fetch_list"] = True
             templates = self.query_api("listTemplates", **args)
-            if templates:
-                for t in templates:
-                    if template in [t.get("displaytext", None), t["name"], t["id"]]:
-                        if rootdisksize and t["size"] > rootdisksize * 1024**3:
-                            continue
-                        self.template = t
-                        return self._get_by_key(key, self.template)
-
-            if rootdisksize:
-                more_info = " (with size <= %s)" % rootdisksize
-            else:
-                more_info = ""
-
-            self.module.fail_json(msg="Template '%s' not found%s" % (template, more_info))
+            candidates = [t for t in templates if t.get("isready", True) and (not rootdisksize or (t.get("size") or 0) <= rootdisksize * 1024**3)]
+            self.template = self.select_resource(candidates, template, "Template")
+            return self._get_by_key(key, self.template)
 
         elif iso:
             if self.iso:
@@ -594,13 +589,8 @@ class AnsibleCloudStackInstance(AnsibleCloudStack):
             args["isofilter"] = self.module.params.get("template_filter")
             args["fetch_list"] = True
             isos = self.query_api("listIsos", **args)
-            if isos:
-                for i in isos:
-                    if iso in [i["displaytext"], i["name"], i["id"]]:
-                        self.iso = i
-                        return self._get_by_key(key, self.iso)
-
-            self.module.fail_json(msg="ISO '%s' not found" % iso)
+            self.iso = self.select_resource([i for i in isos if i.get("isready", True)], iso, "ISO")
+            return self._get_by_key(key, self.iso)
 
     def get_instance(self, refresh=False):
         instance = self.instance
@@ -613,16 +603,17 @@ class AnsibleCloudStackInstance(AnsibleCloudStack):
                 "projectid": self.get_project(key="id"),
                 "fetch_list": True,
             }
-            # Do not pass zoneid, as the instance name must be unique across zones.
+            args["zoneid"] = self.get_zone(key="id")
             instances = self.query_api("listVirtualMachines", **args)
 
             # How many instances match the name or displayname?
             matches = []
+            self.instance = None
 
             match_display_name = self.module.params.get("match_display_name")
             if instances:
                 for v in instances:
-                    if instance_name.lower() == v["name"].lower() or (match_display_name and instance_name.lower() == v["displayname"].lower()):
+                    if instance_name.lower() == v["name"].lower() or (match_display_name and instance_name.lower() == (v.get("displayname") or "").lower()):
 
                         if "keypairs" not in v:
                             v["keypairs"] = list()
@@ -767,18 +758,9 @@ class AnsibleCloudStackInstance(AnsibleCloudStack):
         if not networks:
             self.module.fail_json(msg="No networks available")
 
-        network_ids = []
-        network_displaytexts = []
-        for network_name in network_names:
-            for n in networks:
-                if network_name in [n["displaytext"], n["name"], n["id"]]:
-                    network_ids.append(n["id"])
-                    network_displaytexts.append(n["name"])
-                    break
-
-        if len(network_ids) != len(network_names):
-            self.module.fail_json(msg="Could not find all networks, networks list found: %s" % network_displaytexts)
-
+        network_ids = [self.select_resource(networks, name, "Network")["id"] for name in network_names]
+        if len(set(network_ids)) != len(network_ids):
+            self.fail_json(msg="Duplicate network selection")
         return network_ids
 
     def present_instance(self, start_vm=True):
@@ -953,7 +935,8 @@ class AnsibleCloudStackInstance(AnsibleCloudStack):
 
                     # Ensure VM has stopped
                     instance = self.stop_instance()
-                    instance = self.poll_job(instance, "virtualmachine")
+                    if instance.get("jobid") and not self.module.params.get("poll_async"):
+                        instance = self.poll_job(instance, "virtualmachine")
                     self.instance = instance
 
                     # Change service offering
@@ -1115,7 +1098,7 @@ class AnsibleCloudStackInstance(AnsibleCloudStack):
         instance = self.get_instance()
         self.result["changed"] = True
         # in check mode instance may not be instantiated
-        if instance:
+        if instance and not self.module.check_mode:
             args = {}
             args["templateid"] = self.get_template_or_iso(key="id")
             args["virtualmachineid"] = instance["id"]
@@ -1127,7 +1110,7 @@ class AnsibleCloudStackInstance(AnsibleCloudStack):
         return instance
 
     def get_result(self, resource):
-        resource = self.get_instance(refresh=True)
+        resource = self.get_instance(refresh=True) or resource
         super(AnsibleCloudStackInstance, self).get_result(resource)
         if resource:
             self.result["user_data"] = self._get_instance_user_data(resource)
