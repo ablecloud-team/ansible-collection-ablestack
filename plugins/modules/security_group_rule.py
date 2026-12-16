@@ -236,10 +236,11 @@ class AnsibleCloudStackSecurityGroupRule(AnsibleCloudStack):
             "securitygroupname": security_group_name,
             "projectid": self.get_project("id"),
         }
-        sgs = self.query_api("listSecurityGroups", **args)
-        if not sgs or "securitygroup" not in sgs:
-            self.module.fail_json(msg="security group '%s' not found" % security_group_name)
-        return sgs["securitygroup"][0]
+        groups = self.query_api("listSecurityGroups", fetch_list=True, **args)
+        matches = [group for group in groups if group["name"] == security_group_name]
+        if len(matches) != 1:
+            self.fail_json(msg="Expected one security group named '%s'." % security_group_name)
+        return matches[0]
 
     def add_rule(self):
         security_group = self.get_security_group()

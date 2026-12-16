@@ -293,8 +293,8 @@ class AnsibleCloudStackNetworkAclRule(AnsibleCloudStack):
             "domainid": self.get_domain(key="id"),
             "projectid": self.get_project(key="id"),
         }
-        network_acl_rules = self.query_api("listNetworkACLs", **args)
-        for acl_rule in network_acl_rules.get("networkacl", []):
+        network_acl_rules = self.query_api("listNetworkACLs", fetch_list=True, **args)
+        for acl_rule in network_acl_rules:
             if acl_rule["number"] == self.module.params.get("rule_position"):
                 return acl_rule
         return None

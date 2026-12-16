@@ -462,12 +462,12 @@ class AnsibleCloudStackNetwork(AnsibleCloudStack):
                 "fetch_list": True,
             }
             networks = self.query_api("listNetworks", **args)
-            if networks:
-                for n in networks:
-                    if network in [n["name"], n["displaytext"], n["id"]]:
-                        self.network = n
-                        self.network["acl"] = self.get_network_acl(key="name", acl_id=n.get("aclid"))
-                        break
+            matches = [n for n in networks if n.get("vpcid") == args["vpcid"] and network in (n["name"], n.get("displaytext"), n["id"])]
+            if len(matches) > 1:
+                self.fail_json(msg="Multiple networks match this selector in the selected scope.")
+            self.network = matches[0] if matches else None
+            if self.network:
+                self.network["acl"] = self.get_network_acl(key="name", acl_id=self.network.get("aclid"))
 
         if self.network:
             self.network["public_ips"] = []
@@ -515,7 +515,7 @@ class AnsibleCloudStackNetwork(AnsibleCloudStack):
                     network = self.poll_job(network, "network")
 
         # Skip ACL check if the network is not a VPC tier
-        if network.get("aclid") != self.get_network_acl(key="id"):
+        if self.module.params.get("acl") and network.get("aclid") != self.get_network_acl(key="id"):
             self.result["changed"] = True
             if not self.module.check_mode:
                 args = {
@@ -565,7 +565,7 @@ class AnsibleCloudStackNetwork(AnsibleCloudStack):
         network = self.query_network()
 
         if not network:
-            self.module.fail_json(msg="No network named '%s' found." % self.module.params("name"))
+            self.module.fail_json(msg="No network named '%s' found." % self.module.params.get("name"))
 
         # Restarting only available for these states
         if network["state"].lower() in ["implemented", "setup"]:

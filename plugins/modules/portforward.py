@@ -298,8 +298,6 @@ class AnsibleCloudStackPortforwarding(AnsibleCloudStack):
             "vmguestip": self.get_vm_guest_ip(),
             "ipaddressid": self.get_ip_address(key="id"),
             "virtualmachineid": self.get_vm(key="id"),
-            "account": self.get_account(key="name"),
-            "domainid": self.get_domain(key="id"),
             "networkid": self.get_network(key="id"),
         }
 
@@ -331,6 +329,7 @@ class AnsibleCloudStackPortforwarding(AnsibleCloudStack):
                 # API broken in 4.2.1?, workaround using remove/create instead of update
                 # portforwarding_rule = self.query_api('updatePortForwardingRule', **args)
                 self.absent_portforwarding_rule()
+                args["openfirewall"] = self.module.params.get("open_firewall")
                 portforwarding_rule = self.query_api("createPortForwardingRule", **args)
                 poll_async = self.module.params.get("poll_async")
                 if poll_async:
