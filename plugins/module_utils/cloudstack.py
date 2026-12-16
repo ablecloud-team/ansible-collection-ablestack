@@ -332,18 +332,42 @@ class AnsibleCloudStack:
                     return self._get_by_key(key, self.project)
         self.fail_json(msg="project '%s' not found" % project)
 
+    def list_infrastructure(self, command, selector=None, **scope):
+        # Ask cs to follow every page. Mold name filters can be partial.
+        items = self.query_api(command, fetch_list=True, **scope) or []
+        if selector is None:
+            return items
+        return [item for item in items if selector.lower() in (item["id"].lower(), item["name"].lower())]
+
+    def find_infrastructure(self, command, name, resource_id=None, **scope):
+        items = self.list_infrastructure(command, **scope)
+        if resource_id:
+            matches = [item for item in items if item["id"].lower() == resource_id.lower()]
+        else:
+            matches = [item for item in items if item["name"] == name or (command == "listHosts" and item.get("ipaddress") == name)]
+        if len(matches) > 1:
+            self.fail_json(msg="%s returned ambiguous matches. Specify an ID or a narrower scope." % command)
+        if not matches and resource_id and self.module.params.get("state") != "absent":
+            self.fail_json(msg="%s could not find the supplied ID in the selected scope." % command)
+        return matches[0] if matches else None
+
     def get_pod(self, key=None):
-        pod_name = self.module.params.get("pod")
-        if not pod_name:
+        pod = self.module.params.get("pod")
+        if not pod:
             return None
-        args = {
-            "name": pod_name,
-            "zoneid": self.get_zone(key="id"),
-        }
-        pods = self.query_api("listPods", **args)
-        if pods:
-            return self._get_by_key(key, pods["pod"][0])
-        self.module.fail_json(msg="Pod %s not found in zone %s" % (self.module.params.get("pod"), self.get_zone(key="name")))
+        items = self.list_infrastructure("listPods", pod, zoneid=self.get_zone(key="id"))
+        if len(items) != 1:
+            self.fail_json(msg="Expected one pod matching %s in this zone" % pod)
+        return self._get_by_key(key, items[0])
+
+    def resolve_cluster(self, key=None):
+        cluster = self.module.params.get("cluster")
+        if not cluster:
+            return None
+        items = self.list_infrastructure("listClusters", cluster, zoneid=self.get_zone(key="id"), podid=self.get_pod(key="id"))
+        if len(items) != 1:
+            self.fail_json(msg="Expected one cluster matching %s in this scope" % cluster)
+        return self._get_by_key(key, items[0])
 
     def get_ip_address(self, key=None):
         if self.ip_address:
@@ -455,25 +479,14 @@ class AnsibleCloudStack:
         zone = self.module.params.get("zone")
         if not zone:
             zone = os.environ.get("MOLD_ZONE", os.environ.get("CLOUDSTACK_ZONE"))
-        zones = self.query_api("listZones")
-
-        if not zones:
-            self.fail_json(msg="No zones available. Please create a zone first")
-
-        # this check is theoretically not required, as module argument specification should take care of it
-        # however, due to deprecated default zone is left behind just in case non obvious callers.
-        # Some modules benefit form the check anyway like those where zone if effectively optional like
-        # template registration (local/cross zone) or configuration (zone or global)
         if not zone:
             self.fail_json(msg="Zone is required due to unreliable API.")
-
-        if zones:
-            for z in zones["zone"]:
-                if zone and zone.lower() in [z["name"].lower(), z["id"]]:
-                    self.result["zone"] = z["name"]
-                    self.zone = z
-                    return self._get_by_key(key, self.zone)
-        self.fail_json(msg="zone '%s' not found" % zone)
+        matches = self.list_infrastructure("listZones", zone)
+        if len(matches) != 1:
+            self.fail_json(msg="Expected one zone matching %s" % zone)
+        self.zone = matches[0]
+        self.result["zone"] = self.zone["name"]
+        return self._get_by_key(key, self.zone)
 
     def get_os_type(self, key=None):
         if self.os_type:
