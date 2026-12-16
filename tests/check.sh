@@ -4,6 +4,10 @@ cd "$(dirname "$0")/.."
 root=$(pwd -P)
 [[ "$root" == */ansible_collections/ablestack/mold ]] || { echo "See CONTRIBUTING.md for checkout layout" >&2; exit 1; }
 py=$(python -c 'import sys; print("%d.%d" % sys.version_info[:2])')
+case "$py" in
+  3.12|3.13|3.14) ;;
+  *) echo "Use Python 3.12, 3.13 or 3.14" >&2; exit 1 ;;
+esac
 python -m pip check
 PYTHONPATH="${root%/ansible_collections/ablestack/mold}" python -m pytest -q tests/unit
 ansible-test sanity --local --python "$py" --requirements \
@@ -25,6 +29,9 @@ import sys
 from pathlib import Path
 
 installed = Path("collections/ansible_collections/ablestack/mold").resolve()
+for unexpected in (".pytest_cache", "requirements-dev.txt", "tests/output"):
+    if (installed / unexpected).exists():
+        sys.exit(f"Development artifact included in collection: {unexpected}")
 for kind, names in {
     "modules": {p.stem for p in Path(sys.argv[1], "plugins/modules").glob("[!_]*.py")},
     "inventory": {"instance"},
