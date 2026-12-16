@@ -4,13 +4,18 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 name: Collection Docs
+permissions:
+  contents: read
 concurrency:
   group: docs-push-${{ github.sha }}
   cancel-in-progress: true
 'on':
+  pull_request:
+    branches: [main]
   push:
     branches:
       - main
+      - "dhslove/**"
       - stable-*
     tags:
       - '*'

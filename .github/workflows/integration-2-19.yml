@@ -4,10 +4,13 @@ name: Collection integration compatibility with Ansible 2.19
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   integration-test-2-19:
     name: Integration v${{ matrix.container-version }} Ansible-${{ matrix.ansible-branch }} group${{ matrix.group }} Py${{ matrix.python-version }}
-    if: ${{ github.event.label.name == 'automation' || github.ref_name == 'main' || github.event_name == 'schedule' }}
+    if: github.ref == 'refs/heads/main'
     defaults:
       run:
         working-directory: ansible_collections/ablestack/mold
@@ -16,7 +19,7 @@ jobs:
       fail-fast: false
       matrix:
         python-version:
-          - "3.10"
+          - "3.12"
         group:
           - 1
           - 2
@@ -28,6 +31,7 @@ jobs:
       - name: Check out code
         uses: actions/checkout@v7
         with:
+          persist-credentials: false
           path: ansible_collections/ablestack/mold
 
       - name: Set up Python ${{ matrix.python-version }}
@@ -69,7 +73,3 @@ jobs:
           --requirements
           --group-by command
           --group-by version
-      - uses: codecov/codecov-action@v7
-        with:
-          fail_ci_if_error: false
-          token: ${{ secrets.CODECOV_TOKEN }}

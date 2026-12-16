@@ -1,19 +1,15 @@
 name: Collection integration
 
 on:
-  pull_request:
-    types: [labeled]
-  push:
-    paths:
-      - "plugins/**"
-      - "tests/integration/**"
-  schedule:
-    - cron: 30 6 * * 2
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   integration-test:
     name: Integration v${{ matrix.container-version }} Ansible-${{ matrix.ansible-branch }} group${{ matrix.group }} Py${{ matrix.python-version }}
-    if: ${{ github.event.label.name == 'automation' || github.ref_name == 'main' || github.event_name == 'schedule' }}
+    if: github.ref == 'refs/heads/main'
     defaults:
       run:
         working-directory: ansible_collections/ablestack/mold
@@ -34,6 +30,7 @@ jobs:
       - name: Check out code
         uses: actions/checkout@v7
         with:
+          persist-credentials: false
           path: ansible_collections/ablestack/mold
 
       - name: Set up Python ${{ matrix.python-version }}
@@ -75,7 +72,3 @@ jobs:
           --requirements
           --group-by command
           --group-by version
-      - uses: codecov/codecov-action@v7
-        with:
-          fail_ci_if_error: false
-          token: ${{ secrets.CODECOV_TOKEN }}

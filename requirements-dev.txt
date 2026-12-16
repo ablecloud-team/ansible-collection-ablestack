@@ -1,0 +1,7 @@
+-r requirements.txt
+ansible-core==2.19.15 ; python_version == "3.12"
+ansible-core==2.20.12 ; python_version == "3.13"
+ansible-core==2.21.7 ; python_version == "3.14"
+cs==5.2.0
+pytest==9.2.0
+black==26.3.1 ; python_version == "3.12"
