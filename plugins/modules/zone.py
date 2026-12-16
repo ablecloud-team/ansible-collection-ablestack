@@ -262,20 +262,7 @@ class AnsibleCloudStackZone(AnsibleCloudStack):
 
     def get_zone(self):
         if not self.zone:
-            args = {}
-
-            uuid = self.module.params.get("id")
-            if uuid:
-                args["id"] = uuid
-                zones = self.query_api("listZones", **args)
-                if zones:
-                    self.zone = zones["zone"][0]
-                    return self.zone
-
-            args["name"] = self.module.params.get("name")
-            zones = self.query_api("listZones", **args)
-            if zones:
-                self.zone = zones["zone"][0]
+            self.zone = self.find_infrastructure("listZones", self.module.params["name"], self.module.params.get("id"))
         return self.zone
 
     def present_zone(self):

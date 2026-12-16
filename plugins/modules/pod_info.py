@@ -20,7 +20,7 @@ version_added: 3.1.0
 options:
   name:
     description:
-      - Name of the pod.
+      - Name or UUID of the pod.
       - If not specified, information about all pods is gathered.
     type: str
   zone:
@@ -60,7 +60,7 @@ pods:
       type: str
       sample: 04589590-ac63-4ffc-93f5-b698b8ac38b6
     name:
-      description: Name of the pod.
+      description: Name or UUID of the pod.
       returned: success
       type: str
       sample: pod01
@@ -121,21 +121,15 @@ class AnsibleCloudStackPodInfo(AnsibleCloudStack):
         if resource:
             for key in keys:
                 if key in resource and isinstance(resource[key], list):
-                    resource[key] = resource[key][0]
+                    resource[key] = resource[key][0] if resource[key] else None
         return resource
 
     def get_pod(self):
         args = {}
         if self.module.params.get("zone"):
             args["zoneid"] = self.get_zone(key="id")
-        if self.module.params.get("name"):
-            args["name"] = self.module.params.get("name")
+        pods = self.list_infrastructure("listPods", self.module.params.get("name"), **args)
 
-        pods = self.query_api("listPods", **args)
-        if pods:
-            pods = pods["pod"]
-        else:
-            pods = []
         return {"pods": [self.update_result(self._transform_ip_list(resource)) for resource in pods]}
 
 

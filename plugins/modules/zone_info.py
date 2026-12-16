@@ -20,7 +20,7 @@ version_added: 0.1.0
 options:
   zone:
     description:
-      - Name of the zone.
+      - Name or UUID of the zone.
       - If not specified information about all zones is gathered.
     type: str
     aliases: [ name ]
@@ -60,7 +60,7 @@ zones:
       type: str
       sample: 04589590-ac63-4ffc-93f5-b698b8ac38b6
     name:
-      description: Name of the zone.
+      description: Name or UUID of the zone.
       returned: success
       type: str
       sample: zone01
@@ -174,14 +174,8 @@ class AnsibleCloudStackZoneInfo(AnsibleCloudStack):
         }
 
     def get_zone(self):
-        if self.module.params["zone"]:
-            zones = [super(AnsibleCloudStackZoneInfo, self).get_zone()]
-        else:
-            zones = self.query_api("listZones")
-            if zones:
-                zones = zones["zone"]
-            else:
-                zones = []
+        zones = self.list_infrastructure("listZones", self.module.params.get("zone"))
+
         return {"zones": [self.update_result(resource) for resource in zones]}
 
 

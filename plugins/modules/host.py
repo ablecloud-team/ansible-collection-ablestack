@@ -18,6 +18,10 @@ description:
 author: René Moser (@resmo)
 version_added: 0.1.0
 options:
+  id:
+    description:
+      - UUID of an existing resource within the selected scope. Never creates a resource when supplied.
+    type: str
   name:
     description:
       - Name of the host.
@@ -382,17 +386,7 @@ class AnsibleCloudStackHost(AnsibleCloudStack):
         self.host = None
 
     def get_cluster(self, key=None):
-        cluster_name = self.module.params.get("cluster")
-        if not cluster_name:
-            return None
-        args = {
-            "name": cluster_name,
-            "zoneid": self.get_zone(key="id"),
-        }
-        clusters = self.query_api("listClusters", **args)
-        if clusters:
-            return self._get_by_key(key, clusters["cluster"][0])
-        self.module.fail_json(msg="Cluster %s not found" % cluster_name)
+        return self.resolve_cluster(key)
 
     def get_host_tags(self):
         host_tags = self.module.params.get("host_tags")
@@ -401,20 +395,15 @@ class AnsibleCloudStackHost(AnsibleCloudStack):
         return ",".join(host_tags)
 
     def get_host(self, refresh=False):
-        if self.host is not None and not refresh:
-            return self.host
-
-        name = self.module.params.get("name")
-        args = {
-            "zoneid": self.get_zone(key="id"),
-            "fetch_list": True,
-        }
-        res = self.query_api("listHosts", **args)
-        if res:
-            for h in res:
-                if name in [h["ipaddress"], h["name"]]:
-                    self.host = h
-                    break
+        if self.host is None or refresh:
+            self.host = self.find_infrastructure(
+                "listHosts",
+                self.module.params["name"],
+                self.module.params.get("id"),
+                zoneid=self.get_zone(key="id"),
+                podid=self.get_pod(key="id"),
+                clusterid=self.get_cluster(key="id"),
+            )
         return self.host
 
     def _handle_allocation_state(self, host):
@@ -573,6 +562,7 @@ def main():
     argument_spec = cs_argument_spec()
     argument_spec.update(
         dict(
+            id=dict(type="str"),
             name=dict(required=True, aliases=["ip_address"]),
             url=dict(type="str"),
             password=dict(type="str", no_log=True),

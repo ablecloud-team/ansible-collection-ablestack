@@ -20,7 +20,7 @@ version_added: 3.1.0
 options:
   name:
     description:
-      - Name of the cluster.
+      - Name or UUID of the cluster.
       - If not specified, information about all clusters is gathered.
     type: str
   zone:
@@ -64,7 +64,7 @@ clusters:
       type: str
       sample: 04589590-ac63-4ffc-93f5-b698b8ac38b6
     name:
-      description: Name of the cluster.
+      description: Name or UUID of the cluster.
       returned: success
       type: str
       sample: cluster01
@@ -143,14 +143,8 @@ class AnsibleCloudStackClusterInfo(AnsibleCloudStack):
             args["zoneid"] = self.get_zone(key="id")
         if self.module.params.get("pod"):
             args["podid"] = self.get_pod(key="id")
-        if self.module.params.get("name"):
-            args["name"] = self.module.params.get("name")
+        clusters = self.list_infrastructure("listClusters", self.module.params.get("name"), **args)
 
-        clusters = self.query_api("listClusters", **args)
-        if clusters:
-            clusters = clusters["cluster"]
-        else:
-            clusters = []
         return {"clusters": [self.update_result(resource) for resource in clusters]}
 
 

@@ -168,23 +168,8 @@ class AnsibleCloudStackPod(AnsibleCloudStack):
 
     def get_pod(self):
         if not self.pod:
-            args = {"zoneid": self.get_zone(key="id")}
-
-            uuid = self.module.params.get("id")
-            if uuid:
-                args["id"] = uuid
-            else:
-                args["name"] = self.module.params.get("name")
-
-            pods = self.query_api("listPods", **args)
-            if pods:
-                for pod in pods["pod"]:
-                    if not args["name"]:
-                        self.pod = self._transform_ip_list(pod)
-                        break
-                    elif args["name"] == pod["name"]:
-                        self.pod = self._transform_ip_list(pod)
-                        break
+            pod = self.find_infrastructure("listPods", self.module.params["name"], self.module.params.get("id"), zoneid=self.get_zone(key="id"))
+            self.pod = self._transform_ip_list(pod)
         return self.pod
 
     def present_pod(self):
@@ -214,6 +199,7 @@ class AnsibleCloudStackPod(AnsibleCloudStack):
     def _update_pod(self):
         pod = self.get_pod()
         args = self._get_common_pod_args()
+        args.pop("zoneid")
         args["id"] = pod["id"]
 
         if self.has_changed(args, pod):
@@ -240,7 +226,7 @@ class AnsibleCloudStackPod(AnsibleCloudStack):
         if resource:
             for key in keys:
                 if key in resource and isinstance(resource[key], list):
-                    resource[key] = resource[key][0]
+                    resource[key] = resource[key][0] if resource[key] else None
         return resource
 
     def get_result(self, resource):

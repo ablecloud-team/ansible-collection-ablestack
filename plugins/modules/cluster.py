@@ -18,6 +18,10 @@ description:
 author: René Moser (@resmo)
 version_added: 0.1.0
 options:
+  id:
+    description:
+      - UUID of an existing resource within the selected scope. Never creates a resource when supplied.
+    type: str
   name:
     description:
       - name of the cluster.
@@ -234,22 +238,11 @@ class AnsibleCloudStackCluster(AnsibleCloudStack):
 
     def get_cluster(self):
         if not self.cluster:
-            args = {}
-
-            uuid = self.module.params.get("id")
-            if uuid:
-                args["id"] = uuid
-                clusters = self.query_api("listClusters", **args)
-                if clusters:
-                    self.cluster = clusters["cluster"][0]
-                    return self.cluster
-
-            args["name"] = self.module.params.get("name")
-            clusters = self.query_api("listClusters", **args)
-            if clusters:
-                self.cluster = clusters["cluster"][0]
-                # fix different return from API then request argument given
-                self.cluster["hypervisor"] = self.cluster["hypervisortype"]
+            self.cluster = self.find_infrastructure(
+                "listClusters", self.module.params["name"], self.module.params.get("id"), zoneid=self.get_zone(key="id"), podid=self.get_pod(key="id")
+            )
+            if self.cluster:
+                self.cluster["hypervisor"] = self.cluster.get("hypervisortype")
                 self.cluster["clustername"] = self.cluster["name"]
         return self.cluster
 
@@ -276,11 +269,11 @@ class AnsibleCloudStackCluster(AnsibleCloudStack):
         args["password"] = self.module.params.get("password")
         args["guestvswitchname"] = self.module.params.get("guest_vswitch_name")
         args["guestvswitchtype"] = self.module.params.get("guest_vswitch_type")
-        args["publicvswitchtype"] = self.module.params.get("public_vswitch_name")
+        args["publicvswitchname"] = self.module.params.get("public_vswitch_name")
         args["publicvswitchtype"] = self.module.params.get("public_vswitch_type")
         args["vsmipaddress"] = self.module.params.get("vms_ip_address")
         args["vsmusername"] = self.module.params.get("vms_username")
-        args["vmspassword"] = self.module.params.get("vms_password")
+        args["vsmpassword"] = self.module.params.get("vms_password")
         args["ovm3cluster"] = self.module.params.get("ovm3_cluster")
         args["ovm3pool"] = self.module.params.get("ovm3_pool")
         args["ovm3vip"] = self.module.params.get("ovm3_vip")
@@ -333,6 +326,7 @@ def main():
     argument_spec = cs_argument_spec()
     argument_spec.update(
         dict(
+            id=dict(type="str"),
             name=dict(type="str", required=True),
             zone=dict(type="str", required=True),
             pod=dict(type="str"),

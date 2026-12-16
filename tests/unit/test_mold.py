@@ -18,13 +18,13 @@ def test_collection_routing():
         assert route["redirect"] in {f"ablestack.mold.{name}" for name in modules}
 
 
-@pytest.mark.parametrize("response, expected", [({}, []), ({"zone": [{"id": "1", "name": "demo"}]}, [{"id": "1", "name": "demo"}])])
+@pytest.mark.parametrize("response, expected", [([], []), ([{"id": "1", "name": "demo"}], [{"id": "1", "name": "demo"}])])
 def test_zone_lookup(response, expected):
     zones = AnsibleCloudStackZoneInfo(Mock(params={"zone": None}))
     zones._cs = Mock()
     zones._cs.listZones.return_value = response
     assert zones.get_zone() == {"zones": expected}
-    zones._cs.listZones.assert_called_once_with()
+    zones._cs.listZones.assert_called_once_with(fetch_list=True)
 
 
 def test_api_arguments():

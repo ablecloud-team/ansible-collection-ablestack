@@ -164,3 +164,10 @@ def test_success_only_delete(jobs):
     service.cs.queryAsyncJobResult.return_value = {"jobstatus": 1, "jobresult": {"success": True}}
     assert service.poll_job({"jobid": "abc"}, "account") == {"jobid": "abc"}
     clock.sleep.assert_not_called()
+
+
+def test_mold_signature():
+    client = api.create_client(dict(api_key="key", api_secret="test", api_url="https://example.invalid/client/api", validate_certs=True))
+    data = {"name": "A B+~*/", "command": "listZones", "apiKey": "key"}
+    client._sign(data)
+    assert data["signature"] == "tFCcAoqorF8j7Xg/ghYfJsDGT2NzwymFcGDHXykB7LI="

@@ -21,6 +21,10 @@ author:
     - René Moser (@resmo)
 version_added: 0.1.0
 options:
+  id:
+    description:
+      - UUID of an existing resource within the selected scope. Never creates a resource when supplied.
+    type: str
   name:
     description:
       - Name of the storage pool.
@@ -361,24 +365,16 @@ class AnsibleCloudStackStoragePool(AnsibleCloudStack):
 
     def get_storage_pool(self, key=None):
         if self.storage_pool is None:
-            zoneid = self.get_zone(key="id")
-            clusterid = self.get_cluster(key="id")
-            podid = self.get_pod(key="id")
-
-            args = {
-                "zoneid": zoneid,
-                "podid": podid,
-                "clusterid": clusterid,
-                "name": self.module.params.get("name"),
-            }
-
-            res = self.query_api("listStoragePools", **args)
-            if "storagepool" not in res:
-                return None
-
-            self.storage_pool = res["storagepool"][0]
-
-        return self.storage_pool
+            self.storage_pool = self.find_infrastructure(
+                "listStoragePools",
+                self.module.params["name"],
+                self.module.params.get("id"),
+                zoneid=self.get_zone(key="id"),
+                podid=self.get_pod(key="id"),
+                clusterid=self.get_cluster(key="id"),
+                scope=self.module.params.get("scope"),
+            )
+        return self._get_by_key(key, self.storage_pool) if self.storage_pool else None
 
     def present_storage_pool(self):
         pool = self.get_storage_pool()
@@ -418,20 +414,7 @@ class AnsibleCloudStackStoragePool(AnsibleCloudStack):
         self.fail_json(msg="Storage provider %s not found" % provider)
 
     def get_cluster(self, key=None):
-        cluster = self.module.params.get("cluster")
-        if not cluster:
-            return None
-
-        args = {
-            "name": cluster,
-            "zoneid": self.get_zone(key="id"),
-        }
-
-        clusters = self.query_api("listClusters", **args)
-        if clusters:
-            return self._get_by_key(key, clusters["cluster"][0])
-
-        self.fail_json(msg="Cluster %s not found" % cluster)
+        return self.resolve_cluster(key)
 
     def get_result(self, resource):
         super(AnsibleCloudStackStoragePool, self).get_result(resource)
@@ -447,6 +430,7 @@ def main():
     argument_spec = cs_argument_spec()
     argument_spec.update(
         dict(
+            id=dict(type="str"),
             name=dict(required=True),
             storage_url=dict(),
             zone=dict(required=True),

@@ -4,6 +4,12 @@
 compatibility checks are tracked in [Epic #1](https://github.com/ablecloud-team/ansible-collection-ablestack/issues/1).
 The version in galaxy.yml identifies the development build.
 
+Mold 4.23 signs API requests with HMAC-SHA256. Install the supported
+`cs` version from requirements.txt. The collection overrides the SDK's
+SHA1 signer without changing the process-wide SDK. It does not retry
+failed requests with a weaker signature. SHA1-only CloudStack endpoints
+and simulators are outside this compatibility check.
+
 ## Build and install from this checkout
 
 Use a Python virtual environment on the control node. The following example
