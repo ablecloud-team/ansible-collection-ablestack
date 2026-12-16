@@ -1,0 +1,30 @@
+---
+- name: Inspect Mold storage and recovery resources
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+  tasks:
+    - name: List primary pools
+      ablestack.mold.storage_pool_info:
+        zone: "{{ mold_zone }}"
+      register: pools
+
+    - name: List SharedFS resources
+      ablestack.mold.shared_fs_info:
+        zone: "{{ mold_zone }}"
+      register: files
+
+    - name: List recovery points
+      ablestack.mold.backup_info:
+        zone: "{{ mold_zone }}"
+      register: recovery
+
+    - name: Report visible counts
+      ansible.builtin.debug:
+        msg:
+          pools: "{{ pools.pools | length }}"
+          shared_fs: "{{ files.filesystems | length }}"
+          backup_offerings: "{{ recovery.offerings | length }}"
+          recovery_points: "{{ recovery.backups | length }}"

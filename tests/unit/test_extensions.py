@@ -169,3 +169,45 @@ def test_restore_rejects_existing_vm_without_marker():
     with pytest.raises(ValueError, match="already in use"):
         obj.run()
     obj.cs.createVMFromBackup.assert_not_called()
+
+
+def test_backup_refuses_shared_compute_before_enrollment():
+    obj = resource(backup, state="assigned", vm_id="vm", offering_id="nas")
+    obj.cs.listVirtualMachines.return_value = [{"id": "vm", "zoneid": "zone", "serviceofferingid": "shared"}]
+    obj.cs.listBackupOfferings.return_value = [{"id": "nas", "provider": "ablestack-nas", "allowuserdrivenbackups": True}]
+    obj.cs.listServiceOfferings.return_value = [{"id": "shared", "shareable": True}]
+    with pytest.raises(ValueError, match="shareable=false"):
+        obj.run()
+    obj.cs.assignVirtualMachineToBackupOffering.assert_not_called()
+
+
+def test_restore_waits_then_reuses_tagged_vm(monkeypatch):
+    obj = resource(backup_restore, backup_id="pt", name="target", network_ids=["net"], service_offering_id="compute", api_job_timeout=60, api_poll_interval=2)
+    obj.module.check_mode = False
+    obj.cs.listBackups.return_value = [{"id": "pt", "zoneid": "z", "virtualmachineid": "source", "status": "BackedUp", "provider": "ablestack-nas"}]
+    restored = {"id": "new", "zoneid": "z", "state": "Stopped", "name": "target"}
+    obj.cs.listVirtualMachines.side_effect = [
+        [],
+        [dict(restored, state="Restoring")],
+        [restored],
+        [dict(restored, tags=[{"key": "mold_restore_source", "value": "pt"}])],
+    ]
+    clock = Mock()
+    clock.monotonic.return_value = 0
+    monkeypatch.setattr(backup_restore, "time", clock)
+    obj.job = Mock(return_value={"id": "new"})
+    obj.run()
+    obj.run()
+    assert [call.args[0] for call in obj.job.call_args_list] == ["createVMFromBackup", "createTags"]
+    assert obj.job.call_args_list[0].kwargs["startvm"] is False
+    assert obj.job.call_args_list[1].kwargs["resourceids"] == "new"
+    clock.sleep.assert_called_once_with(2)
+
+
+def test_shared_fs_check_mode_never_calls_delete():
+    obj = deletion()
+    obj.module.check_mode = True
+    obj.job = shared_fs.Resource.job.__get__(obj)
+    obj.run()
+    assert obj.result["changed"]
+    obj.cs.destroySharedFileSystem.assert_not_called()
