@@ -21,6 +21,11 @@ author:
     - René Moser (@resmo)
 version_added: 0.1.0
 options:
+  storage_pool:
+    description:
+      - Primary storage pool name or UUID for initial allocation only. Requires permission to list storage pools.
+      - Does not move existing disks.
+    type: str
   name:
     description:
       - Name of the volume.
@@ -184,6 +189,10 @@ EXAMPLES = """
 """
 
 RETURN = """
+storage_pool_id:
+  description: Actual storage pool UUID.
+  type: str
+  returned: when allocated and visible
 cache_mode:
   description: Disk cache mode reported by Mold.
   returned: when available
@@ -278,6 +287,7 @@ class AnsibleCloudStackVolume(AnsibleCloudStack):
         super(AnsibleCloudStackVolume, self).__init__(module)
         self.returns = {
             "cachemode": "cache_mode",
+            "storageid": "storage_pool_id",
             "group": "group",
             "attached": "attached",
             "vmname": "vm",
@@ -346,6 +356,7 @@ class AnsibleCloudStackVolume(AnsibleCloudStack):
                 "account": self.get_account(key="name"),
                 "domainid": self.get_domain(key="id"),
                 "diskofferingid": disk_offering_id,
+                "storageid": self.storage_pool_id(self.module.params.get("storage_pool")),
                 "displayvolume": self.module.params.get("display_volume"),
                 "maxiops": self.module.params.get("max_iops"),
                 "miniops": self.module.params.get("min_iops"),
@@ -467,6 +478,7 @@ class AnsibleCloudStackVolume(AnsibleCloudStack):
                 "format": self.module.params.get("format"),
                 "url": self.module.params.get("url"),
                 "diskofferingid": disk_offering_id,
+                "storageid": self.storage_pool_id(self.module.params.get("storage_pool")),
             }
             if not self.module.check_mode:
                 res = self.query_api("uploadVolume", **args)
@@ -484,6 +496,7 @@ def main():
     argument_spec = cs_argument_spec()
     argument_spec.update(
         dict(
+            storage_pool=dict(type="str"),
             name=dict(required=True),
             disk_offering=dict(),
             display_volume=dict(type="bool"),
