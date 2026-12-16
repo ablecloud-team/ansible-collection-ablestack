@@ -184,6 +184,11 @@ EXAMPLES = """
 """
 
 RETURN = """
+cache_mode:
+  description: Disk cache mode reported by Mold.
+  returned: when available
+  type: str
+  sample: writeback
 id:
   description: ID of the volume.
   returned: success
@@ -272,6 +277,7 @@ class AnsibleCloudStackVolume(AnsibleCloudStack):
     def __init__(self, module):
         super(AnsibleCloudStackVolume, self).__init__(module)
         self.returns = {
+            "cachemode": "cache_mode",
             "group": "group",
             "attached": "attached",
             "vmname": "vm",
@@ -298,12 +304,11 @@ class AnsibleCloudStackVolume(AnsibleCloudStack):
                 del args["type"]
 
             volumes = self.query_api("listVolumes", **args)
-            if volumes:
-                volume_name = self.module.params.get("name")
-                for v in volumes:
-                    if volume_name.lower() == v["name"].lower():
-                        self.volume = v
-                        break
+            name = self.module.params["name"]
+            matches = [item for item in volumes if item["name"].lower() == name.lower()]
+            if len(matches) > 1:
+                self.fail_json(msg="Multiple volumes match '%s' in this scope." % name)
+            self.volume = matches[0] if matches else None
         return self.volume
 
     def get_snapshot(self, key=None):
@@ -317,10 +322,11 @@ class AnsibleCloudStackVolume(AnsibleCloudStack):
             "domainid": self.get_domain("id"),
             "projectid": self.get_project("id"),
         }
-        snapshots = self.query_api("listSnapshots", **args)
-        if snapshots:
-            return self._get_by_key(key, snapshots["snapshot"][0])
-        self.module.fail_json(msg="Snapshot with name %s not found" % snapshot)
+        snapshots = self.query_api("listSnapshots", fetch_list=True, **args)
+        matches = [item for item in snapshots if item.get("name") == snapshot]
+        if len(matches) != 1:
+            self.fail_json(msg="Expected one snapshot named %s" % snapshot)
+        return self._get_by_key(key, matches[0])
 
     def present_volume(self):
         volume = self.get_volume()
@@ -360,61 +366,47 @@ class AnsibleCloudStackVolume(AnsibleCloudStack):
         return volume
 
     def attached_volume(self):
+        vm_id = self.get_vm(key="id")
         volume = self.present_volume()
+        if not volume or volume.get("virtualmachineid") == vm_id:
+            return volume
+        self.result["changed"] = True
+        if self.module.check_mode:
+            return volume
+        if self.is_attached(volume):
+            self.detach(volume, wait=True)
+        res = self.query_api("attachVolume", id=volume["id"], virtualmachineid=vm_id, deviceid=self.module.params.get("device_id"))
+        return self.poll_job(res, "volume") if self.module.params.get("poll_async") else res
 
-        if volume:
-            if volume.get("virtualmachineid") != self.get_vm(key="id"):
-                self.result["changed"] = True
+    @staticmethod
+    def is_attached(volume):
+        return bool(volume.get("virtualmachineid") or volume.get("attached"))
 
-                if not self.module.check_mode:
-                    volume = self.detached_volume()
-
-            if "attached" not in volume:
-                self.result["changed"] = True
-
-                args = {
-                    "id": volume["id"],
-                    "virtualmachineid": self.get_vm(key="id"),
-                    "deviceid": self.module.params.get("device_id"),
-                }
-                if not self.module.check_mode:
-                    res = self.query_api("attachVolume", **args)
-                    poll_async = self.module.params.get("poll_async")
-                    if poll_async:
-                        volume = self.poll_job(res, "volume")
-        return volume
+    def detach(self, volume, wait):
+        res = self.query_api("detachVolume", id=volume["id"])
+        return self.poll_job(res, "volume") if wait else res
 
     def detached_volume(self):
-        volume = self.present_volume()
-
-        if volume:
-            if "attached" not in volume:
-                return volume
-
+        volume = self.get_volume()
+        if volume and self.is_attached(volume):
             self.result["changed"] = True
-
             if not self.module.check_mode:
-                res = self.query_api("detachVolume", id=volume["id"])
-                poll_async = self.module.params.get("poll_async")
-                if poll_async:
-                    volume = self.poll_job(res, "volume")
+                return self.detach(volume, wait=self.module.params.get("poll_async"))
         return volume
 
     def absent_volume(self):
         volume = self.get_volume()
-
         if volume:
-            if "attached" in volume and not self.module.params.get("force"):
+            attached = self.is_attached(volume)
+            if attached and not self.module.params.get("force"):
                 self.module.fail_json(msg="Volume '%s' is attached, use force=true for detaching and removing the volume." % volume.get("name"))
-
             self.result["changed"] = True
             if not self.module.check_mode:
-                volume = self.detached_volume()
+                if attached:
+                    self.detach(volume, wait=True)
                 res = self.query_api("deleteVolume", id=volume["id"])
-                poll_async = self.module.params.get("poll_async")
-                if poll_async:
+                if self.module.params.get("poll_async"):
                     self.poll_job(res, "volume")
-
         return volume
 
     def update_volume(self, volume):

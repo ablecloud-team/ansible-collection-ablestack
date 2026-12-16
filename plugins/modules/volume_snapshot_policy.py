@@ -223,30 +223,22 @@ class AnsibleCloudStackSnapshotPolicy(AnsibleCloudStack):
             "account": self.get_account(key="name"),
             "domainid": self.get_domain(key="id"),
             "projectid": self.get_project(key="id"),
-            "virtualmachineid": self.get_vm(key="id", filter_zone=False),
+            "virtualmachineid": self.get_vm(key="id", filter_zone=False) if self.module.params.get("vm") else None,
             "type": self.module.params.get("volume_type"),
         }
-        volumes = self.query_api("listVolumes", **args)
-        if volumes:
-            if volumes["count"] > 1:
-                device_id = self.module.params.get("device_id")
-                if not device_id:
-                    self.module.fail_json(msg="Found more then 1 volume: combine params 'vm', 'volume_type', 'device_id' and/or 'volume' to select the volume")
-                else:
-                    for v in volumes["volume"]:
-                        if v.get("deviceid") == device_id:
-                            self.volume = v
-                            return self._get_by_key(key, self.volume)
-                    self.module.fail_json(msg="No volume found with device id %s" % device_id)
-            self.volume = volumes["volume"][0]
-            return self._get_by_key(key, self.volume)
-        return None
+        volumes = self.query_api("listVolumes", fetch_list=True, **args)
+        device = self.module.params.get("device_id")
+        matches = [v for v in volumes if (not args["name"] or v["name"] == args["name"]) and (device is None or v.get("deviceid") == device)]
+        if len(matches) != 1:
+            self.fail_json(msg="Expected one volume. Check volume, vm, volume_type and device_id.")
+        self.volume = matches[0]
+        return self._get_by_key(key, self.volume)
 
     def get_snapshot_policy(self):
         args = {"volumeid": self.get_volume(key="id")}
         policies = self.query_api("listSnapshotPolicies", **args)
         if policies:
-            for policy in policies["snapshotpolicy"]:
+            for policy in policies.get("snapshotpolicy", []):
                 if policy["intervaltype"] == self.get_interval_type():
                     return policy
             return None

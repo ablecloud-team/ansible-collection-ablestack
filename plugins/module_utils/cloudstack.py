@@ -496,12 +496,13 @@ class AnsibleCloudStack:
             return None
 
         # Do not add domain filter for disk offering listing.
-        disk_offerings = self.query_api("listDiskOfferings")
-        if disk_offerings:
-            for d in disk_offerings["diskoffering"]:
-                if disk_offering in [d["displaytext"], d["name"], d["id"]]:
-                    return self._get_by_key(key, d)
-        self.fail_json(msg="Disk offering '%s' not found" % disk_offering)
+        offerings = self.query_api("listDiskOfferings", fetch_list=True)
+        matches = [item for item in offerings if disk_offering == item["id"]]
+        if not matches:
+            matches = [item for item in offerings if disk_offering in (item["name"], item.get("displaytext"))]
+        if len(matches) != 1:
+            self.fail_json(msg="Expected one disk offering matching '%s'. Specify the UUID." % disk_offering)
+        return self._get_by_key(key, matches[0])
 
     def get_zone(self, key=None):
         if self.zone:
