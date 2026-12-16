@@ -20,6 +20,7 @@ version_added: 0.1.0
 options:
   path:
     description:
+      - An existing resource may also be selected by UUID within the specified scope.
       - Path of the domain.
       - Prefix C(ROOT/) or C(/ROOT/) in path is optional.
     type: str
@@ -119,29 +120,10 @@ class AnsibleCloudStackDomain(AnsibleCloudStack):
         if path.endswith("/"):
             self.module.fail_json(msg="Path '%s' must not end with /" % path)
 
-        path = path.lower()
-
-        if path.startswith("/") and not path.startswith("/root/"):
-            path = "root" + path
-        elif not path.startswith("root/"):
-            path = "root/" + path
-
-        args = {
-            "listall": True,
-            "fetch_list": True,
-        }
-
-        domains = self.query_api("listDomains", **args)
-        if domains:
-            for d in domains:
-                if path == d["path"].lower():
-                    return d
-        return None
+        return self.find_identity("listDomains", path, field="path", listall=True)
 
     def get_name(self):
-        # last part of the path is the name
-        name = self.module.params.get("path").split("/")[-1:]
-        return name
+        return self.module.params["path"].split("/")[-1]
 
     def get_domain(self, key=None):
         if not self.domain:
@@ -149,7 +131,7 @@ class AnsibleCloudStackDomain(AnsibleCloudStack):
         return self._get_by_key(key, self.domain)
 
     def get_parent_domain(self, key=None):
-        path = self.module.params.get("path")
+        path = self.module.params["path"].lstrip("/")
         # cut off last /*
         path = "/".join(path.split("/")[:-1])
         if not path:
@@ -188,6 +170,8 @@ class AnsibleCloudStackDomain(AnsibleCloudStack):
     def absent_domain(self):
         domain = self.get_domain()
         if domain:
+            if domain["path"].strip("/").lower() == "root":
+                self.fail_json(msg="Cannot remove the root domain.")
             self.result["changed"] = True
 
             if not self.module.check_mode:

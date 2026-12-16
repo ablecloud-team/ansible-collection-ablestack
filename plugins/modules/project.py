@@ -20,13 +20,14 @@ version_added: 0.1.0
 options:
   name:
     description:
+      - An existing resource may also be selected by UUID within the specified scope.
       - Name of the project.
     type: str
     required: true
   display_text:
     description:
       - Display text of the project.
-      - If not specified, I(name) will be used as I(display_text).
+      - On creation, defaults to I(name). Omit to preserve an existing display text.
     type: str
   state:
     description:
@@ -136,19 +137,7 @@ class AnsibleCloudStackProject(AnsibleCloudStack):
 
     def get_project(self):
         if not self.project:
-            project = self.module.params.get("name")
-
-            args = {
-                "account": self.get_account(key="name"),
-                "domainid": self.get_domain(key="id"),
-                "fetch_list": True,
-            }
-            projects = self.query_api("listProjects", **args)
-            if projects:
-                for p in projects:
-                    if project.lower() in [p["name"].lower(), p["id"]]:
-                        self.project = p
-                        break
+            self.project = self.find_project(self.module.params["name"])
         return self.project
 
     def present_project(self):
@@ -164,7 +153,7 @@ class AnsibleCloudStackProject(AnsibleCloudStack):
         return project
 
     def update_project(self, project):
-        args = {"id": project["id"], "displaytext": self.get_or_fallback("display_text", "name")}
+        args = {"id": project["id"], "displaytext": self.module.params.get("display_text")}
         if self.has_changed(args, project):
             self.result["changed"] = True
             if not self.module.check_mode:

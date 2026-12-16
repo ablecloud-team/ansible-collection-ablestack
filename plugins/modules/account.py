@@ -20,6 +20,7 @@ version_added: 0.1.0
 options:
   name:
     description:
+      - An existing resource may also be selected by UUID within the specified scope.
       - Name of account.
     type: str
     required: true
@@ -231,29 +232,19 @@ class AnsibleCloudStackAccount(AnsibleCloudStack):
 
     def get_account(self):
         if not self.account:
-            args = {
-                "listall": True,
-                "domainid": self.get_domain(key="id"),
-                "fetch_list": True,
-            }
-            accounts = self.query_api("listAccounts", **args)
-            if accounts:
-                account_name = self.module.params.get("name")
-                for a in accounts:
-                    if account_name == a["name"]:
-                        self.account = a
-                        break
-
+            self.account = self.find_identity("listAccounts", self.module.params["name"], domainid=self.get_domain(key="id"), listall=True)
         return self.account
 
     def enable_account(self):
         account = self.get_account()
         if not account:
             account = self.present_account()
+            if not account:
+                return None
 
         if account["state"].lower() != "enabled":
             self.result["changed"] = True
-            args = {"id": account["id"], "account": self.module.params.get("name"), "domainid": self.get_domain(key="id")}
+            args = {"id": account["id"], "account": account["name"], "domainid": self.get_domain(key="id")}
             if not self.module.check_mode:
                 res = self.query_api("enableAccount", **args)
                 account = res["account"]
@@ -269,6 +260,8 @@ class AnsibleCloudStackAccount(AnsibleCloudStack):
         account = self.get_account()
         if not account:
             account = self.present_account()
+            if not account:
+                return None
 
         # we need to enable the account to lock it.
         if lock and account["state"].lower() == "disabled":
@@ -278,7 +271,7 @@ class AnsibleCloudStackAccount(AnsibleCloudStack):
             self.result["changed"] = True
             args = {
                 "id": account["id"],
-                "account": self.module.params.get("name"),
+                "account": account["name"],
                 "domainid": self.get_domain(key="id"),
                 "lock": lock,
             }
