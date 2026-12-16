@@ -22,7 +22,7 @@ Or alternatively starting with Debian 9 and Ubuntu 16.04:
 .. note:: cs also includes a command line interface for ad hoc interaction with the CloudStack API, for example ``$ cs listVirtualMachines state=Running``.
 
 Connection settings
--------------------
+```````````````````
 
 Set credentials at runtime on the execution host. Inventory and lookup
 plugins read the controller environment. Explicit options take priority

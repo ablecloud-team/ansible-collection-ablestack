@@ -160,6 +160,7 @@ def test_invalid_poll_settings(option):
 
 
 def test_success_only_delete(jobs):
-    service, _ = jobs
+    service, clock = jobs
     service.cs.queryAsyncJobResult.return_value = {"jobstatus": 1, "jobresult": {"success": True}}
     assert service.poll_job({"jobid": "abc"}, "account") == {"jobid": "abc"}
+    clock.sleep.assert_not_called()
