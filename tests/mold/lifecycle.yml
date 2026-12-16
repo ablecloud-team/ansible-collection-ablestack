@@ -1,0 +1,228 @@
+---
+- name: Exercise disposable Mold resources
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+  tasks:
+    - name: Validate run identity
+      tags: always
+      ansible.builtin.assert:
+        that:
+          - run_id is match('^moldci-[a-f0-9]{16}$')
+          - zone_id | length > 0
+
+    - name: Create isolated fixtures
+      tags: create
+      block:
+        - name: Preview the compute offering
+          ablestack.mold.service_offering: &compute
+            name: "{{ run_id }}-compute"
+            cpu_number: 1
+            cpu_speed: 1500
+            memory: 1024
+            offer_ha: false
+            shareable: false
+            cache_mode: writeback
+            provisioning_type: thin
+            storage_type: shared
+          check_mode: true
+          register: preview
+
+        - name: Create the compute offering
+          ablestack.mold.service_offering: *compute
+          register: compute
+
+        - name: Repeat compute creation
+          ablestack.mold.service_offering: *compute
+          register: compute_again
+
+        - name: Create a 1 GiB disk offering
+          ablestack.mold.disk_offering:
+            name: "{{ run_id }}-disk"
+            disk_size: 1
+            provisioning_type: thin
+            storage_type: shared
+            cache_mode: writeback
+          register: disk
+
+        - name: Create an isolated guest network
+          ablestack.mold.network: &network
+            zone: "{{ zone_id }}"
+            name: "{{ run_id }}-net"
+            network_offering: "{{ network_offering_id }}"
+            gateway: "{{ gateway }}"
+            netmask: 255.255.255.0
+          register: network
+
+        - name: Repeat network creation
+          ablestack.mold.network: *network
+          register: network_again
+
+        - name: Preview VM creation
+          ablestack.mold.instance: &vm
+            zone: "{{ zone_id }}"
+            name: "{{ run_id }}-vm"
+            match_display_name: false
+            networks: ["{{ network.id }}"]
+            service_offering: "{{ compute.id }}"
+            template: "{{ template_id }}"
+            root_storage_pool: "{{ pool_id }}"
+            state: stopped
+          check_mode: true
+          register: vm_preview
+
+        - name: Create a stopped instance
+          ablestack.mold.instance: *vm
+          register: guest
+
+        - name: Repeat VM creation
+          ablestack.mold.instance: *vm
+          register: guest_again
+
+        - name: Allocate a data volume
+          ablestack.mold.volume:
+            name: "{{ run_id }}-data"
+            zone: "{{ zone_id }}"
+            disk_offering: "{{ disk.id }}"
+            storage_pool: "{{ pool_id }}"
+          register: volume
+
+        - name: Check that previews did not create anything and repeated declarations were idempotent
+          ansible.builtin.assert:
+            that:
+              - preview is changed and compute is changed and compute_again is not changed
+              - disk is changed and volume is changed
+              - network is changed and network_again is not changed
+              - vm_preview is changed and guest is changed and guest_again is not changed
+              - guest.id == guest_again.id
+              - guest.state == 'Stopped'
+
+    - name: Check job failures and update state
+      tags: exercise
+      block:
+        - name: Request the reserved CD-ROM device slot on the test VM
+          ablestack.mold.volume:
+            name: "{{ run_id }}-data"
+            vm: "{{ run_id }}-vm"
+            zone: "{{ zone_id }}"
+            device_id: 3
+            state: attached
+          register: rejected
+          failed_when: false
+
+        - name: Require a failed asynchronous job rather than a local argument error
+          ansible.builtin.assert:
+            that:
+              - rejected.jobid is defined
+              - "'Asynchronous job' in rejected.msg"
+
+        - name: Recheck the failed job with Mold
+          ablestack.mold.api_request:
+            command: queryAsyncJobResult
+            params:
+              jobid: "{{ rejected.jobid }}"
+          no_log: true
+          changed_when: false
+          register: status
+
+        - name: Verify the server rejected the attachment
+          ansible.builtin.assert:
+            that: status.response.jobstatus | int == 2
+          no_log: true
+
+        - name: Attach the volume to an available slot
+          ablestack.mold.volume: &attach
+            name: "{{ run_id }}-data"
+            vm: "{{ run_id }}-vm"
+            zone: "{{ zone_id }}"
+            state: attached
+          register: attached
+
+        - name: Repeat volume attachment
+          ablestack.mold.volume: *attach
+          register: attached_again
+
+        - name: Preview the display name change
+          ablestack.mold.instance: &update
+            name: "{{ run_id }}-vm"
+            zone: "{{ zone_id }}"
+            display_name: "{{ run_id }}-updated"
+            match_display_name: false
+            state: stopped
+          check_mode: true
+          register: update_preview
+
+        - name: Update the display name
+          ablestack.mold.instance: *update
+          register: updated
+
+        - name: Repeat the update
+          ablestack.mold.instance: *update
+          register: repeated
+
+        - name: Read instance and volume state
+          ablestack.mold.instance_info:
+            zone: "{{ zone_id }}"
+            name: "{{ run_id }}-vm"
+            match_display_name: false
+          register: observed
+
+        - name: Verify updated VM and volume
+          ansible.builtin.assert:
+            that:
+              - attached is changed and attached_again is not changed
+              - attached.cache_mode == 'writeback'
+              - update_preview is changed and updated is changed and repeated is not changed
+              - observed.instances | length == 1
+              - observed.instances[0].display_name == run_id ~ '-updated'
+              - observed.instances[0].volumes | length == 2
+              - observed.instances[0].state == 'Stopped'
+
+    - name: Remove the disposable objects
+      tags: delete
+      block:
+        - name: Detach the data volume
+          ablestack.mold.volume:
+            zone: "{{ zone_id }}"
+            name: "{{ run_id }}-data"
+            state: detached
+
+        - name: Delete the data volume
+          ablestack.mold.volume: &remove_data
+            zone: "{{ zone_id }}"
+            name: "{{ run_id }}-data"
+            state: absent
+          register: removed
+
+        - name: Repeat deletion
+          ablestack.mold.volume: *remove_data
+          register: removed_again
+
+        - name: Verify deletion idempotency
+          ansible.builtin.assert:
+            that: removed is changed and removed_again is not changed
+
+        - name: Expunge the stopped guest
+          ablestack.mold.instance:
+            zone: "{{ zone_id }}"
+            name: "{{ run_id }}-vm"
+            match_display_name: false
+            state: expunged
+
+        - name: Delete the isolated network
+          ablestack.mold.network:
+            zone: "{{ zone_id }}"
+            name: "{{ run_id }}-net"
+            state: absent
+
+        - name: Delete the disk offering
+          ablestack.mold.disk_offering:
+            name: "{{ run_id }}-disk"
+            state: absent
+
+        - name: Delete the compute offering
+          ablestack.mold.service_offering:
+            name: "{{ run_id }}-compute"
+            state: absent

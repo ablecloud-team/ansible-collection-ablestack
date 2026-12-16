@@ -15,6 +15,7 @@ build_ignore:
   - .github
   - .venv
   - tests/output
+  - tests/mold
   - .pytest_cache
   - requirements-dev.txt
 dependencies: {}
