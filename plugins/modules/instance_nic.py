@@ -32,6 +32,10 @@ options:
       - Name of the network.
     type: str
     required: true
+  enabled:
+    description:
+      - Set the KVM NIC link state. Requires I(poll_async=true).
+    type: bool
   ip_address:
     description:
       - IP address to be used for the nic.
@@ -96,6 +100,10 @@ EXAMPLES = """
 
 RETURN = """
 ---
+enabled:
+  description: NIC link state reported by Mold.
+  returned: when available
+  type: bool
 id:
   description: UUID of the nic.
   returned: success
@@ -156,6 +164,7 @@ class AnsibleCloudStackInstanceNic(AnsibleCloudStack):
         self.nic = None
         self.returns = {
             "ipaddress": "ip_address",
+            "enabled": "enabled",
             "macaddress": "mac_address",
             "netmask": "netmask",
         }
@@ -167,16 +176,19 @@ class AnsibleCloudStackInstanceNic(AnsibleCloudStack):
             "virtualmachineid": self.get_vm(key="id"),
             "networkid": self.get_network(key="id"),
         }
-        nics = self.query_api("listNics", **args)
-        if nics:
-            self.nic = nics["nic"][0]
-            return self.nic
-        return None
+        nics = self.query_api("listNics", fetch_list=True, **args)
+        matches = [nic for nic in nics if nic["networkid"] == args["networkid"]]
+        if len(matches) > 1:
+            self.fail_json(msg="Multiple NICs on the requested network.")
+        self.nic = matches[0] if matches else None
+        return self.nic
 
-    def get_nic_from_result(self, result):
-        for nic in result.get("nic") or []:
-            if nic["networkid"] == self.get_network(key="id"):
-                return nic
+    def read_back(self, field=None, expected=None):
+        self.nic = None
+        nic = self.get_nic()
+        if not nic or (field and nic.get(field) != expected):
+            self.fail_json(msg="Mold completed the NIC job but listNics did not confirm the requested %s." % (field or "network"))
+        return nic
 
     def add_nic(self):
         self.result["changed"] = True
@@ -187,31 +199,23 @@ class AnsibleCloudStackInstanceNic(AnsibleCloudStack):
         }
         if not self.module.check_mode:
             res = self.query_api("addNicToVirtualMachine", **args)
-
             if self.module.params.get("poll_async"):
-                vm = self.poll_job(res, "virtualmachine")
-                self.nic = self.get_nic_from_result(result=vm)
-        return self.nic
+                self.poll_job(res, "virtualmachine")
+                return self.read_back("ipaddress" if args["ipaddress"] else None, args["ipaddress"])
+        return None
 
     def update_nic(self, nic):
-        # Do not try to update if no IP address is given
-        ip_address = self.module.params.get("ip_address")
-        if not ip_address:
-            return nic
-
-        args = {
-            "nicid": nic["id"],
-            "ipaddress": ip_address,
-        }
-        if self.has_changed(args, nic, ["ipaddress"]):
+        for field, option, command in (("ipaddress", "ip_address", "updateVmNicIp"), ("enabled", "enabled", "updateVmNic")):
+            value = self.module.params.get(option)
+            if value is None or nic.get(field) == value:
+                continue
             self.result["changed"] = True
             if not self.module.check_mode:
-                res = self.query_api("updateVmNicIp", **args)
-
+                res = self.query_api(command, nicid=nic["id"], **{field: value})
                 if self.module.params.get("poll_async"):
-                    vm = self.poll_job(res, "virtualmachine")
-                    self.nic = self.get_nic_from_result(result=vm)
-        return self.nic
+                    self.poll_job(res, "virtualmachine")
+                    nic = self.read_back(field, value)
+        return nic
 
     def remove_nic(self, nic):
         self.result["changed"] = True
@@ -227,12 +231,10 @@ class AnsibleCloudStackInstanceNic(AnsibleCloudStack):
         return nic
 
     def present_nic(self):
-        nic = self.get_nic()
-        if not nic:
-            nic = self.add_nic()
-        else:
-            nic = self.update_nic(nic)
-        return nic
+        if self.module.params.get("enabled") is not None and not self.module.params.get("poll_async"):
+            self.fail_json(msg="enabled requires poll_async=true")
+        nic = self.get_nic() or self.add_nic()
+        return self.update_nic(nic) if nic else None
 
     def absent_nic(self):
         nic = self.get_nic()
@@ -257,6 +259,7 @@ def main():
             network=dict(required=True),
             vpc=dict(),
             ip_address=dict(),
+            enabled=dict(type="bool"),
             state=dict(choices=["present", "absent"], default="present"),
             domain=dict(),
             account=dict(),

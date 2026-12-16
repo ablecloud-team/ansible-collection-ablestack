@@ -174,17 +174,25 @@ class AnsibleCloudStackIPAddress(AnsibleCloudStack):
             "projectid": self.get_project(key="id"),
             "vpcid": self.get_vpc(key="id"),
         }
-        ip_addresses = self.query_api("listPublicIpAddresses", **args)
-
-        if ip_addresses:
-            tags = self.module.params.get("tags")
-            for ip_addr in ip_addresses["publicipaddress"]:
-                if ip_addr["ipaddress"] == args["ipaddress"] != "":
-                    self.ip_address = ip_addresses["publicipaddress"][0]
-                elif tags:
-                    if sorted([tag for tag in tags if tag in ip_addr["tags"]]) == sorted(tags):
-                        self.ip_address = ip_addr
-        return self._get_by_key(key, self.ip_address)
+        args["zoneid"] = self.get_zone(key="id")
+        if self.module.params.get("network"):
+            args["associatednetworkid"] = self.get_network(key="id")
+        tags = self.module.params.get("tags")
+        if not args["ipaddress"] and not tags:
+            return None
+        matches = []
+        for ip in self.query_api("listPublicIpAddresses", fetch_list=True, **args):
+            if args["ipaddress"]:
+                match = ip["ipaddress"] == args["ipaddress"]
+            else:
+                actual = {t["key"]: t["value"] for t in ip.get("tags", [])}
+                match = all(actual.get(t["key"]) == t["value"] for t in tags)
+            if match:
+                matches.append(ip)
+        if len(matches) > 1:
+            self.fail_json(msg="Multiple public IPs matched the supplied selector.")
+        self.ip_address = matches[0] if matches else None
+        return self._get_by_key(key, self.ip_address) if self.ip_address else None
 
     def present_ip_address(self):
         ip_address = self.get_ip_address()

@@ -300,19 +300,13 @@ class AnsibleCloudStack:
             "zoneid": self.get_zone(key="id"),
             "vpcid": self.get_vpc(key="id"),
         }
-        networks = self.query_api("listNetworks", **args)
-        if not networks:
-            self.fail_json(msg="No networks available.")
-
-        for n in networks["network"]:
-            # ignore any VPC network if vpc param is not given
-            if "vpcid" in n and not self.get_vpc(key="id"):
-                continue
-            if network in [n["displaytext"], n["name"], n["id"]]:
-                self.result["network"] = n["name"]
-                self.network = n
-                return self._get_by_key(key, self.network)
-        self.fail_json(msg="Network '%s' not found" % network)
+        networks = self.query_api("listNetworks", fetch_list=True, **args)
+        matches = [n for n in networks if n.get("vpcid") == args["vpcid"] and network in (n.get("displaytext"), n["name"], n["id"])]
+        if len(matches) != 1:
+            self.fail_json(msg="Expected one network matching '%s' in the selected scope." % network)
+        self.network = matches[0]
+        self.result["network"] = self.network["name"]
+        return self._get_by_key(key, self.network)
 
     def find_identity(self, command, selector, field="name", **scope):
         """Resolve a single scoped identifier, never creating an unknown UUID."""
@@ -416,12 +410,14 @@ class AnsibleCloudStack:
             "vpcid": self.get_vpc(key="id"),
         }
 
-        ip_addresses = self.query_api("listPublicIpAddresses", **args)
-
-        if not ip_addresses:
-            self.fail_json(msg="IP address '%s' not found" % args["ipaddress"])
-
-        self.ip_address = ip_addresses["publicipaddress"][0]
+        args["zoneid"] = self.get_zone(key="id")
+        if self.module.params.get("network"):
+            args["associatednetworkid"] = self.get_network(key="id")
+        ip_addresses = self.query_api("listPublicIpAddresses", fetch_list=True, **args)
+        matches = [ip for ip in ip_addresses if ip["ipaddress"] == ip_address]
+        if len(matches) != 1:
+            self.fail_json(msg="Expected one public IP in the selected scope.")
+        self.ip_address = matches[0]
         return self._get_by_key(key, self.ip_address)
 
     def get_vm_guest_ip(self):

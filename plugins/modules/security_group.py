@@ -121,9 +121,12 @@ class AnsibleCloudStackSecurityGroup(AnsibleCloudStack):
                 "domainid": self.get_domain(key="id"),
                 "securitygroupname": self.module.params.get("name"),
             }
-            sgs = self.query_api("listSecurityGroups", **args)
-            if sgs:
-                self.security_group = sgs["securitygroup"][0]
+            groups = self.query_api("listSecurityGroups", fetch_list=True, **args)
+            matches = [group for group in groups if group["name"] == args["securitygroupname"]]
+            if len(matches) > 1:
+                self.fail_json(msg="Multiple security groups match the requested scope.")
+            if matches:
+                self.security_group = matches[0]
         return self.security_group
 
     def create_security_group(self):

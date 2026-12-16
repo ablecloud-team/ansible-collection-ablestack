@@ -250,7 +250,7 @@ class AnsibleCloudStackFirewall(AnsibleCloudStack):
     def get_firewall_rule(self):
         if not self.firewall_rule:
             cidrs = self.module.params.get("cidrs")
-            dest_cidrs = self.module.params.get("destcidrs")
+            dest_cidrs = self.module.params.get("dest_cidrs")
             protocol = self.module.params.get("protocol")
             start_port = self.module.params.get("start_port")
             end_port = self.get_or_fallback("end_port", "start_port")
@@ -261,7 +261,7 @@ class AnsibleCloudStackFirewall(AnsibleCloudStack):
             if protocol in ["tcp", "udp"] and not (start_port and end_port):
                 self.module.fail_json(msg="missing required argument for protocol '%s': start_port or end_port" % protocol)
 
-            if protocol == "icmp" and not icmp_type:
+            if protocol == "icmp" and icmp_type is None:
                 self.module.fail_json(msg="missing required argument for protocol 'icmp': icmp_type")
 
             if protocol == "all" and fw_type != "egress":
@@ -273,6 +273,8 @@ class AnsibleCloudStackFirewall(AnsibleCloudStack):
                 "projectid": self.get_project("id"),
                 "fetch_list": True,
             }
+            if dest_cidrs and fw_type != "egress":
+                self.fail_json(msg="dest_cidrs is only valid for egress rules.")
             if fw_type == "egress":
                 args["networkid"] = self.get_network(key="id")
                 if not args["networkid"]:
@@ -317,16 +319,12 @@ class AnsibleCloudStackFirewall(AnsibleCloudStack):
         return protocol == "icmp" and protocol == rule["protocol"] and icmp_code == rule["icmpcode"] and icmp_type == rule["icmptype"]
 
     def _type_cidrs_match(self, rule, cidrs, egress_cidrs):
-        if egress_cidrs is not None:
-            return ",".join(egress_cidrs) == rule["cidrlist"] or ",".join(cidrs) == rule["cidrlist"]
-        else:
-            return ",".join(cidrs) == rule["cidrlist"]
+        actual = set(rule["cidrlist"].split(","))
+        return actual == set(cidrs) or (egress_cidrs is not None and actual == set(egress_cidrs))
 
     def _type_dest_cidrs_match(self, rule, dest_cidrs):
-        if dest_cidrs is not None and "destcidrlist" in rule:
-            return set(dest_cidrs) == set(rule["destcidrlist"].split(","))
-        else:
-            return True
+        actual = (rule.get("destcidrlist") or "0.0.0.0/0").split(",")
+        return set(actual) == set(dest_cidrs or ["0.0.0.0/0"])
 
     def create_firewall_rule(self):
         firewall_rule = self.get_firewall_rule()
@@ -335,7 +333,6 @@ class AnsibleCloudStackFirewall(AnsibleCloudStack):
 
             args = {
                 "cidrlist": self.module.params.get("cidrs"),
-                "destcidrlist": self.module.params.get("dest_cidrs"),
                 "protocol": self.module.params.get("protocol"),
                 "startport": self.module.params.get("start_port"),
                 "endport": self.get_or_fallback("end_port", "start_port"),
@@ -347,6 +344,7 @@ class AnsibleCloudStackFirewall(AnsibleCloudStack):
             if not self.module.check_mode:
                 if fw_type == "egress":
                     args["networkid"] = self.get_network(key="id")
+                    args["destcidrlist"] = self.module.params.get("dest_cidrs")
                     res = self.query_api("createEgressFirewallRule", **args)
                 else:
                     args["ipaddressid"] = self.get_ip_address("id")
