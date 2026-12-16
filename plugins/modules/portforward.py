@@ -64,7 +64,7 @@ options:
     description:
       - Whether the firewall rule for public port should be created, while creating the new rule.
       - Not supported when forwarding ports in a VPC.
-      - Use M(ngine_io.cloudstack.firewall) for managing firewall rules.
+      - Use M(ablestack.mold.firewall) for managing firewall rules.
     default: false
     type: bool
   vm_guest_ip:
@@ -109,12 +109,12 @@ options:
     elements: dict
     aliases: [ tag ]
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: 1.2.3.4:80 -> web01:8080
-  ngine_io.cloudstack.portforward:
+  ablestack.mold.portforward:
     ip_address: 1.2.3.4
     zone: zone01
     vm: web01
@@ -122,7 +122,7 @@ EXAMPLES = """
     private_port: 8080
 
 - name: forward SSH and open firewall
-  ngine_io.cloudstack.portforward:
+  ablestack.mold.portforward:
     ip_address: '{{ public_ip }}'
     zone: zone01
     vm: '{{ inventory_hostname }}'
@@ -131,7 +131,7 @@ EXAMPLES = """
     open_firewall: true
 
 - name: forward DNS traffic, but do not open firewall
-  ngine_io.cloudstack.portforward:
+  ablestack.mold.portforward:
     ip_address: 1.2.3.4
     zone: zone01
     vm: '{{ inventory_hostname }}'
@@ -140,7 +140,7 @@ EXAMPLES = """
     protocol: udp
 
 - name: remove ssh port forwarding
-  ngine_io.cloudstack.portforward:
+  ablestack.mold.portforward:
     ip_address: 1.2.3.4
     zone: zone01
     public_port: 22
@@ -148,7 +148,7 @@ EXAMPLES = """
     state: absent
 
 - name: forward SSH in backend tier of VPC
-  ngine_io.cloudstack.portforward:
+  ablestack.mold.portforward:
     ip_address: '{{ public_ip }}'
     zone: zone01
     vm: '{{ inventory_hostname }}'

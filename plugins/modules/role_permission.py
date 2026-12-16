@@ -49,31 +49,31 @@ options:
       - The parent role permission uuid. use 0 to move this rule at the top of the list.
     type: str
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Create a role permission
-  ngine_io.cloudstack.role_permission:
+  ablestack.mold.role_permission:
     role: My_Custom_role
     name: createVPC
     permission: allow
     description: My comments
 
 - name: Remove a role permission
-  ngine_io.cloudstack.role_permission:
+  ablestack.mold.role_permission:
     state: absent
     role: My_Custom_role
     name: createVPC
 
 - name: Update a system role permission
-  ngine_io.cloudstack.role_permission:
+  ablestack.mold.role_permission:
     role: Domain Admin
     name: createVPC
     permission: deny
 
 - name: Update rules order. Move the rule at the top of list
-  ngine_io.cloudstack.role_permission:
+  ablestack.mold.role_permission:
     role: Domain Admin
     name: createVPC
     parent: 0

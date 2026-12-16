@@ -1,6 +1,6 @@
 ---
 - name: setup zone is present
-  ngine_io.cloudstack.zone:
+  ablestack.mold.zone:
     name: "{{ cs_resource_prefix }}-zone"
     dns1: 8.8.8.8
     dns2: 8.8.4.4
@@ -12,7 +12,7 @@
       - zone is successful
 
 - name: setup pod is absent
-  ngine_io.cloudstack.pod:
+  ablestack.mold.pod:
     name: "pod-info-{{ cs_resource_prefix }}-pod"
     zone: "{{ cs_resource_prefix }}-zone"
     state: absent
@@ -23,7 +23,7 @@
       - pod is successful
 
 - name: setup pod is present
-  ngine_io.cloudstack.pod:
+  ablestack.mold.pod:
     name: "pod-info-{{ cs_resource_prefix }}-pod"
     zone: "{{ cs_resource_prefix }}-zone"
     start_ip: 10.100.10.101
@@ -36,7 +36,7 @@
       - pod is successful
 
 - name: get info from pod
-  ngine_io.cloudstack.pod_info:
+  ablestack.mold.pod_info:
     name: "pod-info-{{ cs_resource_prefix }}-pod"
     zone: "{{ cs_resource_prefix }}-zone"
   register: pod_info
@@ -53,7 +53,7 @@
       - pod_info.pods[0].netmask == "255.255.255.0"
 
 - name: get info from all pods
-  ngine_io.cloudstack.pod_info:
+  ablestack.mold.pod_info:
   register: pods
 - name: verify get info from all pods
   assert:

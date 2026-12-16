@@ -154,19 +154,19 @@ options:
     elements: dict
     aliases: [ tag ]
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Create a network
-  ngine_io.cloudstack.network:
+  ablestack.mold.network:
     name: my network
     zone: gva-01
     network_offering: DefaultIsolatedNetworkOfferingWithSourceNatService
     network_domain: example.com
 
 - name: Create a network with start and end IP
-  ngine_io.cloudstack.network:
+  ablestack.mold.network:
     name: Private Network
     network_offering: PrivNet
     start_ip: 10.12.9.10
@@ -175,7 +175,7 @@ EXAMPLES = """
     zone: gva-01
 
 - name: Create a VPC tier
-  ngine_io.cloudstack.network:
+  ablestack.mold.network:
     name: my VPC tier 1
     zone: gva-01
     vpc: my VPC
@@ -185,21 +185,21 @@ EXAMPLES = """
     acl: my web acl
 
 - name: Update a network
-  ngine_io.cloudstack.network:
+  ablestack.mold.network:
     name: my network
     zone: zone01
     display_text: network of domain example.local
     network_domain: example.local
 
 - name: Restart a network with clean up
-  ngine_io.cloudstack.network:
+  ablestack.mold.network:
     name: my network
     zone: zone01
     clean_up: true
     state: restarted
 
 - name: Remove a network
-  ngine_io.cloudstack.network:
+  ablestack.mold.network:
     name: my network
     zone: zone01
     state: absent

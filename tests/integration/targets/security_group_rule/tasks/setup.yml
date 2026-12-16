@@ -1,5 +1,5 @@
 - name: setup custom security group
-  ngine_io.cloudstack.security_group:
+  ablestack.mold.security_group:
     name: "{{ cs_resource_prefix }}_sg"
   register: sg
 - name: verify setup
@@ -8,7 +8,7 @@
       - sg is successful
 
 - name: setup default security group
-  ngine_io.cloudstack.security_group:
+  ablestack.mold.security_group:
     name: default
   register: sg
 - name: verify setup
@@ -17,7 +17,7 @@
       - sg is successful
 
 - name: setup remove icmp rule
-  ngine_io.cloudstack.security_group_rule:
+  ablestack.mold.security_group_rule:
     security_group: default
     protocol: icmp
     type: ingress
@@ -31,7 +31,7 @@
       - sg_rule is successful
 
 - name: setup remove http range rule
-  ngine_io.cloudstack.security_group_rule:
+  ablestack.mold.security_group_rule:
     security_group: default
     start_port: 8000
     end_port: 8888
@@ -44,7 +44,7 @@
       - sg_rule is successful
 
 - name: setup remove single port udp rule
-  ngine_io.cloudstack.security_group_rule:
+  ablestack.mold.security_group_rule:
     security_group: default
     port: 5353
     protocol: udp

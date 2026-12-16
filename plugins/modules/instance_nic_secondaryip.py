@@ -68,24 +68,24 @@ options:
     type: bool
     default: true
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Assign a specific IP to the default NIC of the VM
-  ngine_io.cloudstack.instance_nic_secondaryip:
+  ablestack.mold.instance_nic_secondaryip:
     vm: customer_xy
     zone: zone01
     vm_guest_ip: 10.10.10.10
 
 # Note: If vm_guest_ip is not set, you will get a new IP address on every run.
 - name: Assign an IP to the default NIC of the VM
-  ngine_io.cloudstack.instance_nic_secondaryip:
+  ablestack.mold.instance_nic_secondaryip:
     vm: customer_xy
     zone: zone01
 
 - name: Remove a specific IP from the default NIC
-  ngine_io.cloudstack.instance_nic_secondaryip:
+  ablestack.mold.instance_nic_secondaryip:
     vm: customer_xy
     zone: zone01
     vm_guest_ip: 10.10.10.10

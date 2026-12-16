@@ -1,6 +1,6 @@
 ---
 - name: setup vpc
-  ngine_io.cloudstack.vpc:
+  ablestack.mold.vpc:
     name: "{{ cs_resource_prefix }}_vpc"
     display_text: "{{ cs_resource_prefix }}_display_text"
     cidr: 10.10.0.0/16
@@ -13,7 +13,7 @@
       - vpc is successful
 
 - name: setup network acl absent
-  ngine_io.cloudstack.network_acl:
+  ablestack.mold.network_acl:
     name: "{{ cs_resource_prefix }}_acl"
     vpc: "{{ cs_resource_prefix }}_vpc"
     zone: "{{ cs_common_zone_adv }}"
@@ -25,7 +25,7 @@
       - acl is successful
 
 - name: test fail missing param name and vpc for network acl
-  ngine_io.cloudstack.network_acl:
+  ablestack.mold.network_acl:
   ignore_errors: true
   register: acl
 - name: verify test fail missing param name and vpc for network acl
@@ -35,7 +35,7 @@
       - "acl.msg.startswith('missing required arguments: ')"
 
 - name: test create network acl in check mode
-  ngine_io.cloudstack.network_acl:
+  ablestack.mold.network_acl:
     name: "{{ cs_resource_prefix }}_acl"
     vpc: "{{ cs_resource_prefix }}_vpc"
     zone: "{{ cs_common_zone_adv }}"
@@ -48,7 +48,7 @@
       - acl is changed
 
 - name: test create network acl
-  ngine_io.cloudstack.network_acl:
+  ablestack.mold.network_acl:
     name: "{{ cs_resource_prefix }}_acl"
     vpc: "{{ cs_resource_prefix }}_vpc"
     zone: "{{ cs_common_zone_adv }}"
@@ -62,7 +62,7 @@
       - acl.name == cs_resource_prefix + "_acl"
 
 - name: test create network acl idempotence
-  ngine_io.cloudstack.network_acl:
+  ablestack.mold.network_acl:
     name: "{{ cs_resource_prefix }}_acl"
     vpc: "{{ cs_resource_prefix }}_vpc"
     zone: "{{ cs_common_zone_adv }}"
@@ -76,7 +76,7 @@
       - acl.name == cs_resource_prefix + "_acl"
 
 - name: test remove network acl in check mode
-  ngine_io.cloudstack.network_acl:
+  ablestack.mold.network_acl:
     name: "{{ cs_resource_prefix }}_acl"
     vpc: "{{ cs_resource_prefix }}_vpc"
     zone: "{{ cs_common_zone_adv }}"
@@ -92,7 +92,7 @@
       - acl.name == cs_resource_prefix + "_acl"
 
 - name: test remove network acl
-  ngine_io.cloudstack.network_acl:
+  ablestack.mold.network_acl:
     name: "{{ cs_resource_prefix }}_acl"
     vpc: "{{ cs_resource_prefix }}_vpc"
     zone: "{{ cs_common_zone_adv }}"
@@ -107,7 +107,7 @@
       - acl.name == cs_resource_prefix + "_acl"
 
 - name: test remove network acl idempotence
-  ngine_io.cloudstack.network_acl:
+  ablestack.mold.network_acl:
     name: "{{ cs_resource_prefix }}_acl"
     vpc: "{{ cs_resource_prefix }}_vpc"
     zone: "{{ cs_common_zone_adv }}"

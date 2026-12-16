@@ -109,32 +109,32 @@ options:
     choices: [ present, absent, disabled, enabled ]
     default: present
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 
 """
 
 EXAMPLES = """
 - name: Ensure a cluster is present
-  ngine_io.cloudstack.cluster:
+  ablestack.mold.cluster:
     name: kvm-cluster-01
     zone: ch-zrh-ix-01
     hypervisor: KVM
     cluster_type: CloudManaged
 
 - name: Ensure a cluster is disabled
-  ngine_io.cloudstack.cluster:
+  ablestack.mold.cluster:
     name: kvm-cluster-01
     zone: ch-zrh-ix-01
     state: disabled
 
 - name: Ensure a cluster is enabled
-  ngine_io.cloudstack.cluster:
+  ablestack.mold.cluster:
     name: kvm-cluster-01
     zone: ch-zrh-ix-01
     state: enabled
 
 - name: Ensure a cluster is absent
-  ngine_io.cloudstack.cluster:
+  ablestack.mold.cluster:
     name: kvm-cluster-01
     zone: ch-zrh-ix-01
     state: absent

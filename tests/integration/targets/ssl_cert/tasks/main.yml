@@ -1,6 +1,6 @@
 ---
 - name: setup cleanup
-  ngine_io.cloudstack.ssl_cert:
+  ablestack.mold.ssl_cert:
     name: "{{ item }}"
     state: absent
   register: ssl_cert
@@ -12,7 +12,7 @@
       - ssl_cert is success
 
 - name: test fail on missing name
-  ngine_io.cloudstack.ssl_cert:
+  ablestack.mold.ssl_cert:
   ignore_errors: true
   register: ssl_cert
 - name: verify results of fail on missing name
@@ -22,7 +22,7 @@
       - "ssl_cert.msg == 'missing required arguments: name'"
 
 - name: test fail on missing certificate when present
-  ngine_io.cloudstack.ssl_cert:
+  ablestack.mold.ssl_cert:
     name: "{{ cs_resource_prefix }}-ssl-cert"
   ignore_errors: true
   register: ssl_cert
@@ -32,7 +32,7 @@
       - ssl_cert is failed
 
 - name: test ssl cert upload in check mode
-  ngine_io.cloudstack.ssl_cert:
+  ablestack.mold.ssl_cert:
     name: "{{ cs_resource_prefix }}-ssl-cert"
     certificate: "{{ ssl_cert_certificate }}"
     private_key: "{{ ssl_cert_private_key }}"
@@ -45,7 +45,7 @@
       - ssl_cert is changed
 
 - name: test ssl cert upload
-  ngine_io.cloudstack.ssl_cert:
+  ablestack.mold.ssl_cert:
     name: "{{ cs_resource_prefix }}-ssl-cert"
     certificate: "{{ ssl_cert_certificate }}"
     private_key: "{{ ssl_cert_private_key }}"
@@ -61,7 +61,7 @@
       - ssl_cert.fingerprint is defined and ssl_cert.fingerprint != ""
 
 - name: test ssl cert upload idempotence
-  ngine_io.cloudstack.ssl_cert:
+  ablestack.mold.ssl_cert:
     name: "{{ cs_resource_prefix }}-ssl-cert"
     certificate: "{{ ssl_cert_certificate }}"
     private_key: "{{ ssl_cert_private_key }}"
@@ -76,7 +76,7 @@
       - ssl_cert2.fingerprint == ssl_cert.fingerprint
 
 - name: test ssl cert update without force
-  ngine_io.cloudstack.ssl_cert:
+  ablestack.mold.ssl_cert:
     name: "{{ cs_resource_prefix }}-ssl-cert"
     certificate: "{{ ssl_cert_certificate_updated }}"
     private_key: "{{ ssl_cert_private_key_updated }}"
@@ -93,7 +93,7 @@
 
 
 - name: test ssl cert update with force in check mode
-  ngine_io.cloudstack.ssl_cert:
+  ablestack.mold.ssl_cert:
     name: "{{ cs_resource_prefix }}-ssl-cert"
     certificate: "{{ ssl_cert_certificate_updated }}"
     private_key: "{{ ssl_cert_private_key_updated }}"
@@ -110,7 +110,7 @@
       - ssl_cert_update_force.fingerprint == ssl_cert.fingerprint
 
 - name: test ssl cert update with force
-  ngine_io.cloudstack.ssl_cert:
+  ablestack.mold.ssl_cert:
     name: "{{ cs_resource_prefix }}-ssl-cert"
     certificate: "{{ ssl_cert_certificate_updated }}"
     private_key: "{{ ssl_cert_private_key_updated }}"
@@ -126,7 +126,7 @@
       - ssl_cert_update_force.fingerprint != ssl_cert.fingerprint
 
 - name: test ssl cert absent in check mode
-  ngine_io.cloudstack.ssl_cert:
+  ablestack.mold.ssl_cert:
     name: "{{ cs_resource_prefix }}-ssl-cert"
     state: absent
   register: ssl_cert3
@@ -140,7 +140,7 @@
       - ssl_cert3.name == cs_resource_prefix + "-ssl-cert"
 
 - name: test ssl cert absent
-  ngine_io.cloudstack.ssl_cert:
+  ablestack.mold.ssl_cert:
     name: "{{ cs_resource_prefix }}-ssl-cert"
     state: absent
   register: ssl_cert4
@@ -153,7 +153,7 @@
       - ssl_cert4.name == cs_resource_prefix + "-ssl-cert"
 
 - name: test ssl cert absent idempotence
-  ngine_io.cloudstack.ssl_cert:
+  ablestack.mold.ssl_cert:
     name: "{{ cs_resource_prefix }}-ssl-cert"
     state: absent
   register: ssl_cert5

@@ -229,13 +229,13 @@ options:
       - Map to specify custom parameters.
     type: dict
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 # NOTE: Names of offerings and ISOs depending on the CloudStack configuration.
 - name: create a instance from an ISO
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: web-vm-1
     iso: Linux Debian 7 64-bit
     hypervisor: VMware
@@ -250,7 +250,7 @@ EXAMPLES = """
       - Storage Integration
 
 - name: for changing a running instance, use the 'force' parameter
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: web-vm-1
     zone: zone01
     display_name: web-vm-01.example.com
@@ -260,7 +260,7 @@ EXAMPLES = """
 
 # NOTE: user_data can be used to kickstart the instance using cloud-init yaml config.
 - name: create or update a instance on Exoscale's public cloud using display_name.
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     display_name: web-vm-1
     zone: zone01
     template: Linux Debian 7 64-bit
@@ -277,7 +277,7 @@ EXAMPLES = """
           - nginx
 
 - name: create an instance with multiple interfaces specifying the IP addresses
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: web-vm-1
     zone: zone01
     template: Linux Debian 7 64-bit
@@ -289,19 +289,19 @@ EXAMPLES = """
         ip: 192.0.2.1
 
 - name: ensure an instance is stopped
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: web-vm-1
     zone: zone01
     state: stopped
 
 - name: ensure an instance is running
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: web-vm-1
     zone: zone01
     state: started
 
 - name: remove an instance
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: web-vm-1
     zone: zone01
     state: absent

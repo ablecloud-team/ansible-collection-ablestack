@@ -1,6 +1,6 @@
 ---
 - name: setup ensure running instance to get host infos
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     template: "{{ test_cs_instance_template }}"
@@ -9,13 +9,13 @@
   register: running_instance
 
 - name: setup ensure stopped instance
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     state: stopped
 
 - name: setup zone facts
-  ngine_io.cloudstack.zone_info:
+  ablestack.mold.zone_info:
     name: "{{ cs_common_zone_basic }}"
   register: zone_info
 
@@ -37,7 +37,7 @@
     msg: "from current host {{ running_instance.host }} to new host {{ host.name }}"
 
 - name: test starting instance on new host in check mode
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     host: "{{ host.name }}"
@@ -53,7 +53,7 @@
       - instance.state == "Stopped"
 
 - name: test starting instance on new host
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     host: "{{ host.name }}"
@@ -68,7 +68,7 @@
       - instance.state == "Running"
 
 - name: test starting instance on new host idempotence
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     host: "{{ host.name }}"
@@ -90,7 +90,7 @@
     msg: "from current host {{ instance.host }} to new host {{ host.name }}"
 
 - name: test force update running instance in check mode
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     host: "{{ host.name }}"
@@ -106,7 +106,7 @@
       - instance.state == "Running"
 
 - name: test force update running instance
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     host: "{{ host.name }}"
@@ -121,7 +121,7 @@
       - instance.state == "Running"
 
 - name: test force update running instance idempotence
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     host: "{{ host.name }}"

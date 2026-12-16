@@ -1,6 +1,6 @@
 ---
 - name: ensure project does not exist
-  ngine_io.cloudstack.project:
+  ablestack.mold.project:
     name: "{{ cs_resource_prefix }}-prj"
     state: absent
   register: prj
@@ -10,7 +10,7 @@
       - prj is successful
 
 - name: test create project in check mode
-  ngine_io.cloudstack.project:
+  ablestack.mold.project:
     name: "{{ cs_resource_prefix }}-prj"
   register: prj
   check_mode: true
@@ -20,7 +20,7 @@
       - prj is changed
 
 - name: test create project
-  ngine_io.cloudstack.project:
+  ablestack.mold.project:
     name: "{{ cs_resource_prefix }}-prj"
   register: prj
 - name: verify test create project
@@ -30,7 +30,7 @@
       - prj.name == cs_resource_prefix + "-prj"
 
 - name: test create project idempotence
-  ngine_io.cloudstack.project:
+  ablestack.mold.project:
     name: "{{ cs_resource_prefix }}-prj"
   register: prj
 - name: verify test create project idempotence
@@ -40,7 +40,7 @@
       - prj.name == cs_resource_prefix + "-prj"
 
 - name: test suspend project in check mode
-  ngine_io.cloudstack.project:
+  ablestack.mold.project:
     name: "{{ cs_resource_prefix }}-prj"
     state: suspended
   register: prj
@@ -53,7 +53,7 @@
       - prj.state != "Suspended"
 
 - name: test suspend project
-  ngine_io.cloudstack.project:
+  ablestack.mold.project:
     name: "{{ cs_resource_prefix }}-prj"
     state: suspended
   register: prj
@@ -65,7 +65,7 @@
       - prj.state == "Suspended"
 
 - name: test suspend project idempotence
-  ngine_io.cloudstack.project:
+  ablestack.mold.project:
     name: "{{ cs_resource_prefix }}-prj"
     state: suspended
   register: prj
@@ -77,7 +77,7 @@
       - prj.state == "Suspended"
 
 - name: test activate project in check mode
-  ngine_io.cloudstack.project:
+  ablestack.mold.project:
     name: "{{ cs_resource_prefix }}-prj"
     state: active
   register: prj
@@ -90,7 +90,7 @@
       - prj.state != "Active"
 
 - name: test activate project
-  ngine_io.cloudstack.project:
+  ablestack.mold.project:
     name: "{{ cs_resource_prefix }}-prj"
     state: active
   register: prj
@@ -102,7 +102,7 @@
       - prj.state == "Active"
 
 - name: test activate project idempotence
-  ngine_io.cloudstack.project:
+  ablestack.mold.project:
     name: "{{ cs_resource_prefix }}-prj"
     state: active
   register: prj
@@ -114,7 +114,7 @@
       - prj.state == "Active"
 
 - name: test delete project in check mode
-  ngine_io.cloudstack.project:
+  ablestack.mold.project:
     name: "{{ cs_resource_prefix }}-prj"
     state: absent
   register: prj
@@ -127,7 +127,7 @@
       - prj.state == "Active"
 
 - name: test delete project
-  ngine_io.cloudstack.project:
+  ablestack.mold.project:
     name: "{{ cs_resource_prefix }}-prj"
     state: absent
   register: prj
@@ -139,7 +139,7 @@
       - prj.state == "Active"
 
 - name: test delete project idempotence
-  ngine_io.cloudstack.project:
+  ablestack.mold.project:
     name: "{{ cs_resource_prefix }}-prj"
     state: absent
   register: prj

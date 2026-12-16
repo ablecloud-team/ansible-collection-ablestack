@@ -1,6 +1,6 @@
 ---
 - name: test configuration cluster
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
     name: cpu.overprovisioning.factor
     cluster: "{{ test_cs_configuration_cluster }}"
     value: 1.0
@@ -11,7 +11,7 @@
       - config is successful
 
 - name: test update configuration cluster in check mode
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
     name: cpu.overprovisioning.factor
     cluster: "{{ test_cs_configuration_cluster }}"
     value: 2.0
@@ -28,7 +28,7 @@
       - config.cluster == test_cs_configuration_cluster
 
 - name: test update configuration cluster
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
     name: cpu.overprovisioning.factor
     cluster: "{{ test_cs_configuration_cluster }}"
     value: 2.0
@@ -44,7 +44,7 @@
       - config.cluster == test_cs_configuration_cluster
 
 - name: test update configuration cluster idempotence
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
     name: cpu.overprovisioning.factor
     cluster: "{{ test_cs_configuration_cluster }}"
     value: 2.0
@@ -60,7 +60,7 @@
       - config.cluster == test_cs_configuration_cluster
 
 - name: test reset configuration cluster
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
     name: cpu.overprovisioning.factor
     cluster: "{{ test_cs_configuration_cluster }}"
     value: 1.0

@@ -1,12 +1,12 @@
 ---
 - name: setup
-  ngine_io.cloudstack.user_data:
+  ablestack.mold.user_data:
     name: "{{ cs_resource_prefix }}_userdata"
     state: absent
   register: user_data
 
 - name: test fail if missing name
-  ngine_io.cloudstack.user_data:
+  ablestack.mold.user_data:
   register: user_data
   ignore_errors: true
 - name: verify results of fail if missing name
@@ -16,7 +16,7 @@
       - 'user_data.msg == "missing required arguments: name"'
 
 - name: test fail if missing user_data if state=present
-  ngine_io.cloudstack.user_data:
+  ablestack.mold.user_data:
     name: "{{ cs_resource_prefix }}_userdata"
   register: user_data
   ignore_errors: true
@@ -27,7 +27,7 @@
       - 'user_data.msg == "state is present but all of the following are missing: user_data"'
 
 - name: test create user data in check mode
-  ngine_io.cloudstack.user_data:
+  ablestack.mold.user_data:
     name: "{{ cs_resource_prefix }}_userdata"
     user_data: |
       #!/bin/sh
@@ -42,7 +42,7 @@
       - user_data is changed
 
 - name: test create user data
-  ngine_io.cloudstack.user_data:
+  ablestack.mold.user_data:
     name: "{{ cs_resource_prefix }}_userdata"
     user_data: |
       #!/bin/sh
@@ -60,7 +60,7 @@
       - user_data.params == ["hostname"]
 
 - name: test create user data idempotence
-  ngine_io.cloudstack.user_data:
+  ablestack.mold.user_data:
     name: "{{ cs_resource_prefix }}_userdata"
     user_data: |
       #!/bin/sh
@@ -78,7 +78,7 @@
       - user_data.params == ["hostname"]
 
 - name: test drifted user data emits warning without update
-  ngine_io.cloudstack.user_data:
+  ablestack.mold.user_data:
     name: "{{ cs_resource_prefix }}_userdata"
     user_data: |
       #!/bin/sh
@@ -99,7 +99,7 @@
       - "'Updating user data is not supported by the CloudStack API' in user_data_warning.warnings[0]"
 
 - name: test absent user data in check mode
-  ngine_io.cloudstack.user_data:
+  ablestack.mold.user_data:
     name: "{{ cs_resource_prefix }}_userdata"
     state: absent
   register: user_data
@@ -111,7 +111,7 @@
       - user_data.name == cs_resource_prefix + "_userdata"
 
 - name: test absent user data
-  ngine_io.cloudstack.user_data:
+  ablestack.mold.user_data:
     name: "{{ cs_resource_prefix }}_userdata"
     state: absent
   register: user_data
@@ -122,7 +122,7 @@
       - user_data.name == cs_resource_prefix + "_userdata"
 
 - name: test absent user data idempotence
-  ngine_io.cloudstack.user_data:
+  ablestack.mold.user_data:
     name: "{{ cs_resource_prefix }}_userdata"
     state: absent
   register: user_data

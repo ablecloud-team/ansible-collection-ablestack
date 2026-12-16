@@ -1,6 +1,6 @@
 ---
 - name: network setup
-  ngine_io.cloudstack.network:
+  ablestack.mold.network:
     name: ansible test
     network_offering: DefaultIsolatedNetworkOfferingWithSourceNatService
     network_domain: example.com
@@ -12,7 +12,7 @@
       - net is successful
 
 - name: instance setup
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_portforward_vm }}"
     template: "{{ cs_common_template }}"
     template_filter: all
@@ -26,7 +26,7 @@
       - instance is successful
 
 - name: public ip address setup
-  ngine_io.cloudstack.ip_address:
+  ablestack.mold.ip_address:
     network: ansible test
     zone: "{{ cs_common_zone_adv }}"
   register: ip_address
@@ -40,7 +40,7 @@
     cs_portforward_public_ip: "{{ ip_address.ip_address }}"
 
 - name: clear existing port forwarding
-  ngine_io.cloudstack.portforward:
+  ablestack.mold.portforward:
     ip_address: "{{ cs_portforward_public_ip }}"
     public_port: 80
     private_port: 8080
@@ -53,7 +53,7 @@
       - pf is successful
 
 - name: test fail if missing params
-  ngine_io.cloudstack.portforward:
+  ablestack.mold.portforward:
   register: pf
   ignore_errors: true
 - name: verify results of fail if missing params
@@ -63,7 +63,7 @@
       - 'pf.msg.startswith("missing required arguments: ")'
 
 - name: test present port forwarding in check mode
-  ngine_io.cloudstack.portforward:
+  ablestack.mold.portforward:
     ip_address: "{{ cs_portforward_public_ip }}"
     public_port: 80
     vm: "{{ cs_portforward_vm }}"
@@ -78,7 +78,7 @@
       - pf is changed
 
 - name: test present port forwarding
-  ngine_io.cloudstack.portforward:
+  ablestack.mold.portforward:
     ip_address: "{{ cs_portforward_public_ip }}"
     public_port: 80
     vm: "{{ cs_portforward_vm }}"
@@ -98,7 +98,7 @@
       - pf.private_end_port == 8080
 
 - name: test present port forwarding idempotence
-  ngine_io.cloudstack.portforward:
+  ablestack.mold.portforward:
     ip_address: "{{ cs_portforward_public_ip }}"
     public_port: 80
     vm: "{{ cs_portforward_vm }}"
@@ -118,7 +118,7 @@
       - pf.private_end_port == 8080
 
 - name: test change port forwarding in check mode
-  ngine_io.cloudstack.portforward:
+  ablestack.mold.portforward:
     ip_address: "{{ cs_portforward_public_ip }}"
     public_port: 80
     vm: "{{ cs_portforward_vm }}"
@@ -139,7 +139,7 @@
       - pf.private_end_port == 8080
 
 - name: test change port forwarding
-  ngine_io.cloudstack.portforward:
+  ablestack.mold.portforward:
     ip_address: "{{ cs_portforward_public_ip }}"
     public_port: 80
     vm: "{{ cs_portforward_vm }}"
@@ -159,7 +159,7 @@
       - pf.private_end_port == 8888
 
 - name: test change port forwarding idempotence
-  ngine_io.cloudstack.portforward:
+  ablestack.mold.portforward:
     ip_address: "{{ cs_portforward_public_ip }}"
     public_port: 80
     vm: "{{ cs_portforward_vm }}"
@@ -179,7 +179,7 @@
       - pf.private_end_port == 8888
 
 - name: test absent port forwarding in check mode
-  ngine_io.cloudstack.portforward:
+  ablestack.mold.portforward:
     ip_address: "{{ cs_portforward_public_ip }}"
     public_port: 80
     private_port: 8888
@@ -200,7 +200,7 @@
       - pf.private_end_port == 8888
 
 - name: test absent port forwarding
-  ngine_io.cloudstack.portforward:
+  ablestack.mold.portforward:
     ip_address: "{{ cs_portforward_public_ip }}"
     public_port: 80
     private_port: 8888
@@ -220,7 +220,7 @@
       - pf.private_end_port == 8888
 
 - name: test absent port forwarding idempotence
-  ngine_io.cloudstack.portforward:
+  ablestack.mold.portforward:
     ip_address: "{{ cs_portforward_public_ip }}"
     public_port: 80
     private_port: 8888
@@ -234,7 +234,7 @@
       - pf is not changed
 
 - name: instance cleanup
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_portforward_vm }}"
     zone: "{{ cs_common_zone_adv }}"
     state: expunged
@@ -245,7 +245,7 @@
       - instance is successful
 
 - name: network cleanup
-  ngine_io.cloudstack.network:
+  ablestack.mold.network:
     name: ansible test
     zone: "{{ cs_common_zone_adv }}"
     state: absent

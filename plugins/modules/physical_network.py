@@ -87,31 +87,31 @@ options:
     default: true
     type: bool
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Ensure a network is present
-  ngine_io.cloudstack.physical_network:
+  ablestack.mold.physical_network:
     name: net01
     zone: zone01
     isolation_method: VLAN
     broadcast_domain_range: ZONE
 
 - name: Set a tag on a network
-  ngine_io.cloudstack.physical_network:
+  ablestack.mold.physical_network:
     name: net01
     zone: zone01
     tag: overlay
 
 - name: Remove tag on a network
-  ngine_io.cloudstack.physical_network:
+  ablestack.mold.physical_network:
     name: net01
     zone: zone01
     tag: ""
 
 - name: Ensure a network is enabled with specific nsps enabled
-  ngine_io.cloudstack.physical_network:
+  ablestack.mold.physical_network:
     name: net01
     zone: zone01
     isolation_method: VLAN
@@ -124,7 +124,7 @@ EXAMPLES = """
       - vpcvirtualrouter
 
 - name: Ensure a network is enabled with VXLAN isolation
-  ngine_io.cloudstack.physical_network:
+  ablestack.mold.physical_network:
     name: net01
     zone: zone01
     isolation_method: VXLAN
@@ -133,19 +133,19 @@ EXAMPLES = """
     state: enabled
 
 - name: Ensure a network is disabled
-  ngine_io.cloudstack.physical_network:
+  ablestack.mold.physical_network:
     name: net01
     zone: zone01
     state: disabled
 
 - name: Ensure a network is enabled
-  ngine_io.cloudstack.physical_network:
+  ablestack.mold.physical_network:
     name: net01
     zone: zone01
     state: enabled
 
 - name: Ensure a network is absent
-  ngine_io.cloudstack.physical_network:
+  ablestack.mold.physical_network:
     name: net01
     zone: zone01
     state: absent

@@ -1,6 +1,6 @@
 ---
 - name: setup
-  ngine_io.cloudstack.role:
+  ablestack.mold.role:
     name: "{{ cs_resource_prefix }}-role"
     state: absent
   register: role
@@ -10,7 +10,7 @@
       - role is successful
 
 - name: test fail if missing params
-  ngine_io.cloudstack.role:
+  ablestack.mold.role:
   register: role
   ignore_errors: true
 - name: verifytest fail if missing params
@@ -20,7 +20,7 @@
       - "role.msg.startswith('missing required arguments: ')"
 
 - name: test create role in check mode
-  ngine_io.cloudstack.role:
+  ablestack.mold.role:
     name: "{{ cs_resource_prefix }}-role"
     role_type: DomainAdmin
   register: role
@@ -31,7 +31,7 @@
       - role is changed
 
 - name: test create role
-  ngine_io.cloudstack.role:
+  ablestack.mold.role:
     name: "{{ cs_resource_prefix }}-role"
     role_type: DomainAdmin
   register: role
@@ -43,7 +43,7 @@
       - role.role_type == 'DomainAdmin'
 
 - name: test create role idempotence
-  ngine_io.cloudstack.role:
+  ablestack.mold.role:
     name: "{{ cs_resource_prefix }}-role"
     role_type: DomainAdmin
   register: role
@@ -55,7 +55,7 @@
       - role.role_type == 'DomainAdmin'
 
 - name: test update role in check mode
-  ngine_io.cloudstack.role:
+  ablestack.mold.role:
     name: "{{ cs_resource_prefix }}-role"
     description: "{{ cs_resource_prefix }}-role-description"
     role_type: DomainAdmin
@@ -70,7 +70,7 @@
       - role.role_type == 'DomainAdmin'
 
 - name: test update role
-  ngine_io.cloudstack.role:
+  ablestack.mold.role:
     name: "{{ cs_resource_prefix }}-role"
     description: "{{ cs_resource_prefix }}-role-description"
     role_type: DomainAdmin
@@ -84,7 +84,7 @@
       - role.role_type == 'DomainAdmin'
 
 - name: test update role idempotence
-  ngine_io.cloudstack.role:
+  ablestack.mold.role:
     name: "{{ cs_resource_prefix }}-role"
     description: "{{ cs_resource_prefix }}-role-description"
   register: role
@@ -97,7 +97,7 @@
       - role.role_type == 'DomainAdmin'
 
 - name: test remove role in check mdoe
-  ngine_io.cloudstack.role:
+  ablestack.mold.role:
     name: "{{ cs_resource_prefix }}-role"
     state: absent
   register: role
@@ -110,7 +110,7 @@
       - role.role_type == 'DomainAdmin'
 
 - name: test remove role
-  ngine_io.cloudstack.role:
+  ablestack.mold.role:
     name: "{{ cs_resource_prefix }}-role"
     state: absent
   register: role
@@ -120,7 +120,7 @@
       - role is changed
 
 - name: test remove role idempotence
-  ngine_io.cloudstack.role:
+  ablestack.mold.role:
     name: "{{ cs_resource_prefix }}-role"
     state: absent
   register: role

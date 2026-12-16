@@ -38,7 +38,7 @@ options:
     type: dict
     aliases: [ query_params ]
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 notes:
   - This module is not idempotent, nor supports check mode. This means, idempotency must be manually handled in your playbooks.
   - It always reports C(changed=true) when a request is executed successfully.
@@ -47,16 +47,16 @@ notes:
 
 EXAMPLES = """
 - name: Execute an API request with free-form parameters
-  ngine_io.cloudstack.api_request: listVPCs keyword=my-vpc listall=true
+  ablestack.mold.api_request: listVPCs keyword=my-vpc listall=true
   register: api_result
 
 - name: Execute an API request with structured parameters
-  ngine_io.cloudstack.api_request:
+  ablestack.mold.api_request:
     command: listCapabilities
   register: api_result
 
 - name: Execute an API request with explicit parameters
-  ngine_io.cloudstack.api_request:
+  ablestack.mold.api_request:
     command: listVirtualMachines
     params:
       keyword: my-vm

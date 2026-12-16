@@ -1,6 +1,6 @@
 ---
 - name: setup cleanup vpc network tier
-  ngine_io.cloudstack.network:
+  ablestack.mold.network:
     name: vpc tier 1
     zone: "{{ cs_common_zone_adv }}"
     vpc: vpc_network_test
@@ -8,7 +8,7 @@
   ignore_errors: true
 
 - name: setup cleanup existing vpc
-  ngine_io.cloudstack.vpc:
+  ablestack.mold.vpc:
     name: vpc_network_test
     zone: "{{ cs_common_zone_adv }}"
     state: absent
@@ -19,7 +19,7 @@
       - vpc is successful
 
 - name: setup vpc
-  ngine_io.cloudstack.vpc:
+  ablestack.mold.vpc:
     name: vpc_network_test
     cidr: 10.43.0.0/16
     zone: "{{ cs_common_zone_adv }}"
@@ -32,7 +32,7 @@
       - vpc is successful
 
 - name: setup network acl
-  ngine_io.cloudstack.network_acl:
+  ablestack.mold.network_acl:
     name: my_network_acl1
     vpc: vpc_network_test
     zone: "{{ cs_common_zone_adv }}"
@@ -43,7 +43,7 @@
       - acl is successful
 
 - name: setup network acl rule
-  ngine_io.cloudstack.network_acl_rule:
+  ablestack.mold.network_acl_rule:
     network_acl: my_network_acl1
     rule_position: 1
     vpc: vpc_network_test
@@ -59,7 +59,7 @@
       - acl_rule is successful
 
 - name: setup vpc network tier
-  ngine_io.cloudstack.network:
+  ablestack.mold.network:
     name: vpc tier 1
     zone: "{{ cs_common_zone_adv }}"
     vpc: vpc_network_test
@@ -71,7 +71,7 @@
       - network is successful
 
 - name: test fail vpc network tier if vpc not given
-  ngine_io.cloudstack.network:
+  ablestack.mold.network:
     name: vpc tier 1
     zone: "{{ cs_common_zone_adv }}"
     network_domain: cs2sandbox.simulator.example.com
@@ -89,7 +89,7 @@
       - "network.msg == 'Missing required params: vpc'"
 
 - name: test create a vpc network tier in check mode
-  ngine_io.cloudstack.network:
+  ablestack.mold.network:
     name: vpc tier 1
     zone: "{{ cs_common_zone_adv }}"
     network_domain: cs2sandbox.simulator.example.com
@@ -105,7 +105,7 @@
       - network is changed
 
 - name: test create a vpc network tier
-  ngine_io.cloudstack.network:
+  ablestack.mold.network:
     name: vpc tier 1
     zone: "{{ cs_common_zone_adv }}"
     network_domain: cs2sandbox.simulator.example.com
@@ -129,7 +129,7 @@
       - network.network_domain == 'cs2sandbox.simulator.example.com'
 
 - name: test create a vpc network tier idempotence
-  ngine_io.cloudstack.network:
+  ablestack.mold.network:
     name: vpc tier 1
     zone: "{{ cs_common_zone_adv }}"
     network_domain: cs2sandbox.simulator.example.com
@@ -153,7 +153,7 @@
       - network.network_domain == 'cs2sandbox.simulator.example.com'
 
 - name: test update a vpc network tier in check mode
-  ngine_io.cloudstack.network:
+  ablestack.mold.network:
     name: vpc tier 1
     display_text: vpc tier 1 description
     zone: "{{ cs_common_zone_adv }}"
@@ -180,7 +180,7 @@
       - network.network_domain == 'cs2sandbox.simulator.example.com'
 
 - name: test update a vpc network tier
-  ngine_io.cloudstack.network:
+  ablestack.mold.network:
     name: vpc tier 1
     display_text: vpc tier 1 description
     zone: "{{ cs_common_zone_adv }}"
@@ -206,7 +206,7 @@
       - network.network_domain == 'cs2sandbox.simulator.example.com'
 
 - name: test update a vpc network tier idempotence
-  ngine_io.cloudstack.network:
+  ablestack.mold.network:
     name: vpc tier 1
     display_text: vpc tier 1 description
     zone: "{{ cs_common_zone_adv }}"
@@ -232,7 +232,7 @@
       - network.network_domain == 'cs2sandbox.simulator.example.com'
 
 - name: test absent a vpc network tier in check mode
-  ngine_io.cloudstack.network:
+  ablestack.mold.network:
     name: vpc tier 1
     zone: "{{ cs_common_zone_adv }}"
     vpc: vpc_network_test
@@ -254,7 +254,7 @@
       - network.network_domain == 'cs2sandbox.simulator.example.com'
 
 - name: test absent a vpc network tier
-  ngine_io.cloudstack.network:
+  ablestack.mold.network:
     name: vpc tier 1
     zone: "{{ cs_common_zone_adv }}"
     vpc: vpc_network_test
@@ -275,7 +275,7 @@
       - network.network_domain == 'cs2sandbox.simulator.example.com'
 
 - name: test absent a vpc network tier idempotence
-  ngine_io.cloudstack.network:
+  ablestack.mold.network:
     name: vpc tier 1
     zone: "{{ cs_common_zone_adv }}"
     vpc: vpc_network_test
@@ -287,7 +287,7 @@
       - network is not changed
 
 - name: cleanup vpc
-  ngine_io.cloudstack.vpc:
+  ablestack.mold.vpc:
     name: vpc_network_test
     cidr: 10.43.0.0/16
     zone: "{{ cs_common_zone_adv }}"

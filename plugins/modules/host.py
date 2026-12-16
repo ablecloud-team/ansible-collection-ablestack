@@ -78,12 +78,12 @@ options:
     type: str
     required: true
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Ensure a host is present but disabled
-  ngine_io.cloudstack.host:
+  ablestack.mold.host:
     name: pod01.zone01.example.com
     cluster: vcenter.example.com/zone01/cluster01
     pod: pod01
@@ -95,19 +95,19 @@ EXAMPLES = """
     - gpu
 
 - name: Ensure an existing host is disabled
-  ngine_io.cloudstack.host:
+  ablestack.mold.host:
     name: pod01.zone01.example.com
     zone: zone01
     allocation_state: disabled
 
 - name: Ensure an existing host is enabled
-  ngine_io.cloudstack.host:
+  ablestack.mold.host:
     name: pod01.zone01.example.com
     zone: zone01
     allocation_state: enabled
 
 - name: Ensure a host is absent
-  ngine_io.cloudstack.host:
+  ablestack.mold.host:
     name: pod01.zone01.example.com
     zone: zone01
     state: absent

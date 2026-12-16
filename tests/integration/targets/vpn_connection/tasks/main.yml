@@ -1,6 +1,6 @@
 ---
 - name: setup vpc
-  ngine_io.cloudstack.vpc:
+  ablestack.mold.vpc:
     name: my_vpc
     display_text: my_vpc
     cidr: 10.79.1.1/16
@@ -12,7 +12,7 @@
       - vpc is successful
 
 - name: setup customer gateway
-  ngine_io.cloudstack.vpn_customer_gateway:
+  ablestack.mold.vpn_customer_gateway:
     name: my_vpn_customer_gateway
     cidr: 192.168.79.0/24
     esp_policy: aes256-sha1;modp1536
@@ -27,7 +27,7 @@
       - vcg is successful
 
 - name: setup remove vpn connection
-  ngine_io.cloudstack.vpn_connection:
+  ablestack.mold.vpn_connection:
     vpn_customer_gateway: my_vpn_customer_gateway
     vpc: my_vpc
     zone: "{{ cs_common_zone_adv }}"
@@ -39,7 +39,7 @@
       - vpn_conn is successful
 
 - name: setup vpn gateway absent
-  ngine_io.cloudstack.vpn_gateway:
+  ablestack.mold.vpn_gateway:
     vpc: my_vpc
     zone: "{{ cs_common_zone_adv }}"
     state: absent
@@ -50,7 +50,7 @@
       - vpn_gateway is successful
 
 - name: test fail create vpn connection without gateway and force
-  ngine_io.cloudstack.vpn_connection:
+  ablestack.mold.vpn_connection:
     vpn_customer_gateway: my_vpn_customer_gateway
     vpc: my_vpc
     zone: "{{ cs_common_zone_adv }}"
@@ -63,7 +63,7 @@
       - vpn_conn.msg == "VPN gateway not found and not forced to create one"
 
 - name: test create vpn connection with force in check mode
-  ngine_io.cloudstack.vpn_connection:
+  ablestack.mold.vpn_connection:
     vpn_customer_gateway: my_vpn_customer_gateway
     vpc: my_vpc
     force: yes
@@ -76,7 +76,7 @@
       - vpn_conn is changed
 
 - name: test create vpn connection with force
-  ngine_io.cloudstack.vpn_connection:
+  ablestack.mold.vpn_connection:
     vpn_customer_gateway: my_vpn_customer_gateway
     vpc: my_vpc
     force: yes
@@ -90,7 +90,7 @@
       - vpn_conn.vpc == "my_vpc"
 
 - name: test create vpn connection with force idempotence
-  ngine_io.cloudstack.vpn_connection:
+  ablestack.mold.vpn_connection:
     vpn_customer_gateway: my_vpn_customer_gateway
     vpc: my_vpc
     force: yes
@@ -104,7 +104,7 @@
       - vpn_conn.vpc == "my_vpc"
 
 - name: test remove vpn connection in check mode
-  ngine_io.cloudstack.vpn_connection:
+  ablestack.mold.vpn_connection:
     vpn_customer_gateway: my_vpn_customer_gateway
     vpc: my_vpc
     zone: "{{ cs_common_zone_adv }}"
@@ -119,7 +119,7 @@
       - vpn_conn.vpc == "my_vpc"
 
 - name: test remove vpn connection
-  ngine_io.cloudstack.vpn_connection:
+  ablestack.mold.vpn_connection:
     vpn_customer_gateway: my_vpn_customer_gateway
     vpc: my_vpc
     zone: "{{ cs_common_zone_adv }}"
@@ -133,7 +133,7 @@
       - vpn_conn.vpc == "my_vpc"
 
 - name: test remove vpn connection idempotence
-  ngine_io.cloudstack.vpn_connection:
+  ablestack.mold.vpn_connection:
     vpn_customer_gateway: my_vpn_customer_gateway
     vpc: my_vpc
     zone: "{{ cs_common_zone_adv }}"
@@ -145,7 +145,7 @@
       - vpn_conn is not changed
 
 - name: setup create vpn gateway
-  ngine_io.cloudstack.vpn_gateway:
+  ablestack.mold.vpn_gateway:
     vpc: my_vpc
     zone: "{{ cs_common_zone_adv }}"
   register: vpn_gateway
@@ -155,7 +155,7 @@
       - vpn_gateway is success
 
 - name: test create vpn connection without force in check mode
-  ngine_io.cloudstack.vpn_connection:
+  ablestack.mold.vpn_connection:
     vpn_customer_gateway: my_vpn_customer_gateway
     vpc: my_vpc
     zone: "{{ cs_common_zone_adv }}"
@@ -167,7 +167,7 @@
       - vpn_conn is changed
 
 - name: test create vpn connection without force
-  ngine_io.cloudstack.vpn_connection:
+  ablestack.mold.vpn_connection:
     vpn_customer_gateway: my_vpn_customer_gateway
     vpc: my_vpc
     zone: "{{ cs_common_zone_adv }}"
@@ -180,7 +180,7 @@
       - vpn_conn.vpc == "my_vpc"
 
 - name: test create vpn connection without force
-  ngine_io.cloudstack.vpn_connection:
+  ablestack.mold.vpn_connection:
     vpn_customer_gateway: my_vpn_customer_gateway
     vpc: my_vpc
     zone: "{{ cs_common_zone_adv }}"
@@ -193,7 +193,7 @@
       - vpn_conn.vpc == "my_vpc"
 
 - name: cleanup remove vpn connection
-  ngine_io.cloudstack.vpn_connection:
+  ablestack.mold.vpn_connection:
     vpn_customer_gateway: my_vpn_customer_gateway
     vpc: my_vpc
     zone: "{{ cs_common_zone_adv }}"

@@ -23,12 +23,12 @@ options:
       - If not specified, information about all configurations is gathered.
     type: str
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Gather information about a specific configuration
-  ngine_io.cloudstack.configuration_info:
+  ablestack.mold.configuration_info:
     name: consoleproxy.sslEnabled
   register: config
 
@@ -37,7 +37,7 @@ EXAMPLES = """
     msg: "{{ config }}"
 
 - name: Gather information about all configurations
-  ngine_io.cloudstack.configuration_info:
+  ablestack.mold.configuration_info:
   register: configs
 
 - name: Show information on all configurations
@@ -70,7 +70,7 @@ configurations:
 """
 
 from ansible.module_utils.basic import AnsibleModule
-from ansible_collections.ngine_io.cloudstack.plugins.module_utils.cloudstack import AnsibleCloudStack, cs_argument_spec
+from ansible_collections.ablestack.mold.plugins.module_utils.cloudstack import AnsibleCloudStack, cs_argument_spec
 
 
 class AnsibleCloudStackConfigurationInfo(AnsibleCloudStack):

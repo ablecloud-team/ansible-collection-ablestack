@@ -69,25 +69,25 @@ options:
     type: bool
     default: true
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Add a nic on another network
-  ngine_io.cloudstack.instance_nic:
+  ablestack.mold.instance_nic:
     vm: privnet
     network: privNetForBasicZone
     zone: zone01
 
 - name: Ensure IP address on a nic
-  ngine_io.cloudstack.instance_nic:
+  ablestack.mold.instance_nic:
     vm: privnet
     ip_address: 10.10.11.32
     network: privNetForBasicZone
     zone: zone01
 
 - name: Remove a secondary nic
-  ngine_io.cloudstack.instance_nic:
+  ablestack.mold.instance_nic:
     vm: privnet
     state: absent
     network: privNetForBasicZone

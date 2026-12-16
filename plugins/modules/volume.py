@@ -134,12 +134,12 @@ options:
     type: str
     choices: [ QCOW2, RAW, VHD, VHDX, OVA ]
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: create volume within project and zone with specified storage options
-  ngine_io.cloudstack.volume:
+  ablestack.mold.volume:
     name: web-vm-1-volume
     project: Integration
     zone: ch-zrh-ix-01
@@ -147,7 +147,7 @@ EXAMPLES = """
     size: 20
 
 - name: create/attach volume to instance
-  ngine_io.cloudstack.volume:
+  ablestack.mold.volume:
     name: web-vm-1-volume
     zone: zone01
     disk_offering: PerfPlus Storage
@@ -156,26 +156,26 @@ EXAMPLES = """
     state: attached
 
 - name: detach volume
-  ngine_io.cloudstack.volume:
+  ablestack.mold.volume:
     name: web-vm-1-volume
     zone: zone01
     state: detached
 
 - name: remove volume
-  ngine_io.cloudstack.volume:
+  ablestack.mold.volume:
     name: web-vm-1-volume
     zone: zone01
     state: absent
 
 - name: Extract DATA volume to make it downloadable
-  ngine_io.cloudstack.volume:
+  ablestack.mold.volume:
     state: extracted
     name: web-vm-1-volume
     zone: zone01
   register: data_vol_out
 
 - name: Create new volume by downloading source volume
-  ngine_io.cloudstack.volume:
+  ablestack.mold.volume:
     state: uploaded
     name: web-vm-1-volume-2
     zone: zone01

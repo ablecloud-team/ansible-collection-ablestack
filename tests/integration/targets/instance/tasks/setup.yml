@@ -1,6 +1,6 @@
 ---
 - name: setup ssh key
-  ngine_io.cloudstack.ssh_key:
+  ablestack.mold.ssh_key:
     name: "{{ cs_resource_prefix }}-sshkey"
   register: sshkey
 - name: verify setup ssh key
@@ -9,7 +9,7 @@
       - sshkey is successful
 
 - name: setup affinity group
-  ngine_io.cloudstack.affinity_group:
+  ablestack.mold.affinity_group:
     name: "{{ cs_resource_prefix }}-ag"
   register: ag
 - name: verify setup affinity group
@@ -18,7 +18,7 @@
       - ag is successful
 
 - name: setup security group
-  ngine_io.cloudstack.security_group:
+  ablestack.mold.security_group:
     name: "{{ cs_resource_prefix }}-sg"
   register: sg
 - name: verify setup security group

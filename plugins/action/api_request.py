@@ -51,7 +51,7 @@ class ActionModule(ActionBase):
         results = merge_hash(
             results,
             self._execute_module(
-                module_name="ngine_io.cloudstack.api_request",
+                module_name="ablestack.mold.api_request",
                 module_args=module_args,
                 task_vars=task_vars,
                 wrap_async=wrap_async,

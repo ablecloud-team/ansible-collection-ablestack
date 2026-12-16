@@ -1,6 +1,6 @@
 ---
 - name: setup network
-  ngine_io.cloudstack.network:
+  ablestack.mold.network:
     name: "net_nic"
     zone: "{{ cs_common_zone_adv }}"
     network_offering: DefaultSharedNetworkOffering
@@ -18,7 +18,7 @@
       - net.name == "net_nic"
 
 - name: setup instance
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "instance-nic-vm"
     template: "{{ cs_common_template }}"
     service_offering: "{{ cs_common_service_offering }}"
@@ -34,7 +34,7 @@
       - instance.state == "Stopped"
 
 - name: setup network 2
-  ngine_io.cloudstack.network:
+  ablestack.mold.network:
     name: "net_nic2"
     zone: "{{ cs_common_zone_adv }}"
     network_offering: DefaultSharedNetworkOffering
@@ -52,7 +52,7 @@
       - net.name == "net_nic2"
 
 - name: setup nic
-  ngine_io.cloudstack.instance_nic:
+  ablestack.mold.instance_nic:
     vm: "instance-nic-vm"
     network: "net_nic2"
     ip_address: 10.100.124.42
@@ -70,7 +70,7 @@
       - nic.mac_address is defined
 
 - name: setup remove secondary ip
-  ngine_io.cloudstack.instance_nic_secondaryip:
+  ablestack.mold.instance_nic_secondaryip:
     vm: "instance-nic-vm"
     network: "net_nic2"
     vm_guest_ip: 10.100.124.43
@@ -83,7 +83,7 @@
       - sip is successful
 
 - name: test add secondary ip in check mode
-  ngine_io.cloudstack.instance_nic_secondaryip:
+  ablestack.mold.instance_nic_secondaryip:
     vm: "instance-nic-vm"
     network: "net_nic2"
     vm_guest_ip: 10.100.124.43
@@ -100,7 +100,7 @@
       - sip.zone == cs_common_zone_adv
 
 - name: test add secondary ip
-  ngine_io.cloudstack.instance_nic_secondaryip:
+  ablestack.mold.instance_nic_secondaryip:
     vm: "instance-nic-vm"
     network: "net_nic2"
     vm_guest_ip: 10.100.124.43
@@ -117,7 +117,7 @@
       - sip.zone == cs_common_zone_adv
 
 - name: test add secondary ip idempotence
-  ngine_io.cloudstack.instance_nic_secondaryip:
+  ablestack.mold.instance_nic_secondaryip:
     vm: "instance-nic-vm"
     network: "net_nic2"
     vm_guest_ip: 10.100.124.43
@@ -134,7 +134,7 @@
       - sip.zone == cs_common_zone_adv
 
 - name: test remove secondary ip in check mode
-  ngine_io.cloudstack.instance_nic_secondaryip:
+  ablestack.mold.instance_nic_secondaryip:
     vm: "instance-nic-vm"
     network: "net_nic2"
     vm_guest_ip: 10.100.124.43
@@ -153,7 +153,7 @@
       - sip.zone == cs_common_zone_adv
 
 - name: test remove secondary ip
-  ngine_io.cloudstack.instance_nic_secondaryip:
+  ablestack.mold.instance_nic_secondaryip:
     vm: "instance-nic-vm"
     network: "net_nic2"
     vm_guest_ip: 10.100.124.43
@@ -171,7 +171,7 @@
       - sip.zone == cs_common_zone_adv
 
 - name: test remove secondary ip idempotence
-  ngine_io.cloudstack.instance_nic_secondaryip:
+  ablestack.mold.instance_nic_secondaryip:
     vm: "instance-nic-vm"
     network: "net_nic2"
     vm_guest_ip: 10.100.124.43
@@ -188,7 +188,7 @@
       - sip.zone == cs_common_zone_adv
 
 - name: cleanup instance
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "instance-nic-vm"
     zone: "{{ cs_common_zone_adv }}"
     state: expunged
@@ -199,7 +199,7 @@
       - instance is successful
 
 - name: cleanup network
-  ngine_io.cloudstack.network:
+  ablestack.mold.network:
     name: "net_nic"
     zone: "{{ cs_common_zone_adv }}"
     state: absent
@@ -210,7 +210,7 @@
       - net is successful
 
 - name: cleanup network 2
-  ngine_io.cloudstack.network:
+  ablestack.mold.network:
     name: "net_nic2"
     zone: "{{ cs_common_zone_adv }}"
     state: absent

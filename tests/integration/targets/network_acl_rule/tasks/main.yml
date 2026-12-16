@@ -1,6 +1,6 @@
 ---
 - name: setup vpc
-  ngine_io.cloudstack.vpc:
+  ablestack.mold.vpc:
     name: "{{ cs_resource_prefix }}_vpc"
     display_text: "{{ cs_resource_prefix }}_display_text"
     cidr: 10.10.0.0/16
@@ -12,7 +12,7 @@
       - vpc is successful
 
 - name: setup network acl
-  ngine_io.cloudstack.network_acl:
+  ablestack.mold.network_acl:
     name: "{{ cs_resource_prefix }}_acl"
     vpc: "{{ cs_resource_prefix }}_vpc"
     zone: "{{ cs_common_zone_adv }}"
@@ -23,7 +23,7 @@
       - acl is successful
 
 - name: setup network acl rule
-  ngine_io.cloudstack.network_acl_rule:
+  ablestack.mold.network_acl_rule:
     network_acl: "{{ cs_resource_prefix }}_acl"
     rule_position: 1
     vpc: "{{ cs_resource_prefix }}_vpc"
@@ -36,7 +36,7 @@
       - acl_rule is successful
 
 - name: test fail missing params
-  ngine_io.cloudstack.network_acl_rule:
+  ablestack.mold.network_acl_rule:
   ignore_errors: true
   register: acl_rule
 - name: verify test fail missing param
@@ -46,7 +46,7 @@
       - "acl_rule.msg.startswith('missing required arguments: ')"
 
 - name: test fail missing params for tcp
-  ngine_io.cloudstack.network_acl_rule:
+  ablestack.mold.network_acl_rule:
     network_acl: "{{ cs_resource_prefix }}_acl"
     rule_position: 1
     vpc: "{{ cs_resource_prefix }}_vpc"
@@ -63,7 +63,7 @@
       - "acl_rule.msg == 'protocol is tcp but the following are missing: start_port, end_port'"
 
 - name: test fail missing params for icmp
-  ngine_io.cloudstack.network_acl_rule:
+  ablestack.mold.network_acl_rule:
     network_acl: "{{ cs_resource_prefix }}_acl"
     rule_position: 1
     vpc: "{{ cs_resource_prefix }}_vpc"
@@ -81,7 +81,7 @@
       - "acl_rule.msg == 'protocol is icmp but the following are missing: icmp_type, icmp_code'"
 
 - name: test fail missing params for by number
-  ngine_io.cloudstack.network_acl_rule:
+  ablestack.mold.network_acl_rule:
     network_acl: "{{ cs_resource_prefix }}_acl"
     rule_position: 1
     vpc: "{{ cs_resource_prefix }}_vpc"
@@ -99,7 +99,7 @@
       - "acl_rule.msg == 'protocol is by_number but the following are missing: protocol_number'"
 
 - name: test create network acl rule in check mode
-  ngine_io.cloudstack.network_acl_rule:
+  ablestack.mold.network_acl_rule:
     network_acl: "{{ cs_resource_prefix }}_acl"
     rule_position: 1
     vpc: "{{ cs_resource_prefix }}_vpc"
@@ -117,7 +117,7 @@
       - acl_rule is changed
 
 - name: test create network acl rule
-  ngine_io.cloudstack.network_acl_rule:
+  ablestack.mold.network_acl_rule:
     network_acl: "{{ cs_resource_prefix }}_acl"
     rule_position: 1
     vpc: "{{ cs_resource_prefix }}_vpc"
@@ -142,7 +142,7 @@
       - acl_rule.rule_position == 1
 
 - name: test create network acl rule idempotence
-  ngine_io.cloudstack.network_acl_rule:
+  ablestack.mold.network_acl_rule:
     network_acl: "{{ cs_resource_prefix }}_acl"
     rule_position: 1
     vpc: "{{ cs_resource_prefix }}_vpc"
@@ -167,7 +167,7 @@
       - acl_rule.rule_position == 1
 
 - name: test change network acl rule in check mode
-  ngine_io.cloudstack.network_acl_rule:
+  ablestack.mold.network_acl_rule:
     network_acl: "{{ cs_resource_prefix }}_acl"
     rule_position: 1
     vpc: "{{ cs_resource_prefix }}_vpc"
@@ -196,7 +196,7 @@
       - acl_rule.rule_position == 1
 
 - name: test change network acl rule
-  ngine_io.cloudstack.network_acl_rule:
+  ablestack.mold.network_acl_rule:
     network_acl: "{{ cs_resource_prefix }}_acl"
     rule_position: 1
     vpc: "{{ cs_resource_prefix }}_vpc"
@@ -226,7 +226,7 @@
       - acl_rule.rule_position == 1
 
 - name: test change network acl rule idempotence
-  ngine_io.cloudstack.network_acl_rule:
+  ablestack.mold.network_acl_rule:
     network_acl: "{{ cs_resource_prefix }}_acl"
     rule_position: 1
     vpc: "{{ cs_resource_prefix }}_vpc"
@@ -256,7 +256,7 @@
       - acl_rule.rule_position == 1
 
 - name: test change network acl by protocol number in check mode
-  ngine_io.cloudstack.network_acl_rule:
+  ablestack.mold.network_acl_rule:
     network_acl: "{{ cs_resource_prefix }}_acl"
     rule_position: 1
     vpc: "{{ cs_resource_prefix }}_vpc"
@@ -285,7 +285,7 @@
       - acl_rule.rule_position == 1
 
 - name: test change network acl by protocol number
-  ngine_io.cloudstack.network_acl_rule:
+  ablestack.mold.network_acl_rule:
     network_acl: "{{ cs_resource_prefix }}_acl"
     rule_position: 1
     vpc: "{{ cs_resource_prefix }}_vpc"
@@ -314,7 +314,7 @@
       - acl_rule.rule_position == 1
 
 - name: test change network acl by protocol number idempotence
-  ngine_io.cloudstack.network_acl_rule:
+  ablestack.mold.network_acl_rule:
     network_acl: "{{ cs_resource_prefix }}_acl"
     rule_position: 1
     vpc: "{{ cs_resource_prefix }}_vpc"
@@ -343,7 +343,7 @@
       - acl_rule.rule_position == 1
 
 - name: test create 2nd network acl rule in check mode
-  ngine_io.cloudstack.network_acl_rule:
+  ablestack.mold.network_acl_rule:
     network_acl: "{{ cs_resource_prefix }}_acl"
     rule_position: 2
     vpc: "{{ cs_resource_prefix }}_vpc"
@@ -361,7 +361,7 @@
       - acl_rule is changed
 
 - name: test create 2nd network acl rule
-  ngine_io.cloudstack.network_acl_rule:
+  ablestack.mold.network_acl_rule:
     network_acl: "{{ cs_resource_prefix }}_acl"
     rule_position: 2
     vpc: "{{ cs_resource_prefix }}_vpc"
@@ -385,7 +385,7 @@
       - acl_rule.rule_position == 2
 
 - name: test create 2nd network acl rule idempotence
-  ngine_io.cloudstack.network_acl_rule:
+  ablestack.mold.network_acl_rule:
     network_acl: "{{ cs_resource_prefix }}_acl"
     rule_position: 2
     vpc: "{{ cs_resource_prefix }}_vpc"
@@ -409,7 +409,7 @@
       - acl_rule.rule_position == 2
 
 - name: test update 2nd network acl rule to icmp
-  ngine_io.cloudstack.network_acl_rule:
+  ablestack.mold.network_acl_rule:
     network_acl: "{{ cs_resource_prefix }}_acl"
     rule_position: 2
     vpc: "{{ cs_resource_prefix }}_vpc"
@@ -437,7 +437,7 @@
       - acl_rule.rule_position == 2
 
 - name: test update 2nd network acl rule to icmp idempotence
-  ngine_io.cloudstack.network_acl_rule:
+  ablestack.mold.network_acl_rule:
     network_acl: "{{ cs_resource_prefix }}_acl"
     rule_position: 2
     vpc: "{{ cs_resource_prefix }}_vpc"
@@ -465,7 +465,7 @@
       - acl_rule.rule_position == 2
 
 - name: test absent network acl rule in check mode
-  ngine_io.cloudstack.network_acl_rule:
+  ablestack.mold.network_acl_rule:
     network_acl: "{{ cs_resource_prefix }}_acl"
     rule_position: 1
     vpc: "{{ cs_resource_prefix }}_vpc"
@@ -488,7 +488,7 @@
       - acl_rule.rule_position == 1
 
 - name: test absent network acl rule
-  ngine_io.cloudstack.network_acl_rule:
+  ablestack.mold.network_acl_rule:
     network_acl: "{{ cs_resource_prefix }}_acl"
     rule_position: 1
     vpc: "{{ cs_resource_prefix }}_vpc"
@@ -510,7 +510,7 @@
       - acl_rule.rule_position == 1
 
 - name: test absent network acl rule idempotence
-  ngine_io.cloudstack.network_acl_rule:
+  ablestack.mold.network_acl_rule:
     network_acl: "{{ cs_resource_prefix }}_acl"
     rule_position: 1
     vpc: "{{ cs_resource_prefix }}_vpc"
@@ -524,7 +524,7 @@
       - acl_rule is not changed
 
 - name: test absent 2nd network acl rule
-  ngine_io.cloudstack.network_acl_rule:
+  ablestack.mold.network_acl_rule:
     network_acl: "{{ cs_resource_prefix }}_acl"
     rule_position: 2
     vpc: "{{ cs_resource_prefix }}_vpc"

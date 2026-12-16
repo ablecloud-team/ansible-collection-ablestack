@@ -77,19 +77,19 @@ options:
     default: true
     type: bool
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 ---
 - name: allow inbound port 80/tcp from 1.2.3.4 added to security group 'default'
-  ngine_io.cloudstack.security_group_rule:
+  ablestack.mold.security_group_rule:
     security_group: default
     port: 80
     cidr: 1.2.3.4/32
 
 - name: allow tcp/udp outbound added to security group 'default'
-  ngine_io.cloudstack.security_group_rule:
+  ablestack.mold.security_group_rule:
     security_group: default
     type: egress
     start_port: 1
@@ -100,20 +100,20 @@ EXAMPLES = """
   - udp
 
 - name: allow inbound icmp from 0.0.0.0/0 added to security group 'default'
-  ngine_io.cloudstack.security_group_rule:
+  ablestack.mold.security_group_rule:
     security_group: default
     protocol: icmp
     icmp_code: -1
     icmp_type: -1
 
 - name: remove rule inbound port 80/tcp from 0.0.0.0/0 from security group 'default'
-  ngine_io.cloudstack.security_group_rule:
+  ablestack.mold.security_group_rule:
     security_group: default
     port: 80
     state: absent
 
 - name: allow inbound port 80/tcp from security group web added to security group 'default'
-  ngine_io.cloudstack.security_group_rule:
+  ablestack.mold.security_group_rule:
     security_group: default
     port: 80
     user_security_group: web

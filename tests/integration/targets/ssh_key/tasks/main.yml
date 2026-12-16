@@ -1,6 +1,6 @@
 ---
 - name: setup cleanup
-  ngine_io.cloudstack.ssh_key:
+  ablestack.mold.ssh_key:
     name: "{{ item }}"
     state: absent
   register: sshkey
@@ -14,7 +14,7 @@
       - sshkey is success
 
 - name: test fail on missing name
-  ngine_io.cloudstack.ssh_key:
+  ablestack.mold.ssh_key:
   ignore_errors: true
   register: sshkey
 - name: verify results of fail on missing name
@@ -24,7 +24,7 @@
       - "sshkey.msg == 'missing required arguments: name'"
 
 - name: test ssh key creation in check mode
-  ngine_io.cloudstack.ssh_key:
+  ablestack.mold.ssh_key:
     name: first-sshkey
   register: sshkey
   check_mode: true
@@ -35,7 +35,7 @@
       - sshkey is changed
 
 - name: test ssh key creation
-  ngine_io.cloudstack.ssh_key:
+  ablestack.mold.ssh_key:
     name: first-sshkey
   register: sshkey
 - name: verify results of ssh key creation
@@ -48,7 +48,7 @@
       - sshkey.name == "first-sshkey"
 
 - name: test ssh key creation idempotence
-  ngine_io.cloudstack.ssh_key:
+  ablestack.mold.ssh_key:
     name: first-sshkey
   register: sshkey2
 - name: verify results of ssh key creation idempotence
@@ -61,7 +61,7 @@
       - sshkey2.name == "first-sshkey"
 
 - name: test replace ssh public key in check mode
-  ngine_io.cloudstack.ssh_key:
+  ablestack.mold.ssh_key:
     name: first-sshkey
     public_key: "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDsTI7KJZ8tz/CwQIrSol41c6s3vzkGYCMI8o7P9Et48UG9eRoGaMaGYaTvBTj/VQrD7cfurI6Bn0HTT3FLK3OHOweyelm9rIiQ2hjkSl+2lIKWHu992GO58E5Gcy9yYW4sHGgGLNZkPBKrrj0w7lhmiHjPtVnf+2+7Ix1WOO2/HXPcAHhsX/AlyItDewIL4mr/BT83vq0202sPCiM2cFQJl+5WGwS1wYYK8d167cspsmdyX7OyAFCUB0vueuqjE8MFqJvyIJR9y8Lj9Ny71pSV5/QWrXUgELxMYOKSby3gHkxcIXgYBMFLl4DipRTO74OWQlRRaOlqXlOOQbikcY4T rene.moser@swisstxt.ch"
   register: sshkey2
@@ -76,7 +76,7 @@
       - sshkey2.name == "first-sshkey"
 
 - name: test replace ssh public key
-  ngine_io.cloudstack.ssh_key:
+  ablestack.mold.ssh_key:
     name: first-sshkey
     public_key: "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDsTI7KJZ8tz/CwQIrSol41c6s3vzkGYCMI8o7P9Et48UG9eRoGaMaGYaTvBTj/VQrD7cfurI6Bn0HTT3FLK3OHOweyelm9rIiQ2hjkSl+2lIKWHu992GO58E5Gcy9yYW4sHGgGLNZkPBKrrj0w7lhmiHjPtVnf+2+7Ix1WOO2/HXPcAHhsX/AlyItDewIL4mr/BT83vq0202sPCiM2cFQJl+5WGwS1wYYK8d167cspsmdyX7OyAFCUB0vueuqjE8MFqJvyIJR9y8Lj9Ny71pSV5/QWrXUgELxMYOKSby3gHkxcIXgYBMFLl4DipRTO74OWQlRRaOlqXlOOQbikcY4T rene.moser@swisstxt.ch"
   register: sshkey3
@@ -89,7 +89,7 @@
       - sshkey3.name == "first-sshkey"
 
 - name: test replace ssh public key idempotence
-  ngine_io.cloudstack.ssh_key:
+  ablestack.mold.ssh_key:
     name: first-sshkey
     public_key: "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDsTI7KJZ8tz/CwQIrSol41c6s3vzkGYCMI8o7P9Et48UG9eRoGaMaGYaTvBTj/VQrD7cfurI6Bn0HTT3FLK3OHOweyelm9rIiQ2hjkSl+2lIKWHu992GO58E5Gcy9yYW4sHGgGLNZkPBKrrj0w7lhmiHjPtVnf+2+7Ix1WOO2/HXPcAHhsX/AlyItDewIL4mr/BT83vq0202sPCiM2cFQJl+5WGwS1wYYK8d167cspsmdyX7OyAFCUB0vueuqjE8MFqJvyIJR9y8Lj9Ny71pSV5/QWrXUgELxMYOKSby3gHkxcIXgYBMFLl4DipRTO74OWQlRRaOlqXlOOQbikcY4T rene.moser@swisstxt.ch"
   register: sshkey4
@@ -102,7 +102,7 @@
       - sshkey4.name == "first-sshkey"
 
 - name: test rename ssh key in check mode
-  ngine_io.cloudstack.ssh_key:
+  ablestack.mold.ssh_key:
     name: first-sshkey-renamed
     public_key: "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDsTI7KJZ8tz/CwQIrSol41c6s3vzkGYCMI8o7P9Et48UG9eRoGaMaGYaTvBTj/VQrD7cfurI6Bn0HTT3FLK3OHOweyelm9rIiQ2hjkSl+2lIKWHu992GO58E5Gcy9yYW4sHGgGLNZkPBKrrj0w7lhmiHjPtVnf+2+7Ix1WOO2/HXPcAHhsX/AlyItDewIL4mr/BT83vq0202sPCiM2cFQJl+5WGwS1wYYK8d167cspsmdyX7OyAFCUB0vueuqjE8MFqJvyIJR9y8Lj9Ny71pSV5/QWrXUgELxMYOKSby3gHkxcIXgYBMFLl4DipRTO74OWQlRRaOlqXlOOQbikcY4T rene.moser@swisstxt.ch"
   register: sshkey4
@@ -116,7 +116,7 @@
       - sshkey4.name == "first-sshkey"
 
 - name: test rename ssh key
-  ngine_io.cloudstack.ssh_key:
+  ablestack.mold.ssh_key:
     name: first-sshkey-renamed
     public_key: "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDsTI7KJZ8tz/CwQIrSol41c6s3vzkGYCMI8o7P9Et48UG9eRoGaMaGYaTvBTj/VQrD7cfurI6Bn0HTT3FLK3OHOweyelm9rIiQ2hjkSl+2lIKWHu992GO58E5Gcy9yYW4sHGgGLNZkPBKrrj0w7lhmiHjPtVnf+2+7Ix1WOO2/HXPcAHhsX/AlyItDewIL4mr/BT83vq0202sPCiM2cFQJl+5WGwS1wYYK8d167cspsmdyX7OyAFCUB0vueuqjE8MFqJvyIJR9y8Lj9Ny71pSV5/QWrXUgELxMYOKSby3gHkxcIXgYBMFLl4DipRTO74OWQlRRaOlqXlOOQbikcY4T rene.moser@swisstxt.ch"
   register: sshkey4
@@ -129,7 +129,7 @@
       - sshkey4.name == "first-sshkey-renamed"
 
 - name: test rename ssh key idempotence
-  ngine_io.cloudstack.ssh_key:
+  ablestack.mold.ssh_key:
     name: first-sshkey-renamed
     public_key: "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDsTI7KJZ8tz/CwQIrSol41c6s3vzkGYCMI8o7P9Et48UG9eRoGaMaGYaTvBTj/VQrD7cfurI6Bn0HTT3FLK3OHOweyelm9rIiQ2hjkSl+2lIKWHu992GO58E5Gcy9yYW4sHGgGLNZkPBKrrj0w7lhmiHjPtVnf+2+7Ix1WOO2/HXPcAHhsX/AlyItDewIL4mr/BT83vq0202sPCiM2cFQJl+5WGwS1wYYK8d167cspsmdyX7OyAFCUB0vueuqjE8MFqJvyIJR9y8Lj9Ny71pSV5/QWrXUgELxMYOKSby3gHkxcIXgYBMFLl4DipRTO74OWQlRRaOlqXlOOQbikcY4T rene.moser@swisstxt.ch"
   register: sshkey4
@@ -142,11 +142,11 @@
       - sshkey4.name == "first-sshkey-renamed"
 
 - name: setup ssh key with name "second-sshkey"
-  ngine_io.cloudstack.ssh_key:
+  ablestack.mold.ssh_key:
     name: second-sshkey
 
 - name: test different but exisitng name but same ssh public key as first-sshkey
-  ngine_io.cloudstack.ssh_key:
+  ablestack.mold.ssh_key:
     name: second-sshkey
     public_key: "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDsTI7KJZ8tz/CwQIrSol41c6s3vzkGYCMI8o7P9Et48UG9eRoGaMaGYaTvBTj/VQrD7cfurI6Bn0HTT3FLK3OHOweyelm9rIiQ2hjkSl+2lIKWHu992GO58E5Gcy9yYW4sHGgGLNZkPBKrrj0w7lhmiHjPtVnf+2+7Ix1WOO2/HXPcAHhsX/AlyItDewIL4mr/BT83vq0202sPCiM2cFQJl+5WGwS1wYYK8d167cspsmdyX7OyAFCUB0vueuqjE8MFqJvyIJR9y8Lj9Ny71pSV5/QWrXUgELxMYOKSby3gHkxcIXgYBMFLl4DipRTO74OWQlRRaOlqXlOOQbikcY4T rene.moser@swisstxt.ch"
   register: sshkey
@@ -159,7 +159,7 @@
       - sshkey.name == "second-sshkey"
 
 - name: test ssh key absent in check mode
-  ngine_io.cloudstack.ssh_key: name=second-sshkey state=absent
+  ablestack.mold.ssh_key: name=second-sshkey state=absent
   register: sshkey5
   check_mode: true
 - name: verify result of key absent in check mode
@@ -171,7 +171,7 @@
       - sshkey5.name == "second-sshkey"
 
 - name: test ssh key absent
-  ngine_io.cloudstack.ssh_key:
+  ablestack.mold.ssh_key:
     name: second-sshkey
     state: absent
   register: sshkey5
@@ -184,7 +184,7 @@
       - sshkey5.name == "second-sshkey"
 
 - name: test ssh key absent idempotence
-  ngine_io.cloudstack.ssh_key:
+  ablestack.mold.ssh_key:
     name: second-sshkey
     state: absent
   register: sshkey6

@@ -23,7 +23,7 @@ options:
     type: dict
     required: False
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 notes:
   - If the query is not filtered properly this can cause a performance impact.
 """
@@ -31,15 +31,15 @@ notes:
 EXAMPLES = """
 - name: List all UserData from the API
   set_fact:
-    controller_settings: "{{ lookup('ngine_io.cloudstack.api', 'listUserData', query_params={ 'listall': true }) }}"
+    controller_settings: "{{ lookup('ablestack.mold.api', 'listUserData', query_params={ 'listall': true }) }}"
 
 - name: List all Virtual Machines from the API
   set_fact:
-    virtual_machines: "{{ lookup('ngine_io.cloudstack.api', 'listVirtualMachines') }}"
+    virtual_machines: "{{ lookup('ablestack.mold.api', 'listVirtualMachines') }}"
 
 - name: List specific Virtual Machines from the API
   set_fact:
-    virtual_machines: "{{ lookup('ngine_io.cloudstack.api', 'listVirtualMachines', query_params={ 'name': 'myvmname' }) }}"
+    virtual_machines: "{{ lookup('ablestack.mold.api', 'listVirtualMachines', query_params={ 'name': 'myvmname' }) }}"
 """
 
 RETURN = """

@@ -1,11 +1,11 @@
 ---
 - name: setup
-  ngine_io.cloudstack.instance_group:
+  ablestack.mold.instance_group:
     name: "{{ cs_resource_prefix }}_ig"
     state: absent
 
 - name: test fail if missing name
-  ngine_io.cloudstack.instance_group:
+  ablestack.mold.instance_group:
   register: ig
   ignore_errors: true
 - name: verify results of fail if missing name
@@ -15,7 +15,7 @@
       - "ig.msg == 'missing required arguments: name'"
 
 - name: test present instance group in check mode
-  ngine_io.cloudstack.instance_group:
+  ablestack.mold.instance_group:
     name: "{{ cs_resource_prefix }}_ig"
   register: ig
   check_mode: true
@@ -25,7 +25,7 @@
       - ig is changed
 
 - name: test present instance group
-  ngine_io.cloudstack.instance_group:
+  ablestack.mold.instance_group:
     name: "{{ cs_resource_prefix }}_ig"
   register: ig
 - name: verify results of create instance group
@@ -35,7 +35,7 @@
       - ig.name == cs_resource_prefix + "_ig"
 
 - name: test present instance group is idempotence
-  ngine_io.cloudstack.instance_group:
+  ablestack.mold.instance_group:
     name: "{{ cs_resource_prefix }}_ig"
   register: ig
 - name: verify results present instance group is idempotence
@@ -45,7 +45,7 @@
       - ig.name == cs_resource_prefix + "_ig"
 
 - name: test absent instance group in check mode
-  ngine_io.cloudstack.instance_group:
+  ablestack.mold.instance_group:
     name: "{{ cs_resource_prefix }}_ig"
     state: absent
   register: ig
@@ -57,7 +57,7 @@
       - ig.name == cs_resource_prefix + "_ig"
 
 - name: test absent instance group
-  ngine_io.cloudstack.instance_group:
+  ablestack.mold.instance_group:
     name: "{{ cs_resource_prefix }}_ig"
     state: absent
   register: ig
@@ -68,7 +68,7 @@
       - ig.name == cs_resource_prefix + "_ig"
 
 - name: test absent instance group is idempotence
-  ngine_io.cloudstack.instance_group:
+  ablestack.mold.instance_group:
     name: "{{ cs_resource_prefix }}_ig"
     state: absent
   register: ig

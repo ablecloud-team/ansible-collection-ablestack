@@ -1,6 +1,6 @@
 ---
 - name: setup template
-  ngine_io.cloudstack.template:
+  ablestack.mold.template:
     name: "ansible-template-test1"
     cross_zones: true
     state: absent
@@ -11,7 +11,7 @@
       - template is successful
 
 - name: test download template in check mode
-  ngine_io.cloudstack.template:
+  ablestack.mold.template:
     name: "ansible-template-test1"
     url: "{{ cs_template_url }}"
     format: "{{ cs_template_format }}"
@@ -26,7 +26,7 @@
       - template is changed
 
 - name: test download template
-  ngine_io.cloudstack.template:
+  ablestack.mold.template:
     name: "ansible-template-test1"
     url: "{{ cs_template_url }}"
     format: "{{ cs_template_format }}"
@@ -43,7 +43,7 @@
       - template.cross_zones == true
 
 - name: test download template idempotence
-  ngine_io.cloudstack.template:
+  ablestack.mold.template:
     name: "ansible-template-test1"
     url: "{{ cs_template_url }}"
     format: "{{ cs_template_format }}"
@@ -60,7 +60,7 @@
       - template.cross_zones == true
 
 - name: test update template in check mode
-  ngine_io.cloudstack.template:
+  ablestack.mold.template:
     name: "ansible-template-test1"
     display_text: "{{ cs_resource_prefix }}-template display_text"
     url: "{{ cs_template_url }}"
@@ -81,7 +81,7 @@
       - template.is_featured == false
 
 - name: test update template
-  ngine_io.cloudstack.template:
+  ablestack.mold.template:
     name: "ansible-template-test1"
     display_text: "{{ cs_resource_prefix }}-template display_text"
     url: "{{ cs_template_url }}"
@@ -101,7 +101,7 @@
       - template.is_featured == true
 
 - name: test update template idempotence
-  ngine_io.cloudstack.template:
+  ablestack.mold.template:
     name: "ansible-template-test1"
     display_text: "{{ cs_resource_prefix }}-template display_text"
     url: "{{ cs_template_url }}"
@@ -121,7 +121,7 @@
       - template.is_featured == true
 
 - name: test remove template in check mode
-  ngine_io.cloudstack.template:
+  ablestack.mold.template:
     name: "ansible-template-test1"
     state: absent
     cross_zones: true
@@ -136,7 +136,7 @@
       - template.cross_zones == true
 
 - name: test remove template
-  ngine_io.cloudstack.template:
+  ablestack.mold.template:
     name: "ansible-template-test1"
     state: absent
     cross_zones: true
@@ -150,7 +150,7 @@
       - template.cross_zones == true
 
 - name: test remove template idempotence
-  ngine_io.cloudstack.template:
+  ablestack.mold.template:
     name: "ansible-template-test1"
     state: absent
     cross_zones: true

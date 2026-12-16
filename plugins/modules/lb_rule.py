@@ -58,7 +58,7 @@ options:
   open_firewall:
     description:
       - Whether the firewall rule for public port should be created, while creating the new rule.
-      - Use M(ngine_io.cloudstack.firewall) for managing firewall rules.
+      - Use M(ablestack.mold.firewall) for managing firewall rules.
     type: bool
     default: false
   cidr:
@@ -113,12 +113,12 @@ options:
       - Name of the VPC.
     type: str
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Create a load balancer rule
-  ngine_io.cloudstack.lb_rule:
+  ablestack.mold.lb_rule:
     name: balance_http
     public_ip: 1.2.3.4
     algorithm: leastconn
@@ -126,7 +126,7 @@ EXAMPLES = """
     private_port: 8080
 
 - name: Update algorithm of an existing load balancer rule
-  ngine_io.cloudstack.lb_rule:
+  ablestack.mold.lb_rule:
     name: balance_http
     public_ip: 1.2.3.4
     algorithm: roundrobin
@@ -134,7 +134,7 @@ EXAMPLES = """
     private_port: 8080
 
 - name: Delete a load balancer rule
-  ngine_io.cloudstack.lb_rule:
+  ablestack.mold.lb_rule:
     name: balance_http
     public_ip: 1.2.3.4
     state: absent

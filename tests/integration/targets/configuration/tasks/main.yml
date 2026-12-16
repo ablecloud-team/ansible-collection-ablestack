@@ -1,6 +1,6 @@
 ---
 - name: test fail if missing name
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
   register: config
   ignore_errors: true
 - name: verify results of fail if missing arguments
@@ -10,7 +10,7 @@
       - "config.msg.startswith('missing required arguments: ')"
 
 - name: test configuration
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
     name: network.loadbalancer.haproxy.stats.visibility
     value: global
   register: config
@@ -20,7 +20,7 @@
       - config is successful
 
 - name: test update configuration string in check mode
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
     name: network.loadbalancer.haproxy.stats.visibility
     value: all
   register: config
@@ -34,7 +34,7 @@
       - config.name == "network.loadbalancer.haproxy.stats.visibility"
 
 - name: test update configuration string
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
     name: network.loadbalancer.haproxy.stats.visibility
     value: all
   register: config
@@ -47,7 +47,7 @@
       - config.name == "network.loadbalancer.haproxy.stats.visibility"
 
 - name: test update configuration string idempotence
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
     name: network.loadbalancer.haproxy.stats.visibility
     value: all
   register: config
@@ -60,7 +60,7 @@
       - config.name == "network.loadbalancer.haproxy.stats.visibility"
 
 - name: test reset configuration string
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
     name: network.loadbalancer.haproxy.stats.visibility
     value: global
   register: config
@@ -73,7 +73,7 @@
       - config.name == "network.loadbalancer.haproxy.stats.visibility"
 
 - name: test configuration
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
     name: vmware.recycle.hung.wokervm
     value: false
   register: config
@@ -83,7 +83,7 @@
       - config is successful
 
 - name: test update configuration bool in check mode
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
     name: vmware.recycle.hung.wokervm
     value: true
   register: config
@@ -97,7 +97,7 @@
       - config.name == "vmware.recycle.hung.wokervm"
 
 - name: test update configuration bool
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
     name: vmware.recycle.hung.wokervm
     value: true
   register: config
@@ -110,7 +110,7 @@
       - config.name == "vmware.recycle.hung.wokervm"
 
 - name: test update configuration bool idempotence
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
     name: vmware.recycle.hung.wokervm
     value: true
   register: config
@@ -123,7 +123,7 @@
       - config.name == "vmware.recycle.hung.wokervm"
 
 - name: test reset configuration bool
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
     name: vmware.recycle.hung.wokervm
     value: false
   register: config
@@ -136,7 +136,7 @@
       - config.name == "vmware.recycle.hung.wokervm"
 
 - name: test configuration
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
     name: agent.load.threshold
     value: 0.7
   register: config
@@ -146,7 +146,7 @@
       - config is successful
 
 - name: test update configuration float in check mode
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
     name: agent.load.threshold
     value: 0.81
   register: config
@@ -160,7 +160,7 @@
       - config.name == "agent.load.threshold"
 
 - name: test update configuration float
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
     name: agent.load.threshold
     value: 0.81
   register: config
@@ -173,7 +173,7 @@
       - config.name == "agent.load.threshold"
 
 - name: test update configuration float idempotence
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
     name: agent.load.threshold
     value: 0.81
   register: config
@@ -186,7 +186,7 @@
       - config.name == "agent.load.threshold"
 
 - name: reset configuration float
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
     name: agent.load.threshold
     value: 0.7
   register: config

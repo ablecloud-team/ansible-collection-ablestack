@@ -1,6 +1,6 @@
 ---
 - name: setup account
-  ngine_io.cloudstack.account:
+  ablestack.mold.account:
     name: "{{ cs_resource_prefix }}_acc"
     username: "{{ cs_resource_prefix }}_acc_username"
     password: "{{ cs_resource_prefix }}_acc_password"
@@ -15,7 +15,7 @@
       - account is successful
 
 - name: setup vpn user absent
-  ngine_io.cloudstack.vpn_user:
+  ablestack.mold.vpn_user:
     username: "{{ cs_resource_prefix }}_vpn_user"
     account: "{{ cs_resource_prefix }}_acc"
     domain: ROOT
@@ -27,7 +27,7 @@
       - vpn_user is successful
 
 - name: test fail if missing username
-  ngine_io.cloudstack.vpn_user:
+  ablestack.mold.vpn_user:
   ignore_errors: true
   register: vpn_user
 - name: verify results of fail if missing username
@@ -37,7 +37,7 @@
       - 'vpn_user.msg == "missing required arguments: username"'
 
 - name: test fail if missing password if state=present
-  ngine_io.cloudstack.vpn_user:
+  ablestack.mold.vpn_user:
     username: "{{ cs_resource_prefix }}_vpn_user"
     account: "{{ cs_resource_prefix }}_acc"
     domain: ROOT
@@ -50,7 +50,7 @@
       - 'vpn_user.msg == "missing required arguments: password"'
 
 - name: test create vpn user in check mode
-  ngine_io.cloudstack.vpn_user:
+  ablestack.mold.vpn_user:
     username: "{{ cs_resource_prefix }}_vpn_user"
     password: "Vpn1-pass"
     account: "{{ cs_resource_prefix }}_acc"
@@ -64,7 +64,7 @@
       - vpn_user is changed
 
 - name: test create vpn user
-  ngine_io.cloudstack.vpn_user:
+  ablestack.mold.vpn_user:
     username: "{{ cs_resource_prefix }}_vpn_user"
     password: "Vpn1-pass"
     account: "{{ cs_resource_prefix }}_acc"
@@ -81,7 +81,7 @@
       - vpn_user.state in ["Add", "Active"]
 
 - name: test create vpn user idempotence
-  ngine_io.cloudstack.vpn_user:
+  ablestack.mold.vpn_user:
     username: "{{ cs_resource_prefix }}_vpn_user"
     password: "Vpn1-pass"
     account: "{{ cs_resource_prefix }}_acc"
@@ -97,7 +97,7 @@
       - vpn_user.domain == "ROOT"
 
 - name: test remove vpn user in check mode
-  ngine_io.cloudstack.vpn_user:
+  ablestack.mold.vpn_user:
     username: "{{ cs_resource_prefix }}_vpn_user"
     account: "{{ cs_resource_prefix }}_acc"
     domain: ROOT
@@ -112,7 +112,7 @@
       - vpn_user.username == cs_resource_prefix + "_vpn_user"
 
 - name: test remove vpn user
-  ngine_io.cloudstack.vpn_user:
+  ablestack.mold.vpn_user:
     username: "{{ cs_resource_prefix }}_vpn_user"
     account: "{{ cs_resource_prefix }}_acc"
     domain: ROOT
@@ -126,7 +126,7 @@
       - vpn_user.username == cs_resource_prefix + "_vpn_user"
 
 - name: test remove vpn user idempotence
-  ngine_io.cloudstack.vpn_user:
+  ablestack.mold.vpn_user:
     username: "{{ cs_resource_prefix }}_vpn_user"
     account: "{{ cs_resource_prefix }}_acc"
     domain: ROOT

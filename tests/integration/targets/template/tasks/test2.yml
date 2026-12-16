@@ -1,6 +1,6 @@
 ---
 - name: setup template first template
-  ngine_io.cloudstack.template:
+  ablestack.mold.template:
     name: ansible-template-test2
     display_text: first template
     state: absent
@@ -13,7 +13,7 @@
       - template is successful
 
 - name: setup template second template
-  ngine_io.cloudstack.template:
+  ablestack.mold.template:
     name: ansible-template-test2
     display_text: second template
     state: absent
@@ -26,7 +26,7 @@
       - template is successful
 
 - name: test register first template
-  ngine_io.cloudstack.template:
+  ablestack.mold.template:
     name: ansible-template-test2
     display_text: first template
     url: "{{ cs_template_url }}"
@@ -45,7 +45,7 @@
       - template_first.cross_zones == true
 
 - name: test register second template
-  ngine_io.cloudstack.template:
+  ablestack.mold.template:
     name: ansible-template-test2
     display_text: second template
     url: "{{ cs_template_url }}"
@@ -65,7 +65,7 @@
       - template_second.id != template_first.id
 
 - name: test multiple template same name absent without find options
-  ngine_io.cloudstack.template:
+  ablestack.mold.template:
     name: ansible-template-test2
     state: absent
     cross_zones: yes
@@ -78,7 +78,7 @@
       - template.msg.startswith('Multiple templates found')
 
 - name: test update second template
-  ngine_io.cloudstack.template:
+  ablestack.mold.template:
     name: ansible-template-test2
     display_text: second template
     url: "{{ cs_template_url }}"
@@ -102,7 +102,7 @@
       - template.is_public == true
 
 - name: test update second template idempotence
-  ngine_io.cloudstack.template:
+  ablestack.mold.template:
     name: ansible-template-test2
     display_text: second template
     url: "{{ cs_template_url }}"
@@ -125,7 +125,7 @@
       - template.is_featured == true
 
 - name: test update second template idempotence 2
-  ngine_io.cloudstack.template:
+  ablestack.mold.template:
     name: ansible-template-test2
     display_text: second template
     url: "{{ cs_template_url }}"
@@ -145,7 +145,7 @@
       - template.id == template_second.id
 
 - name: test delete first template
-  ngine_io.cloudstack.template:
+  ablestack.mold.template:
     name: ansible-template-test2
     display_text: first template
     state: absent
@@ -163,7 +163,7 @@
       - template.is_featured == false
 
 - name: test delete second template
-  ngine_io.cloudstack.template:
+  ablestack.mold.template:
     name: ansible-template-test2
     display_text: second template
     state: absent

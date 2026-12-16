@@ -93,18 +93,18 @@ options:
       - Name of the project the volume is related to.
     type: str
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: ensure a snapshot policy daily at 1h00 UTC
-  ngine_io.cloudstack.volume_snapshot_policy:
+  ablestack.mold.volume_snapshot_policy:
     volume: ROOT-478
     schedule: '00:1'
     max_snaps: 3
 
 - name: ensure a snapshot policy daily at 1h00 UTC on the second DATADISK of VM web-01
-  ngine_io.cloudstack.volume_snapshot_policy:
+  ablestack.mold.volume_snapshot_policy:
     vm: web-01
     volume_type: DATADISK
     device_id: 2
@@ -112,14 +112,14 @@ EXAMPLES = """
     max_snaps: 3
 
 - name: ensure a snapshot policy hourly at minute 5 UTC
-  ngine_io.cloudstack.volume_snapshot_policy:
+  ablestack.mold.volume_snapshot_policy:
     volume: ROOT-478
     schedule: '5'
     interval_type: hourly
     max_snaps: 1
 
 - name: ensure a snapshot policy weekly on Sunday at 05h00, TZ Europe/Zurich
-  ngine_io.cloudstack.volume_snapshot_policy:
+  ablestack.mold.volume_snapshot_policy:
     volume: ROOT-478
     schedule: '00:5:1'
     interval_type: weekly
@@ -127,7 +127,7 @@ EXAMPLES = """
     time_zone: 'Europe/Zurich'
 
 - name: ensure a snapshot policy is absent
-  ngine_io.cloudstack.volume_snapshot_policy:
+  ablestack.mold.volume_snapshot_policy:
     volume: ROOT-478
     interval_type: hourly
     state: absent

@@ -124,12 +124,12 @@ options:
     type: bool
     default: true
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: create a network ACL rule, allow port 80 ingress
-  ngine_io.cloudstack.network_acl_rule:
+  ablestack.mold.network_acl_rule:
     network_acl: web
     rule_position: 1
     vpc: my vpc
@@ -140,7 +140,7 @@ EXAMPLES = """
     cidr: 0.0.0.0/0
 
 - name: create a network ACL rule, deny port range 8000-9000 ingress for 10.20.0.0/16 and 10.22.0.0/16
-  ngine_io.cloudstack.network_acl_rule:
+  ablestack.mold.network_acl_rule:
     network_acl: web
     rule_position: 1
     vpc: my vpc
@@ -154,7 +154,7 @@ EXAMPLES = """
     - 10.22.0.0/16
 
 - name: remove a network ACL rule
-  ngine_io.cloudstack.network_acl_rule:
+  ablestack.mold.network_acl_rule:
     network_acl: web
     rule_position: 1
     vpc: my vpc

@@ -46,17 +46,17 @@ options:
       - Name of the project the security group to be created in.
     type: str
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: create a security group
-  ngine_io.cloudstack.securitygroup:
+  ablestack.mold.securitygroup:
     name: default
     description: default security group
 
 - name: remove a security group
-  ngine_io.cloudstack.securitygroup:
+  ablestack.mold.securitygroup:
     name: default
     state: absent
 """

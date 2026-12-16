@@ -16,7 +16,7 @@ module: lb_internal
 short_description: Manages internal load balancers on Apache CloudStack based clouds.
 description:
     - Create and remove internal (application) load balancers on a VPC tier.
-    - Internal load balancers use a different API family than M(ngine_io.cloudstack.lb_rule),
+    - Internal load balancers use a different API family than M(ablestack.mold.lb_rule),
       which manages public load balancer rules only and can not see or manage internal ones.
     - Existing internal load balancers are matched by name within the network scope.
     - Only I(for_display) can be changed after creation. See the notes below.
@@ -128,7 +128,7 @@ notes:
   - I(force=true) only acts when an option actually differs, so it stays idempotent and can
     safely be driven by a playbook variable.
   - Recreating drops every member assigned to the load balancer. Re-apply them with
-    M(ngine_io.cloudstack.lb_internal_member) afterwards.
+    M(ablestack.mold.lb_internal_member) afterwards.
   - Recreating keeps the source IP address of the existing load balancer, so the address
     stays stable across a recreate. Give I(source_ip) to move it to a different address.
   - The API returns C(fordisplay) to admin accounts only. When running as a regular user,
@@ -139,12 +139,12 @@ notes:
   - Members are managed separately and are not in the scope of this module. They can be
     assigned using the C(assignToLoadBalancerRule) API.
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Ensure an internal load balancer is present
-  ngine_io.cloudstack.lb_internal:
+  ablestack.mold.lb_internal:
     name: web-ilb
     vpc: my-vpc
     network: web-tier
@@ -154,7 +154,7 @@ EXAMPLES = """
     algorithm: roundrobin
 
 - name: Ensure an internal load balancer with a fixed source IP
-  ngine_io.cloudstack.lb_internal:
+  ablestack.mold.lb_internal:
     name: web-ilb
     vpc: my-vpc
     network: web-tier
@@ -164,7 +164,7 @@ EXAMPLES = """
     source_ip: 10.10.1.100
 
 - name: Ensure an internal load balancer, recreating it if an immutable option changed
-  ngine_io.cloudstack.lb_internal:
+  ablestack.mold.lb_internal:
     name: web-ilb
     vpc: my-vpc
     network: web-tier
@@ -174,7 +174,7 @@ EXAMPLES = """
     force: true
 
 - name: Ensure an internal load balancer is absent
-  ngine_io.cloudstack.lb_internal:
+  ablestack.mold.lb_internal:
     name: web-ilb
     vpc: my-vpc
     network: web-tier

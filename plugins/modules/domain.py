@@ -46,22 +46,22 @@ options:
     type: bool
     default: true
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Create a domain
-  ngine_io.cloudstack.domain:
+  ablestack.mold.domain:
     path: ROOT/customers
     network_domain: customers.example.com
 
 - name: Create another subdomain
-  ngine_io.cloudstack.domain:
+  ablestack.mold.domain:
     path: ROOT/customers/xy
     network_domain: xy.customers.example.com
 
 - name: Remove a domain
-  ngine_io.cloudstack.domain:
+  ablestack.mold.domain:
     path: ROOT/customers/xy
     state: absent
 """

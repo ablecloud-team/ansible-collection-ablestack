@@ -41,18 +41,18 @@ options:
     default: present
     choices: [ present, absent ]
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: create a region
-  ngine_io.cloudstack.region:
+  ablestack.mold.region:
     id: 2
     name: geneva
     endpoint: https://cloud.gva.example.com
 
 - name: remove a region with ID 2
-  ngine_io.cloudstack.region:
+  ablestack.mold.region:
     id: 2
     state: absent
 """

@@ -1,6 +1,6 @@
 ---
 - name: test configuration storage
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
     name: storage.overprovisioning.factor
     storage: "{{ test_cs_configuration_storage }}"
     value: 2.0
@@ -11,7 +11,7 @@
       - config is successful
 
 - name: test update configuration storage in check mode
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
     name: storage.overprovisioning.factor
     storage: "{{ test_cs_configuration_storage }}"
     value: 3.0
@@ -28,7 +28,7 @@
       - config.storage == test_cs_configuration_storage
 
 - name: test update configuration storage
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
     name: storage.overprovisioning.factor
     storage: "{{ test_cs_configuration_storage }}"
     value: 3.0
@@ -44,7 +44,7 @@
       - config.storage == test_cs_configuration_storage
 
 - name: test update configuration storage idempotence
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
     name: storage.overprovisioning.factor
     storage: "{{ test_cs_configuration_storage }}"
     value: 3.0
@@ -60,7 +60,7 @@
       - config.storage == test_cs_configuration_storage
 
 - name: test reset configuration storage
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
     name: storage.overprovisioning.factor
     storage: "{{ test_cs_configuration_storage }}"
     value: 2.0

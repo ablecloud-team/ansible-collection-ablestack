@@ -74,26 +74,26 @@ options:
     elements: dict
     aliases: [ tag ]
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Create a VM snapshot of disk and memory before an upgrade
-  ngine_io.cloudstack.instance_snapshot:
+  ablestack.mold.instance_snapshot:
     name: Snapshot before upgrade
     vm: web-01
     zone: zone01
     snapshot_memory: true
 
 - name: Revert a VM to a snapshot after a failed upgrade
-  ngine_io.cloudstack.instance_snapshot:
+  ablestack.mold.instance_snapshot:
     name: Snapshot before upgrade
     vm: web-01
     zone: zone01
     state: revert
 
 - name: Remove a VM snapshot after successful upgrade
-  ngine_io.cloudstack.instance_snapshot:
+  ablestack.mold.instance_snapshot:
     name: Snapshot before upgrade
     vm: web-01
     zone: zone01

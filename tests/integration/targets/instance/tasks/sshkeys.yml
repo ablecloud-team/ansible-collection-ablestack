@@ -1,6 +1,6 @@
 ---
 - name: test update instance ssh key non existent
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-sshkey"
     zone: "{{ cs_common_zone_basic }}"
     ssh_key: "{{ cs_resource_prefix }}-sshkey-does-not-exist"
@@ -15,7 +15,7 @@
       - '"Not all specified keyparis exist" in instance.msg'
 
 - name: test create instance without keypair in check mode
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-sshkey"
     zone: "{{ cs_common_zone_basic }}"
     template: "{{ test_cs_instance_template }}"
@@ -28,7 +28,7 @@
       - instance is changed
 
 - name: test create instance without keypair
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-sshkey"
     zone: "{{ cs_common_zone_basic }}"
     template: "{{ test_cs_instance_template }}"
@@ -41,7 +41,7 @@
       - not instance.ssh_keys
 
 - name: test create instance without keypair idempotence
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-sshkey"
     zone: "{{ cs_common_zone_basic }}"
     template: "{{ test_cs_instance_template }}"
@@ -54,7 +54,7 @@
       - not instance.ssh_keys
 
 - name: setup ssh key2
-  ngine_io.cloudstack.ssh_key:
+  ablestack.mold.ssh_key:
     name: "{{ cs_resource_prefix }}-sshkey2"
   register: sshkey
 - name: verify setup ssh key2
@@ -63,7 +63,7 @@
       - sshkey is successful
 
 - name: test update instance ssh key2 in check mode
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-sshkey"
     zone: "{{ cs_common_zone_basic }}"
     ssh_key: "{{ cs_resource_prefix }}-sshkey2"
@@ -77,7 +77,7 @@
       - not instance.ssh_keys
 
 - name: test update instance ssh key2
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-sshkey"
     zone: "{{ cs_common_zone_basic }}"
     ssh_key: "{{ cs_resource_prefix }}-sshkey2"
@@ -90,7 +90,7 @@
       - 'cs_resource_prefix + "-sshkey2" in instance.ssh_keys'
 
 - name: test update instance ssh key2 idempotence
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-sshkey"
     zone: "{{ cs_common_zone_basic }}"
     ssh_key: "{{ cs_resource_prefix }}-sshkey2"
@@ -103,7 +103,7 @@
       - 'cs_resource_prefix + "-sshkey2" in instance.ssh_keys'
 
 - name: cleanup ssh key2
-  ngine_io.cloudstack.ssh_key:
+  ablestack.mold.ssh_key:
     name: "{{ cs_resource_prefix }}-sshkey2"
     state: absent
   register: sshkey2
@@ -113,7 +113,7 @@
       - sshkey2 is successful
 
 - name: test update instance ssh key2 idempotence2
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-sshkey"
     zone: "{{ cs_common_zone_basic }}"
     ssh_key: "{{ cs_resource_prefix }}-sshkey2"
@@ -126,7 +126,7 @@
       - instance is failed
 
 - name: test update instance ssh key in check mode
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-sshkey"
     zone: "{{ cs_common_zone_basic }}"
     ssh_key: "{{ cs_resource_prefix }}-sshkey"
@@ -140,7 +140,7 @@
       - 'cs_resource_prefix + "-sshkey2" in instance.ssh_keys'
 
 - name: test update instance ssh key
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-sshkey"
     zone: "{{ cs_common_zone_basic }}"
     ssh_key: "{{ cs_resource_prefix }}-sshkey"
@@ -153,7 +153,7 @@
       - 'cs_resource_prefix + "-sshkey" in instance.ssh_keys'
 
 - name: test update instance ssh key idempotence
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-sshkey"
     zone: "{{ cs_common_zone_basic }}"
     ssh_key: "{{ cs_resource_prefix }}-sshkey"
@@ -166,7 +166,7 @@
       - 'cs_resource_prefix + "-sshkey" in instance.ssh_keys'
 
 - name: cleanup expunge instance
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-sshkey"
     zone: "{{ cs_common_zone_basic }}"
     state: expunged

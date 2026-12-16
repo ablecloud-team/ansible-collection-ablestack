@@ -1,6 +1,6 @@
 ---
 - name: test add tags to instance in check mode
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     template: "{{ test_cs_instance_template }}"
@@ -19,7 +19,7 @@
       - not instance.tags
 
 - name: test add tags to instance
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     template: "{{ test_cs_instance_template }}"
@@ -41,7 +41,7 @@
       - "instance.tags[1]['value'] in [ cs_resource_prefix + '-value2', cs_resource_prefix + '-value1' ]"
 
 - name: test tags to instance idempotence
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     tags:
@@ -61,7 +61,7 @@
       - "instance.tags[1]['value'] in [ cs_resource_prefix + '-value2', cs_resource_prefix + '-value1' ]"
 
 - name: test change tags of instance in check mode
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     tags:
@@ -82,7 +82,7 @@
       - "instance.tags[1]['value'] in [ cs_resource_prefix + '-value2', cs_resource_prefix + '-value1' ]"
 
 - name: test change tags of instance
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     tags:
@@ -102,7 +102,7 @@
       - "instance.tags[1]['value'] in [ cs_resource_prefix + '-value2', cs_resource_prefix + '-value3' ]"
 
 - name: test not touch tags of instance if no param tags
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
   register: instance
@@ -117,7 +117,7 @@
       - "instance.tags[1]['value'] in [ cs_resource_prefix + '-value2', cs_resource_prefix + '-value3' ]"
 
 - name: test remove tags in check mode
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     tags: []
@@ -130,7 +130,7 @@
       - instance.tags|length != 0
 
 - name: test remove tags
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     tags: []

@@ -69,18 +69,18 @@ options:
     type: bool
     default: true
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Create a static NAT for IP 1.2.3.4 to web01
-  ngine_io.cloudstack.static_nat:
+  ablestack.mold.static_nat:
     ip_address: 1.2.3.4
     zone: zone01
     vm: web01
 
 - name: Remove a static NAT
-  ngine_io.cloudstack.static_nat:
+  ablestack.mold.static_nat:
     ip_address: 1.2.3.4
     zone: zone01
     state: absent

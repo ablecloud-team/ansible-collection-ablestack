@@ -97,12 +97,12 @@ options:
     type: bool
     default: true
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Ensure a private gateway is present on a VPC
-  ngine_io.cloudstack.vpc_private_gateway:
+  ablestack.mold.vpc_private_gateway:
     vpc: my-vpc
     zone: zone01
     ip_address: 10.11.11.2
@@ -111,7 +111,7 @@ EXAMPLES = """
     vlan: "400"
 
 - name: Ensure a private gateway is absent from a VPC
-  ngine_io.cloudstack.vpc_private_gateway:
+  ablestack.mold.vpc_private_gateway:
     vpc: my-vpc
     zone: zone01
     ip_address: 10.11.11.2

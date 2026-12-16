@@ -55,18 +55,18 @@ options:
     type: bool
     default: true
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 
 """
 
 EXAMPLES = """
 - name: Create a affinity group
-  ngine_io.cloudstack.affinity_group:
+  ablestack.mold.affinity_group:
     name: haproxy
     affinity_type: host anti-affinity
 
 - name: Remove a affinity group
-  ngine_io.cloudstack.affinity_group:
+  ablestack.mold.affinity_group:
     name: haproxy
     state: absent
 """

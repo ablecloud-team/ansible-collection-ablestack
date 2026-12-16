@@ -9,21 +9,21 @@ __metaclass__ = type
 
 DOCUMENTATION = """
 name: instance
-short_description: Apache CloudStack instance inventory source
+short_description: ABLESTACK Mold instance inventory source
 author: Rafael del Valle (@rvalle)
 version_added: 2.1.0
 description:
-  - Get inventory hosts from Apache CloudStack
+  - Get inventory hosts from ABLESTACK Mold
   - Allows filtering and grouping inventory hosts.
   - |
-      Uses an YAML configuration file ending with either I(cloudstack-instances.yml) or I(cloudstack-instances.yaml)
+      Uses an YAML configuration file ending with either I(mold-instances.yml) or I(mold-instances.yaml)
       to set parameter values (also see examples).
 options:
   plugin:
     description: Token that ensures this is a source file for the 'instance' plugin.
     type: string
     required: True
-    choices: [ ngine_io.cloudstack.instance ]
+    choices: [ ablestack.mold.instance ]
   hostname:
     description: |
         Field to match the hostname. Note v4_main_ip corresponds to the primary ipv4address of the first nic
@@ -61,15 +61,14 @@ options:
 
 extends_documentation_fragment:
   - constructed
-  - ngine_io.cloudstack.cloudstack
-  - ngine_io.cloudstack.cloudstack_environment
+  - ablestack.mold.cloudstack
+  - ablestack.mold.cloudstack_environment
 """
 
-# TODO: plugin should work as 'cloudstack' only
 EXAMPLES = """
-# inventory_cloudstack.yml file in YAML format
-# Example command line: ansible-inventory --list -i cloudstack-instances.yml
-plugin: ngine_io.cloudstack.instance
+# mold-instances.yml file in YAML format
+# Example command line: ansible-inventory --list -i mold-instances.yml
+plugin: ablestack.mold.instance
 
 # Use the default ip as ansible_host
 hostname: v4_default_ip
@@ -181,7 +180,7 @@ except ImportError:
 class InventoryModule(BaseInventoryPlugin, Constructable):
     """InventoryModule"""
 
-    NAME = "ngine_io.cloudstack.instance"
+    NAME = "ablestack.mold.instance"
 
     def __init__(self):
         super().__init__()
@@ -221,7 +220,7 @@ class InventoryModule(BaseInventoryPlugin, Constructable):
         valid = False
         if super(InventoryModule, self).verify_file(path):
             # base class verifies that file exists and is readable by current user
-            if path.endswith(("cloudstack-instances.yaml", "cloudstack-instances.yml")):
+            if path.endswith(("mold-instances.yaml", "mold-instances.yml", "cloudstack-instances.yaml", "cloudstack-instances.yml")):
                 valid = True
         return valid
 

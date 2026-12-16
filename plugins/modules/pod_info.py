@@ -28,12 +28,12 @@ options:
       - Name of the zone in which the pod belongs to.
     type: str
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Gather information from a pod
-  ngine_io.cloudstack.pod_info:
+  ablestack.mold.pod_info:
     name: pod1
     zone: ch-zrh-ix-01
   register: pod
@@ -43,7 +43,7 @@ EXAMPLES = """
     msg: "{{ pod }}"
 
 - name: Gather information from all pods
-  ngine_io.cloudstack.pod_info:
+  ablestack.mold.pod_info:
   register: pods
 """
 

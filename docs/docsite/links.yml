@@ -4,15 +4,15 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 edit_on_github:
-  repository: ngine_io/cloudstack
-  branch: master
+  repository: ablecloud-team/ansible-collection-ablestack
+  branch: main
   path_prefix: ''
 
 extra_links:
   - description: Submit a bug report
-    url: https://github.com/ngine_io/cloudstack/issues/new
+    url: https://github.com/ablecloud-team/ansible-collection-ablestack/issues/new
   - description: Request a feature
-    url: https://github.com/ngine_io/cloudstack/issues/new
+    url: https://github.com/ablecloud-team/ansible-collection-ablestack/issues/new
 
 communication:
   irc_channels:

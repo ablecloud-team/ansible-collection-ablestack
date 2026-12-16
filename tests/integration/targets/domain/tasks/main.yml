@@ -1,6 +1,6 @@
 ---
 - name: setup
-  ngine_io.cloudstack.domain:
+  ablestack.mold.domain:
     path: "{{ cs_resource_prefix }}_domain"
     state: absent
   register: dom
@@ -10,7 +10,7 @@
       - dom is successful
 
 - name: test fail if missing name
-  ngine_io.cloudstack.domain:
+  ablestack.mold.domain:
   register: dom
   ignore_errors: true
 - name: verify results of fail if missing params
@@ -20,7 +20,7 @@
       - 'dom.msg == "missing required arguments: path"'
 
 - name: test fail if ends with /
-  ngine_io.cloudstack.domain:
+  ablestack.mold.domain:
     path: "{{ cs_resource_prefix }}_domain/"
   register: dom
   ignore_errors: true
@@ -31,7 +31,7 @@
       - dom.msg == "Path '" + cs_resource_prefix + "_domain/' must not end with /"
 
 - name: test create a domain in check mode
-  ngine_io.cloudstack.domain:
+  ablestack.mold.domain:
     path: "{{ cs_resource_prefix }}_domain"
   register: dom
   check_mode: true
@@ -41,7 +41,7 @@
       - dom is changed
 
 - name: test create a domain
-  ngine_io.cloudstack.domain:
+  ablestack.mold.domain:
     path: "{{ cs_resource_prefix }}_domain"
   register: dom
 - name: verify results of test create a domain
@@ -52,7 +52,7 @@
       - dom.name == cs_resource_prefix + "_domain"
 
 - name: test create a domain idempotence
-  ngine_io.cloudstack.domain:
+  ablestack.mold.domain:
     path: "{{ cs_resource_prefix }}_domain"
   register: dom
 - name: verify results of test create a domain idempotence
@@ -63,7 +63,7 @@
       - dom.name == cs_resource_prefix + "_domain"
 
 - name: test create a domain idempotence2
-  ngine_io.cloudstack.domain:
+  ablestack.mold.domain:
     path: "/{{ cs_resource_prefix }}_domain"
   register: dom
 - name: verify results of test create a domain idempotence2
@@ -74,7 +74,7 @@
       - dom.name == cs_resource_prefix + "_domain"
 
 - name: test fail to create a subdomain for inexistent domain
-  ngine_io.cloudstack.domain:
+  ablestack.mold.domain:
     path: ROOT/inexistent/{{ cs_resource_prefix }}_subdomain
   register: dom
   ignore_errors: true
@@ -85,7 +85,7 @@
       - dom.msg == "Parent domain path ROOT/inexistent does not exist"
 
 - name: test create a subdomain in check mode
-  ngine_io.cloudstack.domain:
+  ablestack.mold.domain:
     path: ROOT/{{ cs_resource_prefix }}_domain/{{ cs_resource_prefix }}_subdomain
   register: dom
   check_mode: true
@@ -95,7 +95,7 @@
       - dom is changed
 
 - name: test create a subdomain
-  ngine_io.cloudstack.domain:
+  ablestack.mold.domain:
     path: ROOT/{{ cs_resource_prefix }}_domain/{{ cs_resource_prefix }}_subdomain
   register: dom
 - name: verify results of test create a domain
@@ -106,7 +106,7 @@
       - dom.name == cs_resource_prefix + "_subdomain"
 
 - name: test create a subdomain idempotence
-  ngine_io.cloudstack.domain:
+  ablestack.mold.domain:
     path: ROOT/{{ cs_resource_prefix }}_domain/{{ cs_resource_prefix }}_subdomain
   register: dom
 - name: verify results of test create a subdomain idempotence
@@ -117,7 +117,7 @@
       - dom.name == cs_resource_prefix + "_subdomain"
 
 - name: test update a subdomain in check mode
-  ngine_io.cloudstack.domain:
+  ablestack.mold.domain:
     path: ROOT/{{ cs_resource_prefix }}_domain/{{ cs_resource_prefix }}_subdomain
     network_domain: domain.example.com
   register: dom
@@ -131,7 +131,7 @@
       - dom.name == cs_resource_prefix + "_subdomain"
 
 - name: test update a subdomain
-  ngine_io.cloudstack.domain:
+  ablestack.mold.domain:
     path: ROOT/{{ cs_resource_prefix }}_domain/{{ cs_resource_prefix }}_subdomain
     network_domain: domain.example.com
   register: dom
@@ -144,7 +144,7 @@
       - dom.name == cs_resource_prefix + "_subdomain"
 
 - name: test update a subdomain idempotence
-  ngine_io.cloudstack.domain:
+  ablestack.mold.domain:
     path: ROOT/{{ cs_resource_prefix }}_domain/{{ cs_resource_prefix }}_subdomain
     network_domain: domain.example.com
   register: dom
@@ -157,7 +157,7 @@
       - dom.name == cs_resource_prefix + "_subdomain"
 
 - name: test delete a subdomain in check mode
-  ngine_io.cloudstack.domain:
+  ablestack.mold.domain:
     path: ROOT/{{ cs_resource_prefix }}_domain/{{ cs_resource_prefix }}_subdomain
     state: absent
   register: dom
@@ -170,7 +170,7 @@
       - dom.name == cs_resource_prefix + "_subdomain"
 
 - name: test delete a subdomain
-  ngine_io.cloudstack.domain:
+  ablestack.mold.domain:
     path: ROOT/{{ cs_resource_prefix }}_domain/{{ cs_resource_prefix }}_subdomain
     state: absent
   register: dom
@@ -182,7 +182,7 @@
       - dom.name == cs_resource_prefix + "_subdomain"
 
 - name: test delete a subdomain idempotence
-  ngine_io.cloudstack.domain:
+  ablestack.mold.domain:
     path: ROOT/{{ cs_resource_prefix }}_domain/{{ cs_resource_prefix }}_subdomain
     state: absent
   register: dom
@@ -192,7 +192,7 @@
       - dom is not changed
 
 - name: test create a subdomain 2
-  ngine_io.cloudstack.domain:
+  ablestack.mold.domain:
     path: ROOT/{{ cs_resource_prefix }}_domain/{{ cs_resource_prefix }}_subdomain
   register: dom
 - name: verify results of test create a subdomain 2
@@ -203,7 +203,7 @@
       - dom.name == cs_resource_prefix + "_subdomain"
 
 - name: test delete a domain with clean up in check mode
-  ngine_io.cloudstack.domain:
+  ablestack.mold.domain:
     path: ROOT/{{ cs_resource_prefix }}_domain
     state: absent
     clean_up: true
@@ -217,7 +217,7 @@
       - dom.name == cs_resource_prefix + "_domain"
 
 - name: test delete a domain with clean up
-  ngine_io.cloudstack.domain:
+  ablestack.mold.domain:
     path: ROOT/{{ cs_resource_prefix }}_domain
     state: absent
     clean_up: true
@@ -230,7 +230,7 @@
       - dom.name == cs_resource_prefix + "_domain"
 
 - name: test delete a domain with clean up idempotence
-  ngine_io.cloudstack.domain:
+  ablestack.mold.domain:
     path: ROOT/{{ cs_resource_prefix }}_domain
     state: absent
     clean_up: true

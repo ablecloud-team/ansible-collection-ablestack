@@ -37,7 +37,7 @@ options:
   force:
     description:
       - Activate the VPN gateway if not already activated on I(state=present).
-      - Also see M(ngine_io.cloudstack.vpn_gateway).
+      - Also see M(ablestack.mold.vpn_gateway).
     default: false
     type: bool
   state:
@@ -69,25 +69,25 @@ options:
     default: true
     type: bool
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Create a VPN connection with activated VPN gateway
-  ngine_io.cloudstack.vpn_connection:
+  ablestack.mold.vpn_connection:
     vpn_customer_gateway: my vpn connection
     vpc: my vpc
     zone: zone01
 
 - name: Create a VPN connection and force VPN gateway activation
-  ngine_io.cloudstack.vpn_connection:
+  ablestack.mold.vpn_connection:
     vpn_customer_gateway: my vpn connection
     vpc: my vpc
     zone: zone01
     force: true
 
 - name: Remove a vpn connection
-  ngine_io.cloudstack.vpn_connection:
+  ablestack.mold.vpn_connection:
     vpn_customer_gateway: my vpn connection
     vpc: my vpc
     zone: zone01

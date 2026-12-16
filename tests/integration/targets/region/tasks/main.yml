@@ -1,6 +1,6 @@
 ---
 - name: setup
-  ngine_io.cloudstack.region:
+  ablestack.mold.region:
     id: 2
     state: absent
   register: region
@@ -10,7 +10,7 @@
       - region is successful
 
 - name: test fail if missing params
-  ngine_io.cloudstack.region:
+  ablestack.mold.region:
   register: region
   ignore_errors: true
 - name: verify results of fail if missing name
@@ -20,7 +20,7 @@
       - "region.msg.startswith('missing required arguments: ')"
 
 - name: test create region in check mode
-  ngine_io.cloudstack.region:
+  ablestack.mold.region:
     id: 2
     name: geneva
     endpoint: https://cloud.gva.example.com
@@ -32,7 +32,7 @@
       - region is changed
 
 - name: test create region in check mode
-  ngine_io.cloudstack.region:
+  ablestack.mold.region:
     id: 2
     name: geneva
     endpoint: https://cloud.gva.example.com
@@ -48,7 +48,7 @@
       - region.portable_ip_service_enabled == false
 
 - name: test create region idempotence
-  ngine_io.cloudstack.region:
+  ablestack.mold.region:
     id: 2
     name: geneva
     endpoint: https://cloud.gva.example.com
@@ -64,7 +64,7 @@
       - region.portable_ip_service_enabled == false
 
 - name: test update region in check mode
-  ngine_io.cloudstack.region:
+  ablestack.mold.region:
     id: 2
     name: zuerich
     endpoint: https://cloud.zrh.example.com
@@ -81,7 +81,7 @@
       - region.portable_ip_service_enabled == false
 
 - name: test update region
-  ngine_io.cloudstack.region:
+  ablestack.mold.region:
     id: 2
     name: zuerich
     endpoint: https://cloud.zrh.example.com
@@ -97,7 +97,7 @@
       - region.portable_ip_service_enabled == false
 
 - name: test update region idempotence
-  ngine_io.cloudstack.region:
+  ablestack.mold.region:
     id: 2
     name: zuerich
     endpoint: https://cloud.zrh.example.com
@@ -113,7 +113,7 @@
       - region.portable_ip_service_enabled == false
 
 - name: test remove region in check mdoe
-  ngine_io.cloudstack.region:
+  ablestack.mold.region:
     id: 2
     state: absent
   register: region
@@ -129,7 +129,7 @@
       - region.portable_ip_service_enabled == false
 
 - name: test remove region
-  ngine_io.cloudstack.region:
+  ablestack.mold.region:
     id: 2
     state: absent
   register: region
@@ -144,7 +144,7 @@
       - region.portable_ip_service_enabled == false
 
 - name: test remove region idempotence
-  ngine_io.cloudstack.region:
+  ablestack.mold.region:
     id: 2
     state: absent
   register: region

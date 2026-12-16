@@ -32,12 +32,12 @@ options:
       - Name of the pod in which the cluster belongs to.
     type: str
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Gather information from a cluster
-  ngine_io.cloudstack.cluster_info:
+  ablestack.mold.cluster_info:
     name: kvm-cluster-01
     zone: ch-zrh-ix-01
   register: cluster
@@ -47,7 +47,7 @@ EXAMPLES = """
     msg: "{{ cluster }}"
 
 - name: Gather information from all clusters
-  ngine_io.cloudstack.cluster_info:
+  ablestack.mold.cluster_info:
   register: clusters
 """
 

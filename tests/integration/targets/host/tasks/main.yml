@@ -1,6 +1,6 @@
 ---
 - name: test fail missing params
-  ngine_io.cloudstack.host:
+  ablestack.mold.host:
     zone: "{{ cs_common_zone_basic }}"
   register: host
   ignore_errors: true
@@ -11,7 +11,7 @@
       - 'host.msg == "missing required arguments: name"'
 
 - name: test fail missing params if host is not existent
-  ngine_io.cloudstack.host:
+  ablestack.mold.host:
     name: "{{ cs_resource_prefix }}-simhost"
     zone: "{{ cs_common_zone_basic }}"
   register: host
@@ -23,7 +23,7 @@
       - 'host.msg == "missing required arguments: password, username, hypervisor, pod"'
 
 - name: test create a host in check mode
-  ngine_io.cloudstack.host:
+  ablestack.mold.host:
     name: "{{ cs_resource_prefix }}-simhost"
     zone: "{{ cs_common_zone_basic }}"
     url: "http://sim/c0-basic/h2"
@@ -44,7 +44,7 @@
       - host is changed
 
 - name: test create a host
-  ngine_io.cloudstack.host:
+  ablestack.mold.host:
     name: "{{ cs_resource_prefix }}-simhost"
     zone: "{{ cs_common_zone_basic }}"
     url: "http://sim/c0-basic/h2"
@@ -78,7 +78,7 @@
     host_ip_address: "{{ host.ip_address }}"
 
 - name: test create a host idempotence
-  ngine_io.cloudstack.host:
+  ablestack.mold.host:
     name: "{{ host_hostname }}"
     zone: "{{ cs_common_zone_basic }}"
     url: "http://sim/c0-basic/h2"
@@ -108,7 +108,7 @@
   ignore_errors: true
 
 - name: test update host in check mode
-  ngine_io.cloudstack.host:
+  ablestack.mold.host:
     name: "{{ host_hostname }}"
     zone: "{{ cs_common_zone_basic }}"
     url: "http://sim/c0-basic/h2"
@@ -138,7 +138,7 @@
       - host.host_tags|sort == ['gpu', 'perf']
 
 - name: test update host
-  ngine_io.cloudstack.host:
+  ablestack.mold.host:
     name: "{{ host_hostname }}"
     zone: "{{ cs_common_zone_basic }}"
     url: "http://sim/c0-basic/h2"
@@ -167,7 +167,7 @@
       - host.host_tags|sort == ['gpu', 'perf', 'x2']
 
 - name: test update host idempotence
-  ngine_io.cloudstack.host:
+  ablestack.mold.host:
     name: "{{ host_hostname }}"
     zone: "{{ cs_common_zone_basic }}"
     url: "http://sim/c0-basic/h2"
@@ -199,7 +199,7 @@
 
 # FIXME: Removing by empty list seems to be an issue in the used lib cs underneath, disabled
 - name: test update host remove host_tags
-  ngine_io.cloudstack.host:
+  ablestack.mold.host:
     name: "{{ host_hostname }}"
     zone: "{{ cs_common_zone_basic }}"
     url: "http://sim/c0-basic/h2"
@@ -228,7 +228,7 @@
 
 # FIXME: Removing by empty list seems to be an issue in the used lib cs underneath, disabled
 - name: test update host remove host_tags idempotence
-  ngine_io.cloudstack.host:
+  ablestack.mold.host:
     name: "{{ host_hostname }}"
     zone: "{{ cs_common_zone_basic }}"
     url: "http://sim/c0-basic/h2"
@@ -256,7 +256,7 @@
   when: false
 
 - name: test put host in maintenance in check mode
-  ngine_io.cloudstack.host:
+  ablestack.mold.host:
     name: "{{ host_hostname }}"
     zone: "{{ cs_common_zone_basic }}"
     cluster: C0-basic
@@ -278,7 +278,7 @@
       - host.host_tags|sort == ['gpu', 'perf', 'x2']
 
 - name: test put host in maintenance
-  ngine_io.cloudstack.host:
+  ablestack.mold.host:
     name: "{{ host_hostname }}"
     zone: "{{ cs_common_zone_basic }}"
     cluster: C0-basic
@@ -299,7 +299,7 @@
       - host.host_tags|sort == ['gpu', 'perf', 'x2']
 
 - name: test put host in maintenance idempotence
-  ngine_io.cloudstack.host:
+  ablestack.mold.host:
     name: "{{ host_hostname }}"
     zone: "{{ cs_common_zone_basic }}"
     cluster: C0-basic
@@ -320,7 +320,7 @@
       - host.host_tags|sort == ['gpu', 'perf', 'x2']
 
 - name: test put host out of maintenance in check mode
-  ngine_io.cloudstack.host:
+  ablestack.mold.host:
     name: "{{ host_hostname }}"
     zone: "{{ cs_common_zone_basic }}"
     cluster: C0-basic
@@ -342,7 +342,7 @@
       - host.host_tags|sort == ['gpu', 'perf', 'x2']
 
 - name: test put host out of maintenance
-  ngine_io.cloudstack.host:
+  ablestack.mold.host:
     name: "{{ host_hostname }}"
     zone: "{{ cs_common_zone_basic }}"
     cluster: C0-basic
@@ -363,7 +363,7 @@
       - host.host_tags|sort == ['gpu', 'perf', 'x2']
 
 - name: test put host out of maintenance idempotence
-  ngine_io.cloudstack.host:
+  ablestack.mold.host:
     name: "{{ host_hostname }}"
     zone: "{{ cs_common_zone_basic }}"
     cluster: C0-basic
@@ -384,7 +384,7 @@
       - host.host_tags|sort == ['gpu', 'perf', 'x2']
 
 - name: test remove host in check mode
-  ngine_io.cloudstack.host:
+  ablestack.mold.host:
     name: "{{ host_hostname }}"
     zone: "{{ cs_common_zone_basic }}"
     cluster: C0-basic
@@ -406,7 +406,7 @@
       - host.host_tags|sort == ['gpu', 'perf', 'x2']
 
 - name: test remove host
-  ngine_io.cloudstack.host:
+  ablestack.mold.host:
     name: "{{ host_hostname }}"
     zone: "{{ cs_common_zone_basic }}"
     cluster: C0-basic
@@ -427,7 +427,7 @@
       - host.host_tags|sort == ['gpu', 'perf', 'x2']
 
 - name: test remove host idempotence
-  ngine_io.cloudstack.host:
+  ablestack.mold.host:
     name: "{{ host_hostname }}"
     zone: "{{ cs_common_zone_basic }}"
     cluster: C0-basic

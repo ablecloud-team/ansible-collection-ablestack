@@ -1,19 +1,19 @@
 ---
 - name: setup ssh key
-  ngine_io.cloudstack.ssh_key:
+  ablestack.mold.ssh_key:
     name: "{{ cs_resource_prefix }}-sshkey"
   register: sshkey
 
 - name: setup affinity group
-  ngine_io.cloudstack.affinity_group:
+  ablestack.mold.affinity_group:
     name: "{{ cs_resource_prefix }}-ag"
 
 - name: setup security group
-  ngine_io.cloudstack.security_group:
+  ablestack.mold.security_group:
     name: "{{ cs_resource_prefix }}-sg"
 
 - name: setup instance
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm"
     template: "{{ test_cs_instance_template }}"
     service_offering: "{{ test_cs_instance_offering_1 }}"
@@ -28,7 +28,7 @@
   delay: 5
 
 - name: test instance info in check mode
-  ngine_io.cloudstack.instance_info:
+  ablestack.mold.instance_info:
     name: "{{ cs_resource_prefix }}-vm"
   register: instance_info
   check_mode: true
@@ -46,7 +46,7 @@
       - instance_info.instances[0].host != ""
 
 - name: test instance info
-  ngine_io.cloudstack.instance_info:
+  ablestack.mold.instance_info:
     name: "{{ cs_resource_prefix }}-vm"
   register: instance_info
 - name: verify test instance info
@@ -63,7 +63,7 @@
       - instance_info.instances[0].host != ""
 
 - name: test instance info for all instances
-  ngine_io.cloudstack.instance_info:
+  ablestack.mold.instance_info:
   register: instance_info
 - name: verify test instance info
   assert:
@@ -84,7 +84,7 @@
     host: "{{ instance_info.instances[0]['host']}}"
 
 - name: test instance info for all instances of a host
-  ngine_io.cloudstack.instance_info:
+  ablestack.mold.instance_info:
     host: "{{ host }}"
   register: instance_info
 - name: verify test instance info

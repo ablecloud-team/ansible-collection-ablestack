@@ -50,26 +50,26 @@ options:
     default: present
     choices: [ present, absent ]
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Ensure a VPN user is present for an account
-  ngine_io.cloudstack.vpn_user:
+  ablestack.mold.vpn_user:
     username: johndoe
     password: S3Cur3
     account: developers
     domain: ROOT
 
 - name: Ensure a VPN user is absent for an account
-  ngine_io.cloudstack.vpn_user:
+  ablestack.mold.vpn_user:
     username: johndoe
     account: developers
     domain: ROOT
     state: absent
 
 - name: Ensure a project VPN user is present
-  ngine_io.cloudstack.vpn_user:
+  ablestack.mold.vpn_user:
     username: ci-user
     password: S3Cur3
     project: Production

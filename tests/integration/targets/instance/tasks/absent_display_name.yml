@@ -1,6 +1,6 @@
 ---
 - name: test destroy instance with display_name
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     display_name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     state: absent
@@ -12,7 +12,7 @@
       - instance.state == "Destroyed"
 
 - name: test destroy instance with display_name idempotence
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     display_name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     state: absent
@@ -23,7 +23,7 @@
       - instance is not changed
 
 - name: test recover to stopped state and update a deleted instance with display_name
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     display_name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     service_offering: "{{ test_cs_instance_offering_1 }}"
@@ -37,7 +37,7 @@
       - instance.service_offering == test_cs_instance_offering_1
 
 # force expunge, only works with admin permissions
-- ngine_io.cloudstack.instance:
+- ablestack.mold.instance:
     display_name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     state: expunged

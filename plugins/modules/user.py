@@ -77,12 +77,12 @@ options:
     type: bool
     default: true
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Create an user in domain 'CUSTOMERS'
-  ngine_io.cloudstack.user:
+  ablestack.mold.user:
     account: developers
     username: johndoe
     password: S3Cur3
@@ -92,25 +92,25 @@ EXAMPLES = """
     domain: CUSTOMERS
 
 - name: Lock an existing user in domain 'CUSTOMERS'
-  ngine_io.cloudstack.user:
+  ablestack.mold.user:
     username: johndoe
     domain: CUSTOMERS
     state: locked
 
 - name: Disable an existing user in domain 'CUSTOMERS'
-  ngine_io.cloudstack.user:
+  ablestack.mold.user:
     username: johndoe
     domain: CUSTOMERS
     state: disabled
 
 - name: Enable/unlock an existing user in domain 'CUSTOMERS'
-  ngine_io.cloudstack.user:
+  ablestack.mold.user:
     username: johndoe
     domain: CUSTOMERS
     state: enabled
 
 - name: Remove an user in domain 'CUSTOMERS'
-  ngine_io.cloudstack.user:
+  ablestack.mold.user:
     name: customer_xy
     domain: CUSTOMERS
     state: absent

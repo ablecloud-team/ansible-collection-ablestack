@@ -1,6 +1,6 @@
 ---
 - name: setup vpc
-  ngine_io.cloudstack.vpc:
+  ablestack.mold.vpc:
     name: "{{ cs_resource_prefix }}_vpc"
     display_text: "{{ cs_resource_prefix }}_display_text"
     cidr: 10.10.0.0/16
@@ -13,7 +13,7 @@
       - vpc is successful
 
 - name: setup vpc tier with internal lb support
-  ngine_io.cloudstack.network:
+  ablestack.mold.network:
     name: "{{ cs_resource_prefix }}_tier"
     vpc: "{{ cs_resource_prefix }}_vpc"
     network_offering: "{{ cs_lb_internal_network_offering }}"
@@ -27,7 +27,7 @@
       - tier is successful
 
 - name: setup internal lb absent
-  ngine_io.cloudstack.lb_internal:
+  ablestack.mold.lb_internal:
     name: "{{ cs_resource_prefix }}_lb"
     vpc: "{{ cs_resource_prefix }}_vpc"
     network: "{{ cs_resource_prefix }}_tier"
@@ -40,7 +40,7 @@
       - lb_internal is successful
 
 - name: test fail missing required args for internal lb
-  ngine_io.cloudstack.lb_internal:
+  ablestack.mold.lb_internal:
   ignore_errors: true
   register: lb_internal
 - name: verify test fail missing required args for internal lb
@@ -50,7 +50,7 @@
       - "lb_internal.msg.startswith('missing required arguments: ')"
 
 - name: test fail missing create params for internal lb
-  ngine_io.cloudstack.lb_internal:
+  ablestack.mold.lb_internal:
     name: "{{ cs_resource_prefix }}_lb"
     vpc: "{{ cs_resource_prefix }}_vpc"
     network: "{{ cs_resource_prefix }}_tier"
@@ -64,7 +64,7 @@
       - 'lb_internal.msg == "state is present but all of the following are missing: source_port, instance_port"'
 
 - name: test create internal lb in check mode
-  ngine_io.cloudstack.lb_internal:
+  ablestack.mold.lb_internal:
     name: "{{ cs_resource_prefix }}_lb"
     vpc: "{{ cs_resource_prefix }}_vpc"
     network: "{{ cs_resource_prefix }}_tier"
@@ -80,7 +80,7 @@
       - lb_internal is changed
 
 - name: verify internal lb was not created in check mode
-  ngine_io.cloudstack.lb_internal:
+  ablestack.mold.lb_internal:
     name: "{{ cs_resource_prefix }}_lb"
     vpc: "{{ cs_resource_prefix }}_vpc"
     network: "{{ cs_resource_prefix }}_tier"
@@ -93,7 +93,7 @@
       - lb_internal is not changed
 
 - name: test create internal lb
-  ngine_io.cloudstack.lb_internal:
+  ablestack.mold.lb_internal:
     name: "{{ cs_resource_prefix }}_lb"
     vpc: "{{ cs_resource_prefix }}_vpc"
     network: "{{ cs_resource_prefix }}_tier"
@@ -114,7 +114,7 @@
       - lb_internal.network_id == tier.id
 
 - name: test create internal lb idempotence
-  ngine_io.cloudstack.lb_internal:
+  ablestack.mold.lb_internal:
     name: "{{ cs_resource_prefix }}_lb"
     vpc: "{{ cs_resource_prefix }}_vpc"
     network: "{{ cs_resource_prefix }}_tier"
@@ -133,7 +133,7 @@
       - lb_internal_idem.algorithm == "roundrobin"
 
 - name: test internal lb omitting algorithm is not a diff
-  ngine_io.cloudstack.lb_internal:
+  ablestack.mold.lb_internal:
     name: "{{ cs_resource_prefix }}_lb"
     vpc: "{{ cs_resource_prefix }}_vpc"
     network: "{{ cs_resource_prefix }}_tier"
@@ -149,7 +149,7 @@
       - lb_internal_no_algo.algorithm == "roundrobin"
 
 - name: test internal lb omitting algorithm does not recreate even with force
-  ngine_io.cloudstack.lb_internal:
+  ablestack.mold.lb_internal:
     name: "{{ cs_resource_prefix }}_lb"
     vpc: "{{ cs_resource_prefix }}_vpc"
     network: "{{ cs_resource_prefix }}_tier"
@@ -166,7 +166,7 @@
       - lb_internal_no_algo_force.algorithm == "roundrobin"
 
 - name: test internal lb warns on immutable option change
-  ngine_io.cloudstack.lb_internal:
+  ablestack.mold.lb_internal:
     name: "{{ cs_resource_prefix }}_lb"
     vpc: "{{ cs_resource_prefix }}_vpc"
     network: "{{ cs_resource_prefix }}_tier"
@@ -186,7 +186,7 @@
       - "'instance_port' not in (lb_internal_drift.warnings | default([]) | join(' '))"
 
 - name: verify internal lb is untouched after the immutable option warning
-  ngine_io.cloudstack.lb_internal:
+  ablestack.mold.lb_internal:
     name: "{{ cs_resource_prefix }}_lb"
     vpc: "{{ cs_resource_prefix }}_vpc"
     network: "{{ cs_resource_prefix }}_tier"
@@ -202,7 +202,7 @@
       - lb_internal_survived.id == lb_internal.id
 
 - name: test update internal lb for_display
-  ngine_io.cloudstack.lb_internal:
+  ablestack.mold.lb_internal:
     name: "{{ cs_resource_prefix }}_lb"
     vpc: "{{ cs_resource_prefix }}_vpc"
     network: "{{ cs_resource_prefix }}_tier"
@@ -219,7 +219,7 @@
       - lb_internal_display.id == lb_internal.id
 
 - name: test update internal lb for_display idempotence
-  ngine_io.cloudstack.lb_internal:
+  ablestack.mold.lb_internal:
     name: "{{ cs_resource_prefix }}_lb"
     vpc: "{{ cs_resource_prefix }}_vpc"
     network: "{{ cs_resource_prefix }}_tier"
@@ -235,7 +235,7 @@
       - lb_internal_display_idem is not changed
 
 - name: test internal lb force recreate in check mode
-  ngine_io.cloudstack.lb_internal:
+  ablestack.mold.lb_internal:
     name: "{{ cs_resource_prefix }}_lb"
     vpc: "{{ cs_resource_prefix }}_vpc"
     network: "{{ cs_resource_prefix }}_tier"
@@ -254,7 +254,7 @@
       - lb_internal_force.source_port == 80
 
 - name: test internal lb force recreate
-  ngine_io.cloudstack.lb_internal:
+  ablestack.mold.lb_internal:
     name: "{{ cs_resource_prefix }}_lb"
     vpc: "{{ cs_resource_prefix }}_vpc"
     network: "{{ cs_resource_prefix }}_tier"
@@ -275,7 +275,7 @@
       - lb_internal_force.source_ip == lb_internal.source_ip
 
 - name: test internal lb force recreate idempotence
-  ngine_io.cloudstack.lb_internal:
+  ablestack.mold.lb_internal:
     name: "{{ cs_resource_prefix }}_lb"
     vpc: "{{ cs_resource_prefix }}_vpc"
     network: "{{ cs_resource_prefix }}_tier"
@@ -292,7 +292,7 @@
       - lb_internal_force_idem.id == lb_internal_force.id
 
 - name: test absent internal lb in check mode
-  ngine_io.cloudstack.lb_internal:
+  ablestack.mold.lb_internal:
     name: "{{ cs_resource_prefix }}_lb"
     vpc: "{{ cs_resource_prefix }}_vpc"
     network: "{{ cs_resource_prefix }}_tier"
@@ -306,7 +306,7 @@
       - lb_internal is changed
 
 - name: test absent internal lb
-  ngine_io.cloudstack.lb_internal:
+  ablestack.mold.lb_internal:
     name: "{{ cs_resource_prefix }}_lb"
     vpc: "{{ cs_resource_prefix }}_vpc"
     network: "{{ cs_resource_prefix }}_tier"
@@ -319,7 +319,7 @@
       - lb_internal is changed
 
 - name: test absent internal lb idempotence
-  ngine_io.cloudstack.lb_internal:
+  ablestack.mold.lb_internal:
     name: "{{ cs_resource_prefix }}_lb"
     vpc: "{{ cs_resource_prefix }}_vpc"
     network: "{{ cs_resource_prefix }}_tier"
@@ -332,7 +332,7 @@
       - lb_internal is not changed
 
 - name: cleanup vpc tier
-  ngine_io.cloudstack.network:
+  ablestack.mold.network:
     name: "{{ cs_resource_prefix }}_tier"
     vpc: "{{ cs_resource_prefix }}_vpc"
     zone: "{{ cs_common_zone_adv }}"
@@ -344,7 +344,7 @@
       - tier is successful
 
 - name: cleanup vpc
-  ngine_io.cloudstack.vpc:
+  ablestack.mold.vpc:
     name: "{{ cs_resource_prefix }}_vpc"
     zone: "{{ cs_common_zone_adv }}"
     state: absent

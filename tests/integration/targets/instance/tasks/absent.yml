@@ -1,6 +1,6 @@
 ---
 - name: test destroy instance in check mode
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     state: absent
@@ -13,7 +13,7 @@
       - instance.state != "Destroyed"
 
 - name: test destroy instance
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     state: absent
@@ -25,7 +25,7 @@
       - instance.state == "Destroyed"
 
 - name: test destroy instance idempotence
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     state: absent
@@ -36,7 +36,7 @@
       - instance is not changed
 
 - name: test recover to stopped state and update a deleted instance in check mode
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     service_offering: "{{ test_cs_instance_offering_1 }}"
@@ -49,7 +49,7 @@
       - instance is changed
 
 - name: test recover to stopped state and update a deleted instance
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     service_offering: "{{ test_cs_instance_offering_1 }}"
@@ -63,7 +63,7 @@
       - instance.service_offering == test_cs_instance_offering_1
 
 - name: test recover to stopped state and update a deleted instance idempotence
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     service_offering: "{{ test_cs_instance_offering_1 }}"
@@ -77,7 +77,7 @@
       - instance.service_offering == test_cs_instance_offering_1
 
 - name: test expunge instance in check mode
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     state: expunged
@@ -91,7 +91,7 @@
       - instance.service_offering == test_cs_instance_offering_1
 
 - name: test expunge instance
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     state: expunged
@@ -104,7 +104,7 @@
       - instance.service_offering == test_cs_instance_offering_1
 
 - name: test expunge instance idempotence
-  ngine_io.cloudstack.instance:
+  ablestack.mold.instance:
     name: "{{ cs_resource_prefix }}-vm-{{ instance_number }}"
     zone: "{{ cs_common_zone_basic }}"
     state: expunged

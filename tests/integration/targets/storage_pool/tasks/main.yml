@@ -1,6 +1,6 @@
 ---
 - name: setup host is present
-  ngine_io.cloudstack.host:
+  ablestack.mold.host:
     name: sim
     url: "http://sim/c0-basic/h2"
     cluster: C0-adv
@@ -17,7 +17,7 @@
       - host is successful
 
 - name: setup storage pool is absent
-  ngine_io.cloudstack.storage_pool:
+  ablestack.mold.storage_pool:
     name: "storage_pool_adv"
     zone: "{{ cs_common_zone_adv }}"
     state: absent
@@ -28,7 +28,7 @@
       - sp is successful
 
 - name: test fail if missing params
-  ngine_io.cloudstack.storage_pool:
+  ablestack.mold.storage_pool:
   register: sp
   ignore_errors: true
 - name: verify results of fail if missing params
@@ -38,7 +38,7 @@
       - "sp.msg == 'missing required arguments: name, zone'"
 
 - name: test fail if provider unknown
-  ngine_io.cloudstack.storage_pool:
+  ablestack.mold.storage_pool:
     name: "storage_pool_adv"
     zone: "{{ cs_common_zone_adv }}"
     storage_url: rbd://admin:SECRET@ceph-mons.domain/poolname
@@ -55,7 +55,7 @@
       - "sp.msg == 'Storage provider DNE not found'"
 
 - name: test fail if cluster unknown
-  ngine_io.cloudstack.storage_pool:
+  ablestack.mold.storage_pool:
     name: "storage_pool_adv"
     zone: "{{ cs_common_zone_adv }}"
     storage_url: rbd://admin:SECRET@ceph-mons.domain/poolname
@@ -71,7 +71,7 @@
       - "sp.msg == 'Cluster DNE not found'"
 
 - name: test fail if pod unknown
-  ngine_io.cloudstack.storage_pool:
+  ablestack.mold.storage_pool:
     name: "storage_pool_adv"
     zone: "{{ cs_common_zone_adv }}"
     storage_url: rbd://admin:SECRET@ceph-mons.domain/poolname
@@ -87,7 +87,7 @@
       - "'Pod DNE not found' in sp.msg"
 
 - name: create storage pool in check mode
-  ngine_io.cloudstack.storage_pool:
+  ablestack.mold.storage_pool:
     name: "storage_pool_adv"
     zone: "{{ cs_common_zone_adv }}"
     storage_url: rbd://admin:SECRET@ceph-mons.domain/poolname
@@ -103,7 +103,7 @@
       - sp is changed
 
 - name: create storage pool
-  ngine_io.cloudstack.storage_pool:
+  ablestack.mold.storage_pool:
     name: "storage_pool_adv"
     zone: "{{ cs_common_zone_adv }}"
     storage_url: rbd://admin:SECRET@ceph-mons.domain/poolname
@@ -121,7 +121,7 @@
       - sp.storage_url == "RBD://ceph-mons.domain/poolname"
 
 - name: create storage pool idempotence
-  ngine_io.cloudstack.storage_pool:
+  ablestack.mold.storage_pool:
     name: "storage_pool_adv"
     zone: "{{ cs_common_zone_adv }}"
     storage_url: rbd://admin:SECRET@ceph-mons.domain/poolname
@@ -138,7 +138,7 @@
       - sp.storage_url == "RBD://ceph-mons.domain/poolname"
 
 - name: disable storage pool in check mode
-  ngine_io.cloudstack.storage_pool:
+  ablestack.mold.storage_pool:
     name: "storage_pool_adv"
     zone: "{{ cs_common_zone_adv }}"
     storage_url: rbd://admin:SECRET@ceph-mons.domain/poolname
@@ -158,7 +158,7 @@
       - sp.storage_url == "RBD://ceph-mons.domain/poolname"
 
 - name: disable storage pool
-  ngine_io.cloudstack.storage_pool:
+  ablestack.mold.storage_pool:
     name: "storage_pool_adv"
     zone: "{{ cs_common_zone_adv }}"
     storage_url: rbd://admin:SECRET@ceph-mons.domain/poolname
@@ -178,7 +178,7 @@
       - sp.storage_url == "RBD://ceph-mons.domain/poolname"
 
 - name: disable storage pool idempotence
-  ngine_io.cloudstack.storage_pool:
+  ablestack.mold.storage_pool:
     name: "storage_pool_adv"
     zone: "{{ cs_common_zone_adv }}"
     storage_url: rbd://admin:SECRET@ceph-mons.domain/poolname
@@ -198,7 +198,7 @@
       - sp.storage_url == "RBD://ceph-mons.domain/poolname"
 
 - name: update while storage pool disabled in check mode
-  ngine_io.cloudstack.storage_pool:
+  ablestack.mold.storage_pool:
     name: "storage_pool_adv"
     zone: "{{ cs_common_zone_adv }}"
     storage_url: rbd://admin:SECRET@ceph-mons.domain/poolname
@@ -222,7 +222,7 @@
       - sp.storage_url == "RBD://ceph-mons.domain/poolname"
 
 - name: update while storage pool disabled
-  ngine_io.cloudstack.storage_pool:
+  ablestack.mold.storage_pool:
     name: "storage_pool_adv"
     zone: "{{ cs_common_zone_adv }}"
     storage_url: rbd://admin:SECRET@ceph-mons.domain/poolname
@@ -245,7 +245,7 @@
       - sp.storage_url == "RBD://ceph-mons.domain/poolname"
 
 - name: update while storage pool disabled idempotence
-  ngine_io.cloudstack.storage_pool:
+  ablestack.mold.storage_pool:
     name: "storage_pool_adv"
     zone: "{{ cs_common_zone_adv }}"
     storage_url: rbd://admin:SECRET@ceph-mons.domain/poolname
@@ -268,7 +268,7 @@
       - sp.storage_url == "RBD://ceph-mons.domain/poolname"
 
 - name: put storage in maintenance pool in check mode
-  ngine_io.cloudstack.storage_pool:
+  ablestack.mold.storage_pool:
     name: "storage_pool_adv"
     zone: "{{ cs_common_zone_adv }}"
     storage_url: rbd://admin:SECRET@ceph-mons.domain/poolname
@@ -289,7 +289,7 @@
       - sp.storage_url == "RBD://ceph-mons.domain/poolname"
 
 - name: put storage in maintenance pool
-  ngine_io.cloudstack.storage_pool:
+  ablestack.mold.storage_pool:
     name: "storage_pool_adv"
     zone: "{{ cs_common_zone_adv }}"
     storage_url: rbd://admin:SECRET@ceph-mons.domain/poolname
@@ -309,7 +309,7 @@
       - sp.storage_url == "RBD://ceph-mons.domain/poolname"
 
 - name: put storage in maintenance pool idempotence
-  ngine_io.cloudstack.storage_pool:
+  ablestack.mold.storage_pool:
     name: "storage_pool_adv"
     zone: "{{ cs_common_zone_adv }}"
     storage_url: rbd://admin:SECRET@ceph-mons.domain/poolname
@@ -329,7 +329,7 @@
       - sp.storage_url == "RBD://ceph-mons.domain/poolname"
 
 - name: update while in maintenance pool
-  ngine_io.cloudstack.storage_pool:
+  ablestack.mold.storage_pool:
     name: "storage_pool_adv"
     zone: "{{ cs_common_zone_adv }}"
     storage_url: rbd://admin:SECRET@ceph-mons.domain/poolname
@@ -350,7 +350,7 @@
       - sp.storage_tags == ['perf']
 
 - name: remove storage pool in check mode
-  ngine_io.cloudstack.storage_pool:
+  ablestack.mold.storage_pool:
     name: "storage_pool_adv"
     zone: "{{ cs_common_zone_adv }}"
     state: absent
@@ -366,7 +366,7 @@
       - sp.storage_url == "RBD://ceph-mons.domain/poolname"
 
 - name: remove storage pool
-  ngine_io.cloudstack.storage_pool:
+  ablestack.mold.storage_pool:
     name: "storage_pool_adv"
     zone: "{{ cs_common_zone_adv }}"
     state: absent
@@ -381,7 +381,7 @@
       - sp.storage_url == "RBD://ceph-mons.domain/poolname"
 
 - name: remove storage pool idempotence
-  ngine_io.cloudstack.storage_pool:
+  ablestack.mold.storage_pool:
     name: "storage_pool_adv"
     zone: "{{ cs_common_zone_adv }}"
     state: absent
@@ -393,7 +393,7 @@
       - sp is not changed
 
 - name: create storage pool in maintenance
-  ngine_io.cloudstack.storage_pool:
+  ablestack.mold.storage_pool:
     name: "storage_pool_adv"
     zone: "{{ cs_common_zone_adv }}"
     storage_url: rbd://admin:SECRET@ceph-mons.domain/poolname
@@ -413,7 +413,7 @@
       - sp.storage_url == "RBD://ceph-mons.domain/poolname"
 
 - name: remove storage pool in maintenance
-  ngine_io.cloudstack.storage_pool:
+  ablestack.mold.storage_pool:
     name: "storage_pool_adv"
     zone: "{{ cs_common_zone_adv }}"
     state: absent
@@ -429,7 +429,7 @@
       - sp.storage_url == "RBD://ceph-mons.domain/poolname"
 
 - name: create storage pool disabled
-  ngine_io.cloudstack.storage_pool:
+  ablestack.mold.storage_pool:
     name: "storage_pool_adv"
     zone: "{{ cs_common_zone_adv }}"
     storage_url: rbd://admin:SECRET@ceph-mons.domain/poolname
@@ -449,7 +449,7 @@
       - sp.storage_url == "RBD://ceph-mons.domain/poolname"
 
 - name: verify remove disabled storag e pool
-  ngine_io.cloudstack.storage_pool:
+  ablestack.mold.storage_pool:
     name: "storage_pool_adv"
     zone: "{{ cs_common_zone_adv }}"
     state: absent

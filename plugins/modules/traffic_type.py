@@ -16,7 +16,7 @@ short_description: Manages traffic types on CloudStack Physical Networks
 description:
  - Add, remove, update Traffic Types associated with CloudStack Physical Networks.
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 author:
  - Patryk Cichy (@PatTheSilent)
 version_added: 0.1.0
@@ -81,20 +81,20 @@ options:
 
 EXAMPLES = """
 - name: add a traffic type
-  ngine_io.cloudstack.traffic_type:
+  ablestack.mold.traffic_type:
     physical_network: public-network
     traffic_type: Guest
     zone: test-zone
 
 - name: update traffic type
-  ngine_io.cloudstack.traffic_type:
+  ablestack.mold.traffic_type:
     physical_network: public-network
     traffic_type: Guest
     kvm_networklabel: cloudbr0
     zone: test-zone
 
 - name: remove traffic type
-  ngine_io.cloudstack.traffic_type:
+  ablestack.mold.traffic_type:
     physical_network: public-network
     traffic_type: Public
     state: absent

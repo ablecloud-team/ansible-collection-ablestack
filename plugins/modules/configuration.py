@@ -51,29 +51,29 @@ options:
       - Ensure the value for corresponding cluster.
     type: str
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Ensure global configuration
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
     name: router.reboot.when.outofband.migrated
     value: false
 
 - name: Ensure zone configuration
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
     name: router.reboot.when.outofband.migrated
     zone: ch-gva-01
     value: true
 
 - name: Ensure storage configuration
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
     name: storage.overprovisioning.factor
     storage: storage01
     value: 2.0
 
 - name: Ensure account configuration
-  ngine_io.cloudstack.configuration:
+  ablestack.mold.configuration:
     name: allow.public.user.templates
     value: false
     account: acme inc

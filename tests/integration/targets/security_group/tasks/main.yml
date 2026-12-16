@@ -1,6 +1,6 @@
 ---
 - name: setup
-  ngine_io.cloudstack.security_group: name={{ cs_resource_prefix }}_sg state=absent
+  ablestack.mold.security_group: name={{ cs_resource_prefix }}_sg state=absent
   register: sg
 - name: verify setup
   assert:
@@ -8,7 +8,7 @@
       - sg is successful
 
 - name: test fail if missing name
-  ngine_io.cloudstack.security_group:
+  ablestack.mold.security_group:
   register: sg
   ignore_errors: true
 - name: verify results of fail if missing name
@@ -18,7 +18,7 @@
       - "sg.msg == 'missing required arguments: name'"
 
 - name: test present security group in check mode
-  ngine_io.cloudstack.security_group: name={{ cs_resource_prefix }}_sg
+  ablestack.mold.security_group: name={{ cs_resource_prefix }}_sg
   register: sg
   check_mode: true
 - name: verify results of create security group in check mode
@@ -28,7 +28,7 @@
       - sg is changed
 
 - name: test present security group
-  ngine_io.cloudstack.security_group: name={{ cs_resource_prefix }}_sg
+  ablestack.mold.security_group: name={{ cs_resource_prefix }}_sg
   register: sg
 - name: verify results of create security group
   assert:
@@ -38,7 +38,7 @@
       - sg.name == cs_resource_prefix + "_sg"
 
 - name: test present security group is idempotence
-  ngine_io.cloudstack.security_group: name={{ cs_resource_prefix }}_sg
+  ablestack.mold.security_group: name={{ cs_resource_prefix }}_sg
   register: sg
 - name: verify results present security group is idempotence
   assert:
@@ -48,7 +48,7 @@
       - sg.name == cs_resource_prefix + "_sg"
 
 - name: test absent security group in check mode
-  ngine_io.cloudstack.security_group: name={{ cs_resource_prefix }}_sg state=absent
+  ablestack.mold.security_group: name={{ cs_resource_prefix }}_sg state=absent
   register: sg
   check_mode: true
 - name: verify results of absent security group in check mode
@@ -59,7 +59,7 @@
       - sg.name == cs_resource_prefix + "_sg"
 
 - name: test absent security group
-  ngine_io.cloudstack.security_group: name={{ cs_resource_prefix }}_sg state=absent
+  ablestack.mold.security_group: name={{ cs_resource_prefix }}_sg state=absent
   register: sg
 - name: verify results of absent security group
   assert:
@@ -69,7 +69,7 @@
       - sg.name == cs_resource_prefix + "_sg"
 
 - name: test absent security group is idempotence
-  ngine_io.cloudstack.security_group: name={{ cs_resource_prefix }}_sg state=absent
+  ablestack.mold.security_group: name={{ cs_resource_prefix }}_sg state=absent
   register: sg
 - name: verify results of absent security group is idempotence
   assert:

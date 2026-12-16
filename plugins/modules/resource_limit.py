@@ -56,18 +56,18 @@ options:
       - Name of the project the resource is related to.
     type: str
 extends_documentation_fragment:
-- ngine_io.cloudstack.cloudstack
+- ablestack.mold.cloudstack
 """
 
 EXAMPLES = """
 - name: Update a resource limit for instances of a domain
-  ngine_io.cloudstack.resource_limit:
+  ablestack.mold.resource_limit:
     type: instance
     limit: 10
     domain: customers
 
 - name: Update a resource limit for instances of an account
-  ngine_io.cloudstack.resource_limit:
+  ablestack.mold.resource_limit:
     type: instance
     limit: 12
     account: moserre
