@@ -46,6 +46,7 @@ action_groups:
     - security_group_rule
     - service_offering
     - ssh_key
+    - ssl_cert
     - static_nat
     - storage_pool
     - template
