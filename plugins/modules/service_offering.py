@@ -420,9 +420,11 @@ class AnsibleCloudStackServiceOffering(AnsibleCloudStack):
             "issystem": self.module.params.get("is_system"),
             "systemvmtype": self.module.params.get("system_vm_type"),
         }
-        service_offerings = self.query_api("listServiceOfferings", **args)
-        if service_offerings:
-            return service_offerings["serviceoffering"][0]
+        offerings = self.query_api("listServiceOfferings", fetch_list=True, **args)
+        matches = [item for item in offerings if item["name"] == args["name"]]
+        if len(matches) > 1:
+            self.fail_json(msg="Multiple service offerings match this name. Specify a narrower domain scope.")
+        return matches[0] if matches else None
 
     def present_service_offering(self):
         service_offering = self.get_service_offering()
