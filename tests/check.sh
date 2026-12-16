@@ -22,7 +22,9 @@ export ANSIBLE_HOME="$work/home" ANSIBLE_COLLECTIONS_PATH="$work/collections" AN
 ansible-galaxy collection install ./ablestack-mold-*.tar.gz --offline -p "$ANSIBLE_COLLECTIONS_PATH"
 ansible-doc -t inventory -j ablestack.mold.instance > inventory.json
 ansible-doc -t lookup -j ablestack.mold.api > lookup.json
-ansible-doc -j $(ansible-doc -l ablestack.mold | awk '{print $1}') > modules.json
+ansible-doc -l ablestack.mold | awk '{print $1}' > module-names
+mapfile -t modules < module-names
+ansible-doc -j "${modules[@]}" > modules.json
 python - "$root" <<'PY'
 import json
 import sys
