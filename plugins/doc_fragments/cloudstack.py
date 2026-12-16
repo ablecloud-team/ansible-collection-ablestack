@@ -16,46 +16,57 @@ options:
   api_key:
     description:
       - API key of the CloudStack API.
-      - If not given, the C(CLOUDSTACK_KEY) env variable is considered.
+      - Defaults to C(MOLD_KEY), then C(CLOUDSTACK_KEY).
     type: str
     required: true
   api_secret:
     description:
       - Secret key of the CloudStack API.
-      - If not set, the C(CLOUDSTACK_SECRET) env variable is considered.
+      - Defaults to C(MOLD_SECRET), then C(CLOUDSTACK_SECRET).
     type: str
     required: true
   api_url:
     description:
       - URL of the CloudStack API e.g. https://cloud.example.com/client/api.
-      - If not given, the C(CLOUDSTACK_ENDPOINT) env variable is considered.
+      - Defaults to C(MOLD_ENDPOINT), then C(CLOUDSTACK_ENDPOINT).
     type: str
     required: true
   api_http_method:
     description:
       - HTTP method used to query the API endpoint.
-      - If not given, the C(CLOUDSTACK_METHOD) env variable is considered.
+      - Defaults to C(MOLD_METHOD), then C(CLOUDSTACK_METHOD).
     type: str
     choices: [ get, post ]
-    default: get
+    default: post
   api_timeout:
     description:
       - HTTP timeout in seconds.
-      - If not given, the C(CLOUDSTACK_TIMEOUT) env variable is considered.
+      - Defaults to C(MOLD_TIMEOUT), then C(CLOUDSTACK_TIMEOUT).
     type: int
     default: 10
+  api_job_timeout:
+    description:
+      - Maximum seconds to wait for each asynchronous job in modules that poll.
+      - Defaults to C(MOLD_JOB_TIMEOUT), then C(CLOUDSTACK_JOB_TIMEOUT).
+    type: int
+    default: 600
+  api_poll_interval:
+    description:
+      - Positive delay in seconds between job status checks.
+      - Defaults to C(MOLD_POLL_INTERVAL), then C(CLOUDSTACK_POLL_INTERVAL).
+    type: int
+    default: 2
   api_verify_ssl_cert:
     description:
       - Verify CA authority cert file.
-      - If not given, the C(CLOUDSTACK_VERIFY) env variable is considered.
+      - Defaults to C(MOLD_VERIFY), then C(CLOUDSTACK_VERIFY).
     type: str
   validate_certs:
     description:
       - If V(false), SSL certificates will not be validated.
-      - If not given, the C(CLOUDSTACK_DANGEROUS_NO_TLS_VERIFY) env variable is considered.
+      - Defaults to C(MOLD_VALIDATE_CERTS), then C(CLOUDSTACK_VALIDATE_CERTS). Certificate validation is enabled by default.
       - This should only be used on personally controlled sites using self-signed certificates.
     type: bool
-    default: true
     version_added: 2.4.0
 requirements:
   - cs >= 3.4.0

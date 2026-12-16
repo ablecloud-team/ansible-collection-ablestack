@@ -188,7 +188,7 @@ options:
     description:
       - Optional data (ASCII) that can be sent to the instance upon a successful deployment.
       - The data will be automatically base64 encoded.
-      - Consider switching to HTTP_POST by using I(CLOUDSTACK_METHOD=post) to increase the HTTP_GET size limit of 2KB to 32 KB.
+      - Use the default POST method to avoid URL length limits.
       - Mutually exclusive with I(user_data_name) option.
     type: str
   user_data_details:

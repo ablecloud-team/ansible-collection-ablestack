@@ -16,19 +16,37 @@ options:
   api_key:
     env:
       - name: CLOUDSTACK_KEY
+      - name: MOLD_KEY
   api_secret:
     env:
       - name: CLOUDSTACK_SECRET
+      - name: MOLD_SECRET
   api_url:
     env:
       - name: CLOUDSTACK_ENDPOINT
+      - name: MOLD_ENDPOINT
   api_http_method:
     env:
       - name: CLOUDSTACK_METHOD
+      - name: MOLD_METHOD
   api_timeout:
     env:
       - name: CLOUDSTACK_TIMEOUT
+      - name: MOLD_TIMEOUT
   api_verify_ssl_cert:
     env:
       - name: CLOUDSTACK_VERIFY
+      - name: MOLD_VERIFY
+  validate_certs:
+    env:
+      - name: CLOUDSTACK_VALIDATE_CERTS
+      - name: MOLD_VALIDATE_CERTS
+  api_job_timeout:
+    env:
+      - name: CLOUDSTACK_JOB_TIMEOUT
+      - name: MOLD_JOB_TIMEOUT
+  api_poll_interval:
+    env:
+      - name: CLOUDSTACK_POLL_INTERVAL
+      - name: MOLD_POLL_INTERVAL
 """

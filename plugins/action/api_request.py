@@ -14,6 +14,8 @@ class ActionModule(ActionBase):
     _PASSTHROUGH_ARGS = frozenset(
         [
             "api_http_method",
+            "api_job_timeout",
+            "api_poll_interval",
             "api_key",
             "api_secret",
             "api_timeout",

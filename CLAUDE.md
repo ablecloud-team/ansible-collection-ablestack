@@ -61,9 +61,9 @@ ansible-galaxy collection build . && ansible-galaxy collection install *.tar.gz 
 - **Async jobs** — `poll_job(job, key)` polls `queryAsyncJobResult`; modules expose a `poll_async` option and only poll when it is true.
 - **Tags** — `ensure_tags(resource, resource_type)` diffs and applies resource tags.
 
-The API credentials argspec is shared: `cs_argument_spec()` + `cs_required_together()` in `main()`, documented via `extends_documentation_fragment: ablestack.mold.cloudstack`. Every credential option has an `env_fallback` (`CLOUDSTACK_KEY`, `CLOUDSTACK_SECRET`, `CLOUDSTACK_ENDPOINT`, `CLOUDSTACK_METHOD`, `CLOUDSTACK_TIMEOUT`, `CLOUDSTACK_VERIFY`, `CLOUDSTACK_DANGEROUS_NO_TLS_VERIFY`).
+The API credentials argspec is shared: `cs_argument_spec()` + `cs_required_together()` in `main()`, documented via `extends_documentation_fragment: ablestack.mold.cloudstack`. Options are resolved at runtime in this order: explicit arguments, MOLD_* variables, CLOUDSTACK_* variables, then defaults.
 
-`plugins/module_utils/cloudstack_api.py` is a **separate, newer** base (`AnsibleCloudStackAPI`, subclasses `AnsibleModule`, reads credentials from `os.getenv` and supports `direct_params` so non-module plugins can use it). It is currently only used by `plugins/lookup/api.py`. Do not confuse the two — new modules follow the `AnsibleCloudStack` pattern.
+`plugins/module_utils/cloudstack_api.py` provides `create_client` and `request` to modules, inventory and lookup plugins. Keep credentials, exception bodies and signed URLs out of results and logs. Use `poll_job` for bounded asynchronous waits.
 
 ### Module shape
 

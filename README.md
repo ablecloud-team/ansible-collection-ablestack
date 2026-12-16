@@ -17,8 +17,12 @@ ansible-galaxy collection install ./ablestack-mold-0.1.0.tar.gz --force
 ansible-doc ablestack.mold.zone_info
 ```
 
-Supply CLOUDSTACK_ENDPOINT, CLOUDSTACK_KEY and CLOUDSTACK_SECRET through
-the runtime environment. Use a trusted HTTPS endpoint. Do not commit credentials.
+Supply `MOLD_ENDPOINT`, `MOLD_KEY` and `MOLD_SECRET` at runtime. Explicit
+options override `MOLD_*` variables, which override their `CLOUDSTACK_*`
+counterparts. POST and TLS certificate validation are the defaults. For a
+private CA, set `MOLD_VERIFY` to the CA bundle file. Review the
+[connection and timeout settings](docs/docsite/rst/guide.rst) before migrating.
+Do not commit credentials.
 
 ```yaml
 - name: List Mold zones

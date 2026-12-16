@@ -165,16 +165,10 @@ instance:
 """
 
 import yaml
-from ansible.module_utils.basic import missing_required_lib
 from ansible.plugins.inventory import AnsibleError, BaseInventoryPlugin, Constructable
 from jinja2 import Template
 
-from ..module_utils.cloudstack import HAS_LIB_CS
-
-try:
-    from cs import CloudStack
-except ImportError:
-    pass
+from ..module_utils.cloudstack_api import MoldError, create_client, request
 
 
 class InventoryModule(BaseInventoryPlugin, Constructable):
@@ -184,36 +178,20 @@ class InventoryModule(BaseInventoryPlugin, Constructable):
 
     def __init__(self):
         super().__init__()
-        if not HAS_LIB_CS:
-            raise AnsibleError(missing_required_lib("cs"))
         self._cs = None
         self._normalization_template = Template(INVENTORY_NORMALIZATION_J2)
 
     def init_cs(self):
-
-        # The configuration logic matches modules specification
-        api_config = {
-            "endpoint": self.get_option("api_url"),
-            "key": self.get_option("api_key"),
-            "secret": self.get_option("api_secret"),
-            "timeout": self.get_option("api_timeout"),
-            "method": self.get_option("api_http_method"),
-            "verify": self.get_option("api_verify_ssl_cert"),
-        }
-
-        self._cs = CloudStack(**api_config)
-
-    @property
-    def cs(self):
-        return self._cs
+        try:
+            self._cs = create_client(self.get_options())
+        except MoldError as exc:
+            raise AnsibleError(str(exc)) from None
 
     def query_api(self, command, **args):
-        res = getattr(self.cs, command)(**args)
-
-        if "errortext" in res:
-            raise AnsibleError(res["errortext"])
-
-        return res
+        try:
+            return request(self._cs, command, **args)
+        except MoldError as exc:
+            raise AnsibleError(str(exc)) from None
 
     def verify_file(self, path):
         """return true/false if this is possibly a valid file for this plugin to consume"""
