@@ -11,6 +11,7 @@ import time
 import requests
 
 from package import check, digest, verify
+from scope import check_scope
 
 REPO = "ablecloud-team/ansible-collection-ablestack"
 GALAXY = "https://galaxy.ansible.com"
@@ -100,7 +101,7 @@ def stage_release(tag, sha, files, already_published):
                 "name": "ablestack.mold " + tag,
                 "draft": True,
                 "target_commitish": sha,
-                "body": f"Install with `ansible-galaxy collection install ablestack.mold:{tag[1:]}`.\n\nSource commit `{sha}`.",
+                "body": (Path("releases") / tag[1:] / "notes.md").read_text().rstrip() + f"\n\nSource commit `{sha}`.",
             },
         )
     check(release["target_commitish"] == sha, "Release belongs to a different source commit")
@@ -116,6 +117,7 @@ def stage_release(tag, sha, files, already_published):
 
 def publish(archive, tag, sha, expected):
     verify(archive, tag, expected)
+    check_scope(archive, tag[1:])
     checksums = archive.with_name("SHA256SUMS")
     check(checksums.read_text() == f"{expected}  {archive.name}\n", "Checksum file mismatch")
     authorize(tag, sha)

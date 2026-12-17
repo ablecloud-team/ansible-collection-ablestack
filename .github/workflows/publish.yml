@@ -81,12 +81,8 @@ jobs:
           CANDIDATE: ${{ needs.package.outputs.tag }}
           PUBLISH_ENABLED: ${{ vars.GALAXY_PUBLISH_ENABLED }}
         run: |
-          export ANSIBLE_COLLECTIONS_PATH="$RUNNER_TEMP/isolated"
-          export ANSIBLE_COLLECTIONS_SCAN_SYS_PATH=false
           echo "$EXPECTED_SHA  $ARCHIVE" | sha256sum --check
-          ansible-galaxy collection install "$ARCHIVE" --offline -p "$ANSIBLE_COLLECTIONS_PATH"
-          ansible-doc ablestack.mold.instance > /dev/null
-          ansible-playbook -i localhost, --syntax-check "$ANSIBLE_COLLECTIONS_PATH/ansible_collections/ablestack/mold/examples/mold/lab.yml"
+          python .github/release/verify_install.py --archive "$ARCHIVE"
           python -m pytest -q .github/release/test_publish.py
           echo "Verified $CANDIDATE SHA-256 $EXPECTED_SHA" >> "$GITHUB_STEP_SUMMARY"
           if [[ "$GITHUB_EVENT_NAME" != push ]]; then
@@ -94,6 +90,16 @@ jobs:
           elif [[ "$GITHUB_REPOSITORY" != ablecloud-team/ansible-collection-ablestack || "$PUBLISH_ENABLED" != true ]]; then
             echo "Publishing disabled. This tag only builds and tests the candidate." >> "$GITHUB_STEP_SUMMARY"
           fi
+
+      - name: Check Galaxy import locally without uploading
+        env:
+          ARCHIVE: ${{ runner.temp }}/candidate/${{ needs.package.outputs.filename }}
+        run: |
+          python -m venv "$RUNNER_TEMP/importer"
+          source "$RUNNER_TEMP/importer/bin/activate"
+          python -m pip install galaxy-importer==0.4.45 ansible-lint==26.11.1 ansible-core==2.21.7 cs==5.2.0
+          cd "$RUNNER_TEMP/candidate"
+          galaxy-importer --fail-on-error "$ARCHIVE"
 
   ci:
     if: github.event_name == 'push'

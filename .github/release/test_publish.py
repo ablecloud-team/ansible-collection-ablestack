@@ -214,3 +214,44 @@ def test_namespace_404_does_not_start_release(remote, monkeypatch):
     with pytest.raises(ValueError, match="404"):
         remote.run()
     assert remote.release is None and not remote.uploads
+
+
+def test_initial_release_scope(bundle):
+    import tarfile
+    from scope import check_scope
+
+    archive, tag = bundle[:2]
+    check_scope(archive, tag[1:])
+    if tag == "v0.1.0":
+        with tarfile.open(archive) as tar:
+            names = set(tar.getnames())
+            assert {Path(n).stem for n in names if n.startswith("plugins/modules/") and n.endswith(".py") and "__init__" not in n} == {
+                "zone_info",
+                "instance",
+                "instance_info",
+            }
+            assert "plugins/inventory/instance.py" in names
+            assert not any(n.startswith(("plugins/action/", "plugins/lookup/", "tests/", ".github/")) for n in names)
+            assert "examples/mold/lab.yml" not in names
+
+
+def test_refuse_extra_release_file(bundle, tmp_path):
+    import tarfile
+    from scope import check_scope
+
+    archive, tag = bundle[:2]
+    candidate = tmp_path / archive.name
+    with tarfile.open(archive) as src, tarfile.open(candidate, "w:gz") as dst:
+        for entry in src:
+            dst.addfile(entry, src.extractfile(entry) if entry.isfile() else None)
+        dst.addfile(tarfile.TarInfo("plugins/modules/unverified.py"))
+    with pytest.raises(ValueError, match="Unexpected release contents"):
+        check_scope(candidate, tag[1:])
+
+
+def test_missing_version_profile_is_not_a_full_build(tmp_path, monkeypatch):
+    from scope import stage
+
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(FileNotFoundError):
+        stage({"version": "1.2.3"}, tmp_path)

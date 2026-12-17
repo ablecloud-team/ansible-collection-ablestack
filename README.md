@@ -6,6 +6,8 @@ Manage VMs, networks, storage, SharedFS and NAS backups with `ablestack.mold`.
 For a first run, install the collection, supply credentials and [list zones](#first-connection).
 The example runs on the controller and needs no SSH access to guests.
 
+**Release scope:** The [0.1.0 Galaxy candidate](releases/0.1.0/README.md) contains only zone_info, instance_info, instance and the dynamic inventory plugin. Building directly from this checkout produces the full development collection. Use separate installation paths for the two builds.
+
 ## Install from source
 
 This is a **development build**. [Galaxy publication](https://github.com/ablecloud-team/ansible-collection-ablestack/issues/18) is pending.
