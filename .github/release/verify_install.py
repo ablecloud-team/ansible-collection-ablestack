@@ -65,7 +65,7 @@ def main():
     version = info["version"]
     tag = "v" + version
     filename = identity(info, tag)
-    _, _, modules = paths(version)
+    modules = paths(version)[2]
     with tempfile.TemporaryDirectory() as tmp:
         base = Path(tmp)
         folder = base / "collections"

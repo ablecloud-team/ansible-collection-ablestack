@@ -220,7 +220,7 @@ def test_initial_release_scope(bundle):
     import tarfile
     from scope import check_scope
 
-    archive, tag, _ = bundle
+    archive, tag = bundle[:2]
     check_scope(archive, tag[1:])
     if tag == "v0.1.0":
         with tarfile.open(archive) as tar:
@@ -239,7 +239,7 @@ def test_refuse_extra_release_file(bundle, tmp_path):
     import tarfile
     from scope import check_scope
 
-    archive, tag, _ = bundle
+    archive, tag = bundle[:2]
     candidate = tmp_path / archive.name
     with tarfile.open(archive) as src, tarfile.open(candidate, "w:gz") as dst:
         for entry in src:

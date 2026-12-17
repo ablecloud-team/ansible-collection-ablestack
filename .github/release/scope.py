@@ -51,7 +51,7 @@ def stage(info, destination):
 
 
 def check_scope(archive, version):
-    _, files, modules = paths(version)
+    files, modules = paths(version)[1:]
     expected = files | {"MANIFEST.json", "FILES.json", "README.md", "README.ko.md", "CHANGELOG.rst", "meta/runtime.yml"}
     with tarfile.open(archive, "r:gz") as bundle:
         members = bundle.getmembers()
