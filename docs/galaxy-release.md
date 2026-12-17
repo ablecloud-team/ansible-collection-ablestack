@@ -21,7 +21,7 @@ python .github/release/package.py --tag v0.1.0 --out "$candidate"
 (cd "$candidate" && sha256sum --check SHA256SUMS)
 ANSIBLE_COLLECTIONS_PATH="$candidate/collections" ansible-galaxy collection install \
   "$candidate"/ablestack-mold-*.tar.gz --offline -p "$candidate/collections"
-python -m pytest -q .github/release/test_publish.py
+python -m pytest -q .github/release
 ```
 
 버전은 galaxy.yml과 정확히 일치하는 vX.Y.Z 형식으로 제한한다. 후보의 파일 순서와 시간 정보를 정규화하고 FILES.json, MANIFEST.json 및 각 파일의 체크섬을 검증한다. 빌드 작업이 올린 단일 Actions 아티팩트의 ID와 SHA-256을 후속 작업에 전달한다. 실제 게시 작업은 재빌드하지 않는다. Actions 보존 기간은 14일이다.
@@ -66,3 +66,7 @@ Actions의 로컬 galaxy-importer 검사는 서버의 실제 Import 결과와 �
 - #3과 #17의 승인·권한·토큰 조건을 완료한 뒤 별도 공개 지시에 따라 태그를 발행한다. [GitHub Releases](https://github.com/ablecloud-team/ansible-collection-ablestack/releases)와 [Galaxy 공개 버전](https://galaxy.ansible.com/api/v3/plugin/ansible/content/published/collections/index/ablestack/mold/versions/0.1.0/)에서 SHA-256과 버전을 대조한다.
 - 해당 릴리스의 소스에서 `python .github/release/verify_install.py --galaxy --live`를 실행한다. 매번 임시 HOME과 별도 컬렉션 경로를 만들고 galaxy.yml 버전만 공개 서버에서 설치한다. 로컬 아카이브로 대체하지 않는다.
 - #18에 릴리스 주소, Galaxy Import 및 버전 주소, 해시, 환경별 설치와 조회 결과를 기록한다. 실제 공개 설치가 완료되기 전에는 이슈를 닫지 않는다.
+
+## 정식 릴리스 준비
+
+[호환성 정책안](compatibility.md)과 [1.0.0 점검표](release-readiness.md)에 모의 설치와 실제 Galaxy 검증을 구분해 기록한다. 개발본의 모듈 수는 정식 공개 범위를 결정하지 않는다.

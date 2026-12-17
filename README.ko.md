@@ -160,6 +160,8 @@ Zone 조회부터 시작해 임시 VM 한 대로 `--check` 결과를 확인하�
 
 ## 개발 및 출처
 
+[호환성 정책안](docs/compatibility.md) · [1.0.0 정식 릴리스 점검표](docs/release-readiness.md)
+
 `ansible-test`를 실행하려면 실제 경로가 `ansible_collections/ablestack/mold`로 끝나는 체크아웃을 사용합니다.
 [기여 가이드](CONTRIBUTING.md) · [마이그레이션과 백업 범위](docs/mold-extensions.md) · [네트워크 제한 사항](docs/network-validation.md)
 
