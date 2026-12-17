@@ -13,6 +13,7 @@ authors:
   - "Mitch Drage <mitch@lsnetworks.com.au>"
 build_ignore:
   - .github
+  - releases
   - .venv
   - tests/output
   - tests/mold

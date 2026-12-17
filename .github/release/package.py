@@ -16,6 +16,8 @@ import tempfile
 
 import yaml
 
+from scope import check_scope, stage
+
 
 def check(condition, message):
     if not condition:
@@ -74,8 +76,12 @@ def build(tag, out):
     out.mkdir(parents=True, exist_ok=True)
     path = out / filename
     with tempfile.TemporaryDirectory() as tmp:
-        subprocess.run(["ansible-galaxy", "collection", "build", "--output-path", tmp], check=True)
+        source = Path(tmp) / "source"
+        source.mkdir()
+        stage(info, source)
+        subprocess.run(["ansible-galaxy", "collection", "build", str(source), "--output-path", tmp], check=True)
         normalize(Path(tmp) / filename, path)
+    check_scope(path, info["version"])
     sha = digest(path.read_bytes())
     verify(path, tag, sha)
     (out / "SHA256SUMS").write_text(f"{sha}  {filename}\n")

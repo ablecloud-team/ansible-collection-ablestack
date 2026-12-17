@@ -6,7 +6,7 @@
 
 | 실행 경로 | 수행 작업 |
 |---|---|
-| main 대상 PR | 일반 CI, 문서 빌드, 후보 패키지 생성, 다운로드·검증·격리 설치, 모의 게시 |
+| main 대상 PR | 일반 CI, 문서 빌드, 후보 패키지 생성, 다운로드·검증·격리 설치, 로컬 Galaxy 가져오기 검사, 모의 게시 |
 | Actions → Galaxy release → Run workflow | 선택한 ref에서 빌드와 모의 게시만 실행. candidate_tag를 비우면 galaxy.yml에서 계산 |
 | 조직 저장소의 v* 태그 push | main 포함 여부 및 버전 확인, 후보 빌드·모의 검사, 재사용 CI와 문서 빌드. 게시 스위치가 true일 때만 환경 승인 단계로 진행 |
 
@@ -41,3 +41,28 @@ python -m pytest -q .github/release/test_publish.py
 - 게시 오류가 발생하면 먼저 Galaxy Imports와 GitHub 초안의 상태를 확인한다. 가져오기가 아직 처리 중이면 기다린다. 기존 태그 실행에서 실패 작업만 재실행하면 보존된 아티팩트를 다시 사용한다. 재실행 시에도 환경 승인이 필요하다.
 - Galaxy에 같은 버전과 해시가 이미 있으면 재업로드를 생략한다. GitHub 초안은 일치하는 파일을 유지하고 누락된 파일만 추가한다. 이미 양쪽에서 확인된 릴리스는 수정하지 않는다. 다른 해시, 다른 대상 커밋, 불완전한 자산은 수동 점검 후 필요 시 새 버전으로 처리한다.
 - 계정 제한이나 토큰 노출이 의심되면 게시 스위치를 false로 바꾸고 진행 중인 배포는 별도로 확인한다. 공개한 버전의 덮어쓰기나 자동 삭제는 수행하지 않는다.
+
+## 0.1.0 최초 공개 후보
+
+[공개 목록](../releases/0.1.0/scope.yml), [영문 안내](../releases/0.1.0/README.md), [한글 안내](../releases/0.1.0/README.ko.md), [릴리스 노트](../releases/0.1.0/notes.md)를 기준으로 검토한다. 공개 후보는 zone_info, instance_info, instance 모듈과 동적 인벤토리만 포함한다. 런타임에 필요한 공통 코드와 문서 조각, 예제, 라이선스도 함께 배포한다. 다른 모듈을 가리키는 라우팅과 개발용 테스트는 제외한다.
+
+저장소 루트에서 직접 실행한 `ansible-galaxy collection build`는 전체 개발본을 만든다. 개발본과 후보의 이름 및 버전이 같으므로 첫 게시에는 반드시 .github/release/package.py와 릴리스 워크플로의 전용 산출물을 사용한다. 다른 버전의 배포 목록이 없으면 후보 빌드는 실패한다.
+
+### 계정 복구 전
+
+1. 위 모의 실행 명령으로 후보를 준비한다. SHA256SUMS와 tar.gz를 같은 디렉터리에 둔다.
+2. 아래 명령으로 독립 설치와 문서, 예제, 패키지 범위를 확인한다. `--live`는 승인된 내부 컨트롤러에서만 사용한다. MOLD_ENDPOINT, MOLD_KEY, MOLD_SECRET을 자격 증명 도구로 전달하고 필요하면 MOLD_VERIFY를 설정한다.
+3. 실제 클러스터에는 기본 IPv4가 있는 실행 중인 VM이 하나 이상 필요하다. 인벤토리의 이름과 UUID, 기본 NIC의 IP를 확인하고 Zone·VM 조회 Playbook의 결과를 대조한다. VM을 변경하거나 게스트에 접속하지 않는다.
+
+```bash
+python .github/release/verify_install.py --archive "$candidate/ablestack-mold-0.1.0.tar.gz"
+python .github/release/verify_install.py --archive "$candidate/ablestack-mold-0.1.0.tar.gz" --live
+```
+
+Actions의 로컬 galaxy-importer 검사는 서버의 실제 Import 결과와 별개다. PR과 수동 실행은 Galaxy에 파일을 전송하지 않는다.
+
+### 승인 및 공개 후
+
+- #3과 #17의 승인·권한·토큰 조건을 완료한 뒤 별도 공개 지시에 따라 태그를 발행한다. [GitHub Releases](https://github.com/ablecloud-team/ansible-collection-ablestack/releases)와 [Galaxy 공개 버전](https://galaxy.ansible.com/api/v3/plugin/ansible/content/published/collections/index/ablestack/mold/versions/0.1.0/)에서 SHA-256과 버전을 대조한다.
+- 해당 릴리스의 소스에서 `python .github/release/verify_install.py --galaxy --live`를 실행한다. 매번 임시 HOME과 별도 컬렉션 경로를 만들고 galaxy.yml 버전만 공개 서버에서 설치한다. 로컬 아카이브로 대체하지 않는다.
+- #18에 릴리스 주소, Galaxy Import 및 버전 주소, 해시, 환경별 설치와 조회 결과를 기록한다. 실제 공개 설치가 완료되기 전에는 이슈를 닫지 않는다.

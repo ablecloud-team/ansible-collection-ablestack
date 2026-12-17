@@ -1,0 +1,9 @@
+---
+modules:
+  - instance
+  - instance_info
+  - zone_info
+extras:
+  - examples/mold/zones.yml
+  - examples/compute/show.yml
+  - examples/inventory/mold-instances.yml

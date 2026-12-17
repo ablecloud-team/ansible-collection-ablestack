@@ -6,6 +6,8 @@
 처음 사용한다면 컬렉션 설치와 인증 설정을 마친 뒤 [Zone 조회](#첫-연결)부터 실행하세요.
 예제는 컨트롤러에서 Mold API를 호출하므로 게스트에 SSH로 접속할 필요가 없습니다.
 
+**공개 범위** — [0.1.0 Galaxy 후보](releases/0.1.0/README.ko.md)에는 zone_info, instance_info, instance와 동적 인벤토리만 포함됩니다. 이 저장소에서 직접 빌드하면 전체 개발 버전이 생성됩니다. 두 빌드는 설치 경로를 분리하세요.
+
 ## 소스에서 설치
 
 현재는 **개발 버전**입니다. [Galaxy 최초 공개](https://github.com/ablecloud-team/ansible-collection-ablestack/issues/18) 전에는 아래와 같이 소스에서 빌드합니다.
