@@ -1,0 +1,31 @@
+---
+- name: Discover guest networks and isolated network offerings
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+  tasks:
+    - name: Resolve the zone
+      ablestack.mold.zone_info:
+        zone: "{{ mold_zone }}"
+      register: selected
+      no_log: true
+
+    - name: Require one zone
+      ansible.builtin.assert:
+        that: selected.zones | length == 1
+
+    - name: Select the available networks and network offerings
+      ansible.builtin.set_fact:
+        networks: "{{ query('ablestack.mold.api', 'listNetworks', query_params={'zoneid': selected.zones[0].id, 'fetch_list': true}) }}"
+        offerings: "{{ query('ablestack.mold.api', 'listNetworkOfferings', query_params={'zoneid': selected.zones[0].id, 'state': 'Enabled', 'fetch_list': true}) }}"
+      no_log: true
+
+    - name: Show network names and isolated offering candidates
+      ansible.builtin.debug:
+        msg:
+          networks: "{{ networks | map(attribute='name') | list }}"
+          isolated: >-
+            {{ offerings | selectattr('guestiptype', 'equalto', 'Isolated')
+            | rejectattr('forvpc') | rejectattr('specifyvlan') | map(attribute='name') | list }}

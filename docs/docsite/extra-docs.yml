@@ -7,3 +7,4 @@ sections:
   - title: Scenario Guides
     toctree:
       - guide
+      - guide_ko

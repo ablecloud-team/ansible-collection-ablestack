@@ -1,0 +1,137 @@
+---
+- name: Create a disposable isolated network, stopped VM and 1 GiB data volume
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+  tasks:
+    - name: Require a preview or explicit opt-in
+      ansible.builtin.assert:
+        that:
+          - ansible_check_mode or (apply_lab | default(false) | bool)
+          - mold_zone | length > 0
+          - network_offering | length > 0
+          - gateway | length > 0
+          - template_name | length > 0
+          - compute_offering | length > 0
+          - disk_offering | length > 0
+          - storage_pool | length > 0
+        fail_msg: Supply the lab variables and use --check first. Use -e apply_lab=true to run the lab.
+
+    - name: Generate an independent name for this run
+      ansible.builtin.set_fact:
+        lab: "moldlab-{{ lookup('ansible.builtin.password', '/dev/null', length=16, chars=['ascii_lowercase', 'digits']) }}"
+
+    - name: Record this run for cleanup checks
+      ansible.builtin.debug:
+        var: lab
+
+    - name: Refuse existing resources with the generated names
+      ansible.builtin.assert:
+        that:
+          - >-
+            query('ablestack.mold.api', 'listNetworks', query_params={'name': lab ~ '-net', 'fetch_list': true}) | length == 0
+          - >-
+            query('ablestack.mold.api', 'listVirtualMachines', query_params={'keyword': lab ~ '-vm', 'fetch_list': true}) | length == 0
+          - >-
+            query('ablestack.mold.api', 'listVolumes', query_params={'name': lab ~ '-data', 'fetch_list': true}) | length == 0
+
+    - name: Run the lab and release the fixtures
+      block:
+        - name: Create the isolated network
+          ablestack.mold.network:
+            name: "{{ lab }}-net"
+            zone: "{{ mold_zone }}"
+            network_offering: "{{ network_offering }}"
+            gateway: "{{ gateway }}"
+            netmask: 255.255.255.0
+          register: lab_net
+
+        - name: Create the stopped VM on the new network
+          ablestack.mold.instance: &guest
+            zone: "{{ mold_zone }}"
+            name: "{{ lab }}-vm"
+            match_display_name: false
+            template: "{{ template_name }}"
+            service_offering: "{{ compute_offering }}"
+            root_storage_pool: "{{ storage_pool }}"
+            networks: ["{{ lab_net.id }}"]
+            state: stopped
+          when: not ansible_check_mode
+          register: lab_vm
+
+        - name: Repeat the declaration to check idempotency
+          ablestack.mold.instance: *guest
+          when: not ansible_check_mode
+          register: repeated
+
+        - name: Allocate a separate data disk
+          ablestack.mold.volume:
+            zone: "{{ mold_zone }}"
+            name: "{{ lab }}-data"
+            disk_offering: "{{ disk_offering }}"
+            storage_pool: "{{ storage_pool }}"
+            size: 1
+          when: not ansible_check_mode
+          register: lab_disk
+
+        - name: Attach the new volume
+          ablestack.mold.volume:
+            zone: "{{ mold_zone }}"
+            name: "{{ lab }}-data"
+            vm: "{{ lab }}-vm"
+            state: attached
+          when: not ansible_check_mode
+          register: attached
+
+        - name: Read back the lab VM with its volumes
+          ablestack.mold.instance_info:
+            name: "{{ lab }}-vm"
+            zone: "{{ mold_zone }}"
+            match_display_name: false
+          when: not ansible_check_mode
+          register: observed
+          no_log: true
+
+        - name: Verify that the same VM owns the new volume
+          ansible.builtin.assert:
+            that:
+              - lab_vm.state == 'Stopped'
+              - repeated is not changed
+              - lab_vm.id == repeated.id
+              - attached.id == lab_disk.id
+              - observed.instances | length == 1
+              - observed.instances[0].id == lab_vm.id
+              - (lab ~ '-data') in (observed.instances[0].volumes | map(attribute='name') | list)
+          when: not ansible_check_mode
+
+      always:
+        - name: Detach the lab disk
+          ablestack.mold.volume:
+            zone: "{{ mold_zone }}"
+            name: "{{ lab }}-data"
+            state: detached
+          when: not ansible_check_mode and lab_disk.id is defined and lab_disk is changed
+
+        - name: Delete the lab disk
+          ablestack.mold.volume:
+            zone: "{{ mold_zone }}"
+            name: "{{ lab }}-data"
+            state: absent
+          when: not ansible_check_mode and lab_disk.id is defined and lab_disk is changed
+
+        - name: Expunge the lab VM and its root disk
+          ablestack.mold.instance:
+            zone: "{{ mold_zone }}"
+            name: "{{ lab }}-vm"
+            match_display_name: false
+            state: expunged
+          when: not ansible_check_mode and lab_vm.id is defined and lab_vm is changed
+
+        - name: Delete the lab network
+          ablestack.mold.network:
+            zone: "{{ mold_zone }}"
+            name: "{{ lab }}-net"
+            state: absent
+          when: not ansible_check_mode and lab_net.id is defined and lab_net is changed

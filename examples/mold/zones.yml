@@ -1,0 +1,19 @@
+---
+- name: Find visible Mold zones
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+  tasks:
+    - name: Read zones without printing the full API response
+      ablestack.mold.zone_info: {}
+      register: result
+      no_log: true
+
+    - name: Show only names and UUIDs
+      ansible.builtin.debug:
+        msg: "{{ item.name }} ({{ item.id }})"
+      loop: "{{ result.zones }}"
+      loop_control:
+        label: "{{ item.name }}"
