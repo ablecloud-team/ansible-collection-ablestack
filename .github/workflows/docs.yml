@@ -7,7 +7,7 @@ name: Collection Docs
 permissions:
   contents: read
 concurrency:
-  group: docs-push-${{ github.sha }}
+  group: docs-${{ github.workflow }}-${{ github.sha }}
   cancel-in-progress: true
 'on':
   pull_request:
@@ -17,13 +17,13 @@ concurrency:
       - main
       - "dhslove/**"
       - stable-*
-    tags:
-      - '*'
+    tags-ignore: ['v*']
   # Run CI once per day (at 09:00 UTC)
   schedule:
     - cron: '0 9 * * *'
   # Allow manual trigger (for newer antsibull-docs, sphinx-ansible-theme, ... versions)
   workflow_dispatch:
+  workflow_call:
 
 jobs:
   build-docs:
