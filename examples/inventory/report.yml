@@ -1,0 +1,12 @@
+---
+- name: Report the dynamic inventory without SSH or fact gathering
+  hosts: cloudstack
+  gather_facts: false
+  tasks:
+    - name: Show the inventory alias and Mold identity
+      ansible.builtin.debug:
+        msg:
+          alias: "{{ inventory_hostname }}"
+          vm_id: "{{ mold_id }}"
+          zone: "{{ zone }}"
+          power_state: "{{ state }}"

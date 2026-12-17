@@ -1,0 +1,9 @@
+---
+# Use an isolated lab account. Replace all values with names or UUIDs from that account.
+mold_zone: example-zone
+network_offering: example-isolated-offering
+gateway: 10.250.230.1
+template_name: example-linux-template
+compute_offering: example-fixed-compute
+disk_offering: example-custom-size-disk
+storage_pool: example-shared-pool

@@ -1,0 +1,27 @@
+---
+- name: Inspect a single VM without making a guest connection
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+  tasks:
+    - name: Find the VM by its exact name in the selected zone
+      ablestack.mold.instance_info:
+        zone: "{{ mold_zone }}"
+        name: "{{ vm_name }}"
+        match_display_name: false
+      register: found
+      no_log: true
+
+    - name: Require an unambiguous result
+      ansible.builtin.assert:
+        that: found.instances | length == 1
+
+    - name: Display the VM state and offering
+      ansible.builtin.debug:
+        msg:
+          id: "{{ found.instances[0].id }}"
+          state: "{{ found.instances[0].state }}"
+          offering: "{{ found.instances[0].service_offering }}"
+          volume_count: "{{ found.instances[0].volumes | default([]) | length }}"

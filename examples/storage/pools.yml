@@ -1,0 +1,26 @@
+---
+- name: Inspect primary storage capacity
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+  tasks:
+    - name: List pools in this zone
+      ablestack.mold.storage_pool_info:
+        zone: "{{ mold_zone }}"
+        pool_type: "{{ pool_type | default(omit) }}"
+      register: result
+
+    - name: Show available capacity based on physical usage
+      ansible.builtin.debug:
+        msg:
+          name: "{{ item.name }}"
+          id: "{{ item.id }}"
+          type: "{{ item.type }}"
+          state: "{{ item.state }}"
+          free_gib: "{{ ((item.disksizetotal | int - item.disksizeused | int) / 1073741824) | round(1) }}"
+      loop: "{{ result.pools }}"
+      loop_control:
+        label: "{{ item.name }}"
+      when: item.disksizetotal is defined and item.disksizeused is defined
