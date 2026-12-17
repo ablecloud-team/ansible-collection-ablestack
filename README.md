@@ -163,6 +163,8 @@ Test with zone discovery first. Review `--check` on one disposable VM before mov
 
 ## Development and attribution
 
+See the [proposed compatibility policy](docs/compatibility.md#english-summary) and [release checklist](docs/release-readiness.md).
+
 For `ansible-test`, use a checkout ending in `ansible_collections/ablestack/mold`. See [CONTRIBUTING](CONTRIBUTING.md).
 [Migration and backup scope](docs/mold-extensions.md) and [network limitations](docs/network-validation.md) include provider-specific test results in Korean.
 

@@ -83,7 +83,7 @@ jobs:
         run: |
           echo "$EXPECTED_SHA  $ARCHIVE" | sha256sum --check
           python .github/release/verify_install.py --archive "$ARCHIVE"
-          python -m pytest -q .github/release/test_publish.py
+          python -m pytest -q .github/release
           echo "Verified $CANDIDATE SHA-256 $EXPECTED_SHA" >> "$GITHUB_STEP_SUMMARY"
           if [[ "$GITHUB_EVENT_NAME" != push ]]; then
             echo "Dry run only. No public release or Galaxy upload." >> "$GITHUB_STEP_SUMMARY"

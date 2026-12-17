@@ -54,6 +54,40 @@ def inspect_live(base, installed, env):
     print(f"Verified {len(hosts)} inventory hosts, zone and VM read-back. No changes.")
 
 
+def isolated_env(base):
+    folder = base / "collections"
+    return dict(
+        PATH=os.environ["PATH"],
+        HOME=str(base),
+        LANG="C.UTF-8",
+        ANSIBLE_HOME=str(base / "home"),
+        ANSIBLE_COLLECTIONS_PATH=str(folder),
+        ANSIBLE_COLLECTIONS_SCAN_SYS_PATH="false",
+        ANSIBLE_INVENTORY_ANY_UNPARSED_IS_FAILED="true",
+        ANSIBLE_NOCOLOR="true",
+    )
+
+
+def inspect_installed(base, installed, env, version, modules):
+    tag = "v" + version
+    filename = f"ablestack-mold-{version}.tar.gz"
+    manifest = json.loads((installed / "MANIFEST.json").read_text())
+    check(identity(manifest["collection_info"], tag) == filename, "Wrong installed version")
+    names = {"ablestack.mold." + name for name in modules}
+    docs = json.loads(run(["ansible-doc", "-j", *sorted(names)], env, base))
+    listed = run(["ansible-doc", "-l", "ablestack.mold"], env, base)
+    check(set(docs) == names == {line.split()[0] for line in listed.splitlines() if line.strip()}, "Installed module set differs")
+    inventory = json.loads(run(["ansible-doc", "-t", "inventory", "-j", "ablestack.mold.instance"], env, base))
+    check(set(inventory) == {"ablestack.mold.instance"}, "Missing inventory")
+    for entry in [*docs.values(), *inventory.values()]:
+        check(Path(entry["doc"]["filename"]).resolve().is_relative_to(installed), "Unexpected external plugin")
+    for example in sorted((installed / "examples").rglob("*.yml")):
+        if not example.name.endswith("mold-instances.yml"):
+            run(["ansible-playbook", "-i", "localhost,", "--syntax-check", str(example)], env, base)
+    print(f"Verified ablestack.mold {version}, {len(modules)} modules and dynamic inventory in an isolated installation.")
+    return docs, inventory["ablestack.mold.instance"]
+
+
 def main():
     parser = argparse.ArgumentParser()
     source = parser.add_mutually_exclusive_group(required=True)
@@ -70,16 +104,7 @@ def main():
         base = Path(tmp)
         folder = base / "collections"
         installed = folder / "ansible_collections/ablestack/mold"
-        env = dict(
-            PATH=os.environ["PATH"],
-            HOME=tmp,
-            LANG="C.UTF-8",
-            ANSIBLE_HOME=str(base / "home"),
-            ANSIBLE_COLLECTIONS_PATH=str(folder),
-            ANSIBLE_COLLECTIONS_SCAN_SYS_PATH="false",
-            ANSIBLE_INVENTORY_ANY_UNPARSED_IS_FAILED="true",
-            ANSIBLE_NOCOLOR="true",
-        )
+        env = isolated_env(base)
         if args.archive:
             archive = args.archive.resolve()
             sha = digest(archive.read_bytes())
@@ -90,20 +115,7 @@ def main():
         else:
             spec = ["ablestack.mold:" + version, "--server", "https://galaxy.ansible.com/"]
         run(["ansible-galaxy", "collection", "install", *spec, "-p", str(folder)], env, base)
-        manifest = json.loads((installed / "MANIFEST.json").read_text())
-        check(identity(manifest["collection_info"], tag) == filename, "Wrong installed version")
-        names = {"ablestack.mold." + name for name in modules}
-        docs = json.loads(run(["ansible-doc", "-j", *sorted(names)], env, base))
-        listed = run(["ansible-doc", "-l", "ablestack.mold"], env, base)
-        check(set(docs) == names == {line.split()[0] for line in listed.splitlines() if line.strip()}, "Installed module set differs")
-        inventory = json.loads(run(["ansible-doc", "-t", "inventory", "-j", "ablestack.mold.instance"], env, base))
-        check(set(inventory) == {"ablestack.mold.instance"}, "Missing inventory")
-        for entry in [*docs.values(), *inventory.values()]:
-            check(Path(entry["doc"]["filename"]).resolve().is_relative_to(installed), "Unexpected external plugin")
-        for example in sorted((installed / "examples").rglob("*.yml")):
-            if not example.name.endswith("mold-instances.yml"):
-                run(["ansible-playbook", "-i", "localhost,", "--syntax-check", str(example)], env, base)
-        print(f"Verified ablestack.mold {version}, {len(modules)} modules and dynamic inventory in an isolated installation.")
+        inspect_installed(base, installed, env, version, modules)
         if args.live:
             inspect_live(base, installed, env)
 
