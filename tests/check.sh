@@ -11,7 +11,7 @@ esac
 python -m pip check
 PYTHONPATH="${root%/ansible_collections/ablestack/mold}" python -m pytest -q tests/unit
 ansible-test sanity --local --python "$py" --requirements \
-  --test compile --test import --test runtime-metadata --test validate-modules --test ansible-doc --test yamllint
+  --test compile --test shebang --test import --test runtime-metadata --test validate-modules --test ansible-doc --test yamllint
 
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
@@ -20,6 +20,7 @@ cd "$work"
 unset PYTHONPATH
 export ANSIBLE_HOME="$work/home" ANSIBLE_COLLECTIONS_PATH="$work/collections" ANSIBLE_COLLECTIONS_SCAN_SYS_PATH=false
 ansible-galaxy collection install ./ablestack-mold-*.tar.gz --offline -p "$ANSIBLE_COLLECTIONS_PATH"
+ansible-playbook -i localhost, --syntax-check "$root/tests/mold/lifecycle.yml"
 ansible-doc -t inventory -j ablestack.mold.instance > inventory.json
 ansible-doc -t lookup -j ablestack.mold.api > lookup.json
 ansible-doc -l ablestack.mold | awk '{print $1}' > module-names
@@ -31,7 +32,7 @@ import sys
 from pathlib import Path
 
 installed = Path("collections/ansible_collections/ablestack/mold").resolve()
-for unexpected in (".pytest_cache", "requirements-dev.txt", "tests/output"):
+for unexpected in (".pytest_cache", "requirements-dev.txt", "tests/output", "tests/mold"):
     if (installed / unexpected).exists():
         sys.exit(f"Development artifact included in collection: {unexpected}")
 for kind, names in {

@@ -32,7 +32,7 @@ bash tests/check.sh
 ## 검사 범위
 
 - pytest는 모듈 라우팅, Zone 응답과 API 요청 인자 처리를 가짜 클라이언트로 검증한다.
-- ansible-test는 compile, import, runtime-metadata, validate-modules, ansible-doc, yamllint를 실행한다. CI는 이어서 Docker 전체 검사도 실행한다. 로컬에서 동일한 전체 검사에는 `ansible-test sanity --docker`를 사용한다.
+- ansible-test는 compile, shebang, import, runtime-metadata, validate-modules, ansible-doc, yamllint를 실행한다. CI는 이어서 Docker 전체 검사도 실행한다. 로컬에서 동일한 전체 검사에는 `ansible-test sanity --docker`를 사용한다.
 - 임시 디렉터리에 빌드한 tar.gz를 오프라인 설치한다. 원본 소스와 시스템 컬렉션의 영향을 배제하고 모든 모듈과 인벤토리 및 lookup 플러그인의 로드 경로를 확인한다.
 
 ## 기여 및 권한
@@ -40,3 +40,7 @@ bash tests/check.sh
 변경 목적과 테스트를 이슈에 기록하고 개인 Fork에서 조직 main으로 PR을 보낸다. 모듈 동작을 바꾸면 관련 단위 테스트와 통합 시나리오를 추가한다.
 
 Mold CI는 main 대상 PR, main 및 dhslove/** 브랜치 push, 수동 실행을 지원한다. 외부 PR은 GitHub 호스팅 러너에서 읽기 전용 권한으로 검사한다. PR에서 배포 Secret, 내부 러너, 실서버 인증정보를 사용하지 않는다. CloudStack 시뮬레이터는 main에서만 수동 실행하며 실제 Mold 통합 시험과 Galaxy 게시는 별도 작업으로 관리한다.
+
+## 실제 Mold 통합 검사
+
+승인된 내부 컨트롤러에서 [실환경 테스트 안내](docs/mold-integration.md)에 따라 실행한다. 기본 모드는 조회 전용이며 변경 검증에는 명시적인 `--apply`가 필요하다. 일반 PR CI는 실제 클러스터에 연결하지 않는다.
